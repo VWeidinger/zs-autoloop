@@ -9,6 +9,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | plan-r1 | 3 | 7 | 2 | 6 | 4 |
 | analyse-e000-baseline-pgopt-proxy | 0 | 0 | 0 | 0 | 3 |
 | analyse-e001-baseline-pgopt-full | 2 | 2 | 4 | 0 | 3 |
+| analyse-e005-loop-feature | 1 | 1 | 3 | 0 | 2 |
 
 ## Experiments
 
@@ -68,7 +69,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) JOB-complex Index Scans are flat near 776 ms across 0.024–34,368 ms. Nested Loops in the material 2,242–72,652 ms band are underpredicted 8.4x with 100% misses in that direction (`_reference/ref-zs-pg_opt/tmp/step4/ref-zs-pg_opt/subplex_job_complex_w_optimal_w_idxs/curve.txt`). The loop multiplicity is therefore not reflected in the predicted ...
 - **cause (step 3):** why: which input or training cause (subplex step 3) The parser folds per-loop rows into `est_card`, but the reference featurization does not expose `est_loops`. Step 6 identifies lookup est-card/est-loops elasticity near zero versus 0.32–0.67 true and recommends separating loop count. This is missing input structure, distinct from e004's resolution test.
 - **change:** On `agent/e005-loop-feature`, select the existing `PostgresEstWithNumLoops` featurization, adding `est_loops` as one plan-node input while leaving data, loss, and all other inputs unchanged. The default featurization remains unchanged.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** None
+- **verdict:** **Refuted.** The killed checkpoint was better on 5 benchmarks and worse on 2 versus the pp3 reference, but it made both targeted JOB benchmarks and every predicted framework quantity worse; the epoch-20 JOB-mean gate correctly rejected the idea.
+- **what only subplex showed:** The aggregate score alone would have suggested a small gain. Subplex showed that this came from AP/PO while the intended loop mechanism regressed: it connected negative loop elasticity to a surviving scan plateau, deeper Nested Loop underprediction, and larger loop-vs-Hash regret. That evidence also establishes that the gate stopped a causally failed change. The counterfactual report falls short o ...
 
