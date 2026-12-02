@@ -64,3 +64,10 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - AP/PO/PO-idx improved, but AP-agg/JOB/JOB-cx worsened; score 1.808->1.843, q50 1.338 passes 1.751 guard.
 - JOB/JOB-cx loop-vs-Hash loss rose 119.19->156.37 s / 224.94->334.36 s; direct subtree targets do not fix loop context.
 - Do not promote x10 subtree QLoss alone; calibrate operator/context weighting before combining it with other changes.
+
+## 2026-12-02 Round 1 / e004 log card
+- Est-card elasticity moved Index/IOS -0.0004/0.000->0.130/0.133, but the scan plateau remained and fell ~776->115 ms.
+- JOB/JOB-cx loop-vs-Hash loss changed 119.19->136.22 s / 224.94->217.34 s; ratios worsened 2.353->2.444 / 6.928->7.351.
+- JOB-cx long-Index-Scan bias worsened 4.4x->5.2x under; input resolution alone did not teach correct magnitude/context.
+- PO/PO-idx gains yielded score 1.808->1.755 (-2.9%, below noise); q50 1.189 passes the 1.751 guard.
+- Refuted: do not promote log cards alone; add context-aware supervision before combining cardinality/loop features.
