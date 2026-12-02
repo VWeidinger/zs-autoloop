@@ -1,0 +1,162 @@
+{
+ "runs": {
+  "e001-baseline-pgopt-full-s9": {
+   "eval_dir": "/mnt/labstore/vweidinger/agent_zs-autoloop/evaluation/e001-baseline-pgopt-full-s9",
+   "benchmarks": {
+    "join_order": {
+     "num_queries": 68,
+     "total_selected_runtime": 1023.0904356241226,
+     "total_optimal_runtime": 967.5420944690704,
+     "ratio": 1.0574118082020336,
+     "pick_rate": 0.22058823529411764,
+     "avg_surpassed_plans": 0.9074434510621718,
+     "geo_mean_query_ratio": 1.095406180986031
+    },
+    "job_w_optimal_w_idxs": {
+     "num_queries": 108,
+     "total_selected_runtime": 335.95333872782066,
+     "total_optimal_runtime": 155.35351348936092,
+     "ratio": 2.162508791607264,
+     "pick_rate": 0.3425925925925926,
+     "avg_surpassed_plans": 0.8677988061624993,
+     "geo_mean_query_ratio": 1.9511696181602005
+    },
+    "job_complex_w_optimal_w_idxs": {
+     "num_queries": 30,
+     "total_selected_runtime": 376.9316264986992,
+     "total_optimal_runtime": 54.1722539588809,
+     "ratio": 6.958020000142632,
+     "pick_rate": 0.16666666666666666,
+     "avg_surpassed_plans": 0.6788344041939949,
+     "geo_mean_query_ratio": 8.453169585031034
+    },
+    "access_path_selection": {
+     "num_queries": 222,
+     "total_selected_runtime": 458.8969860672951,
+     "total_optimal_runtime": 283.9580410718918,
+     "ratio": 1.6160732210119477,
+     "pick_rate": 0.6531531531531531,
+     "avg_surpassed_plans": 0.8265765765765766,
+     "geo_mean_query_ratio": 1.168208075818685
+    },
+    "access_path_selection_with_aggregate": {
+     "num_queries": 225,
+     "total_selected_runtime": 459.4269939661026,
+     "total_optimal_runtime": 333.08835695683956,
+     "ratio": 1.3792946657262883,
+     "pick_rate": 0.6933333333333334,
+     "avg_surpassed_plans": 0.8466666666666667,
+     "geo_mean_query_ratio": 1.1214307009519084
+    },
+    "physical_operator": {
+     "num_queries": 100,
+     "total_selected_runtime": 354.8030050545931,
+     "total_optimal_runtime": 310.5765037089586,
+     "ratio": 1.142401311166408,
+     "pick_rate": 0.6,
+     "avg_surpassed_plans": 0.8433333333333333,
+     "geo_mean_query_ratio": 1.189072527339623
+    },
+    "physical_operator_w_idx": {
+     "num_queries": 100,
+     "total_selected_runtime": 325.57325629889965,
+     "total_optimal_runtime": 244.7956464588642,
+     "ratio": 1.3299797647896872,
+     "pick_rate": 0.45,
+     "avg_surpassed_plans": 0.7633333333333333,
+     "geo_mean_query_ratio": 1.2203440115128763
+    }
+   },
+   "missing_benchmarks": [],
+   "ratios": {
+    "join_order": 1.0574118082020336,
+    "job_w_optimal_w_idxs": 2.162508791607264,
+    "job_complex_w_optimal_w_idxs": 6.958020000142632,
+    "access_path_selection": 1.6160732210119477,
+    "access_path_selection_with_aggregate": 1.3792946657262883,
+    "physical_operator": 1.142401311166408,
+    "physical_operator_w_idx": 1.3299797647896872
+   },
+   "vs_reference": {
+    "join_order": {
+     "ratio": 1.0574,
+     "ref_ratio": 1.0766,
+     "relative": 0.9822,
+     "verdict": "same"
+    },
+    "job_w_optimal_w_idxs": {
+     "ratio": 2.1625,
+     "ref_ratio": 2.3526,
+     "relative": 0.9192,
+     "verdict": "better"
+    },
+    "job_complex_w_optimal_w_idxs": {
+     "ratio": 6.958,
+     "ref_ratio": 6.928,
+     "relative": 1.0043,
+     "verdict": "same"
+    },
+    "access_path_selection": {
+     "ratio": 1.6161,
+     "ref_ratio": 1.5067,
+     "relative": 1.0726,
+     "verdict": "worse"
+    },
+    "access_path_selection_with_aggregate": {
+     "ratio": 1.3793,
+     "ref_ratio": 1.4728,
+     "relative": 0.9365,
+     "verdict": "better"
+    },
+    "physical_operator": {
+     "ratio": 1.1424,
+     "ref_ratio": 1.1858,
+     "relative": 0.9634,
+     "verdict": "better"
+    },
+    "physical_operator_w_idx": {
+     "ratio": 1.33,
+     "ref_ratio": 1.3668,
+     "relative": 0.9731,
+     "verdict": "better"
+    }
+   },
+   "wins": 4,
+   "losses": 1,
+   "score": 1.7674730056080379,
+   "score_aggregate": "geo_mean_ratio",
+   "imdb_200k_median_qerror": 1.2518164076199603,
+   "subplex": {
+    "returncode": 0,
+    "summary": "/mnt/labstore/vweidinger/agent_zs-autoloop/subplex/e001-baseline-pgopt-full-s9/report/summary.json",
+    "log": "/mnt/labstore/vweidinger/agent_zs-autoloop/subplex/e001-baseline-pgopt-full-s9/analysis.log"
+   }
+  }
+ },
+ "score_mean_over_seeds": 1.7674730056080379,
+ "ratio_mean_over_seeds": {
+  "join_order": 1.0574118082020336,
+  "job_w_optimal_w_idxs": 2.162508791607264,
+  "job_complex_w_optimal_w_idxs": 6.958020000142632,
+  "access_path_selection": 1.6160732210119477,
+  "access_path_selection_with_aggregate": 1.3792946657262883,
+  "physical_operator": 1.142401311166408,
+  "physical_operator_w_idx": 1.3299797647896872
+ },
+ "reference": {
+  "name": "pm-zeroshot-pg_opt (pp3)",
+  "ratio": {
+   "access_path_selection": 1.5067,
+   "access_path_selection_with_aggregate": 1.4728,
+   "physical_operator": 1.1858,
+   "physical_operator_w_idx": 1.3668,
+   "join_order": 1.0766,
+   "job_w_optimal_w_idxs": 2.3526,
+   "job_complex_w_optimal_w_idxs": 6.928
+  },
+  "imdb_200k_median_qerror": 1.251
+ },
+ "guard_ok": {
+  "e001-baseline-pgopt-full-s9": true
+ }
+}

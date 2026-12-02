@@ -21,3 +21,14 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - e000 run was marked `finished` with exit 0, but produced no evaluation or run-specific subplex output.
 - Command: `bash /mnt/labstore/vweidinger/agent_zs-autoloop/runs/e000-baseline-pgopt-proxy-s9/inner.sh`.
 - Error: `inner.sh: line 17: uv: command not found`; no analysis was attempted.
+
+## 2026-12-02 Round 1 / e001 baseline full
+- Unchanged baseline scored 1.767 vs 1.808 (-2.3%, noise): JOB 2.353->2.163, AP 1.507->1.616; 4 better / 1 worse / 2 same; IMDB q50 1.252 (guard ok).
+- AP wrong picks fell 95->77 but `Index Scan vs Seq Scan` loss rose 138.06->170.73 s; JOB wrong picks fell 82->71 and INL-vs-Hash loss 69.67->44.19 s.
+- The ~759 ms floor largely vanished (741 ms mass 31.8%->4.1%); complex curve L1 nevertheless worsened 0.147->0.480 dex.
+- Seq Scan table-size elasticity moved 0.000->0.757 (truth 0.587); Index Scan card elasticity -0.000->0.287 (truth 0.245), but lookup scans stayed blind.
+- Output-column n_distinct x10 violations worsened 34.8%->72.5%; table-size monotonic violations 12.7%->22.4%.
+- Verdict: inconclusive seed/checkpoint variation; next experiments need predicted causal changes and must beat this >5% noise/trade-off pattern.
+
+## Harness problem
+- `python -m autoloop.harness leaderboard` failed writing `autoloop/LEADERBOARD.md` with `PermissionError: [Errno 13] Permission denied`; no workaround was attempted.
