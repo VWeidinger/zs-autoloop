@@ -8,5 +8,6 @@ An experiment only counts as a result when its analysis.md explains it through s
 | - | reference | 1.808 | 1.077 | 2.353 | 6.928 | 1.507 | 1.473 | 1.186 | 1.367 | - | - | 1.251 | - |
 | 1 | e001-baseline-pgopt-full | 1.767 | 1.057 | 2.163 ↓ | 6.958 | 1.616 ↑ | 1.379 ↓ | 1.142 ↓ | 1.330 ↓ | 4/1 | ok | 1.252 | yes |
 | 2 | e000-baseline-pgopt-proxy | 1.804 | 1.160 ↑ | 2.065 ↓ | 6.469 ↓ | 1.728 ↑ | 1.642 ↑ | 1.158 ↓ | 1.222 ↓ | 4/3 | ok | 1.303 | yes |
-| 3 | e002-scan-hints | - | - | - | - | - | - | - | - | 0/0 | ok | - | yes |
-| 4 | e005-loop-feature | - | - | - | - | - | - | - | - | 0/0 | ok | - | yes |
+| 3 | e003-subplan-loss | 1.843 | 1.060 | 2.474 ↑ | 9.047 ↑ | 1.354 ↓ | 1.666 ↑ | 1.088 ↓ | 1.241 ↓ | 3/3 | ok | 1.338 | yes |
+| 4 | e002-scan-hints | - | - | - | - | - | - | - | - | 0/0 | ok | - | yes |
+| 5 | e005-loop-feature | - | - | - | - | - | - | - | - | 0/0 | ok | - | yes |

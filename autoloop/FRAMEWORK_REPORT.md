@@ -11,6 +11,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e001-baseline-pgopt-full | 2 | 2 | 4 | 0 | 3 |
 | analyse-e005-loop-feature | 1 | 1 | 3 | 0 | 2 |
 | analyse-e002-scan-hints | 1 | 2 | 4 | 0 | 8 |
+| analyse-e003-subplan-loss | 7 | 2 | 4 | 0 | 12 |
 
 ## Experiments
 
@@ -50,9 +51,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) The complex-workload curve is flat near 759 ms through 669 ms actual runtime and puts 31.8% of all predictions at 741 ms. AP is even flatter: about 756 ms with 71% at 741 ms. PO stays flat near 751 ms through 767 ms actual (`_reference/ref-zs-pg_opt/tmp/step4/.../curve.txt`). Thus unlike query roots, the decisive interior nodes receive nearly ...
 - **cause (step 3):** why: which input or training cause (subplex step 3) Step 7 shows trained roots at q50 1.053 but never-targeted interior subplans at q50 2.421. At T2-d4, only 1.7% have a labelled twin; 37.7% have only unlabelled twins and carry 73.7% of SSE. Step 6 puts 69.8% of squared log error on the 7.1% of subplans below 1 ms. The data contain these nodes and their runtimes, but the baseline loss supervises o ...
 - **change:** On `agent/e003-subplan-loss`, enable subtree-runtime predictions and add their QLoss at weight 10 to the ordinary root loss. The implementation is default-off, aligns predictions and labels, and carries per-plan subplan lengths through validation. This converts each training query's interior nodes into direct targets without adding data or changing inference inputs.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.8431040465492066
+- **verdict:** **Confirmed for the stated AP/PO mechanism, but not promotable overall:** all predicted framework thresholds passed, while the score worsened from 1.808 to 1.843 (+1.9%, within seed noise) with 3 better / 3 worse / 1 same benchmarks and a 30.6% JOB-complex regression. | benchmark | reference | subplan loss | change | verdict | |---|---:|---:|---:|---| | JOB-light | 1.077 | 1.060 | -1.6% | same | | ...
+- **what only subplex showed:** The score alone would label this a small regression and miss that every prespecified AP/PO causal threshold passed. Subplex separated the useful result—interior supervision removes the floor and restores elasticity—from the harmful result—scan-size overreaction and worse aggregate/loop decisive nodes. That distinction explains why AP and PO improved while AP-aggregate and JOB-complex regressed. Su ...
 
 ### e004-log-card
 
