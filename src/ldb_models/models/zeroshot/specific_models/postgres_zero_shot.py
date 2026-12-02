@@ -52,6 +52,8 @@ class PostgresZeroShotModel(nn.Module):
         self.loss_fxn = create_loss(
             model_config.loss_class_name, loss_kwargs=model_config.loss_class_kwargs
         )
+        self.subplan_estimation = model_config.subplan_estimation
+        self.subplan_weight = model_config.subplan_weight
 
         if (
             hasattr(model_config, "subplan_monotonicity_loss")
@@ -73,7 +75,9 @@ class PostgresZeroShotModel(nn.Module):
             self.perform_subplan_monotonicity_loss = False
             self.subplan_monotonicity_loss = None
 
-    def forward(self, model_input, plan_dict=None, **kwargs) -> ModelOutput:
+    def forward(
+        self, model_input, plan_dict=None, subplan_lengths=None, **kwargs
+    ) -> ModelOutput:
         if self.encoder.return_all_node_states and (plan_dict is not None):
             hidden_states, all_node_states, g = self.get_representation(model_input)
 
@@ -90,6 +94,7 @@ class PostgresZeroShotModel(nn.Module):
                 plan_predictions=plan_predictions,
                 subplan_graphs=subplan_graphs,
                 subplan_predictions=subplan_predictions_tensor,
+                subplan_lengths=subplan_lengths,
             )
         else:
             hidden_states = self.get_representation(model_input, subplan=False)
@@ -122,6 +127,16 @@ class PostgresZeroShotModel(nn.Module):
             f"Output length {len(plan_predictions)} does not match label length {len(labels)}"
         )
         loss = plan_loss = self.loss_fxn(plan_predictions, labels)
+        subplan_loss = None
+        if self.subplan_estimation:
+            assert output.subplan_predictions is not None
+            assert "subplan_labels" in query_stats
+            raw_subplan_loss = self.loss_fxn(
+                output.subplan_predictions.reshape(-1, 1),
+                query_stats["subplan_labels"],
+            )
+            subplan_loss = raw_subplan_loss * self.subplan_weight
+            loss = loss + subplan_loss
         # co
         monotonicity_loss = None
         if self.perform_subplan_monotonicity_loss:
@@ -142,6 +157,7 @@ class PostgresZeroShotModel(nn.Module):
         return LossOutput(
             loss=loss,
             plan_loss=plan_loss,
+            subplan_loss=subplan_loss,
             monotonicity_loss=monotonicity_loss,
         )
 

@@ -224,6 +224,11 @@ def postgres_plan_collator(
             loop_multiplier_map=plan_loop_multiplier_map,
         )
 
+        if subplan_estimation:
+            query_stats_dict["subplan_lengths"].append(
+                len(plan_depths) - plan_depth_start_idx
+            )
+
         # SUMO-LOOP: Merge plan-level loop_multiplier_map into batch map.
         # Node IDs from plan_to_graph are already batch-global (recorded using the shared
         # plan_depths list which accumulated entries from prior plans), so no offset needed.
