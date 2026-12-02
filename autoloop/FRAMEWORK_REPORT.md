@@ -8,6 +8,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 |---|---|---|---|---|---|
 | plan-r1 | 3 | 6 | 0 | 4 | 3 |
 | analyse-e000-baseline-pgopt-proxy | 0 | 0 | 0 | 0 | 3 |
+| analyse-e001-baseline-pgopt-full | 2 | 2 | 4 | 0 | 3 |
 
 ## Experiments
 
@@ -17,7 +18,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** -
 - **cause (step 3):** -
 - **change:** -
-- **score:** None
+- **score:** -
 - **verdict:** -
 - **what only subplex showed:** -
 
@@ -27,7 +28,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** -
 - **cause (step 3):** -
 - **change:** -
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.7674730056080379
+- **verdict:** **Inconclusive baseline replication:** the unchanged model scored 1.767 versus 1.808 for the historical reference (-2.3%, below the approximately 5% noise threshold), with 4 better / 1 worse / 2 same benchmarks, but the human-written hypothesis specified no predicted framework quantities and the underlying behaviour changed in conflicting ways. The run finished normally (exit 0; gate passed). Its  ...
+- **what only subplex showed:** Only subplex showed that an apparently similar baseline (q50 1.251 -> 1.252; score -2.3%) learned a qualitatively different function: the common prediction floor disappeared, scan/table-card elasticities recovered, output-column sensitivity doubled, and benchmark gains came from a few decisive-node loss reductions rather than uniformly better estimates. It also exposed the AP side effect: fewer wr ...
 
