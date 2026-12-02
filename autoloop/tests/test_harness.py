@@ -461,3 +461,14 @@ def test_replan_adds_to_the_round_and_halts_when_empty(cfg, monkeypatch):
     st = driver.load_state(cfg)
     assert st["stop_reason"] == "plan without experiments"
     assert st["rounds"]["1"]["experiments"] == ["e000-baseline-pgopt-proxy", "e001-baseline-pgopt-full"]
+
+
+def test_driver_crash_is_logged_and_notified(cfg, monkeypatch):
+    from autoloop.harness import driver
+    sent = []
+    monkeypatch.setattr(driver, "step", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    monkeypatch.setattr(driver.notify, "notify", lambda c, t, x, d=False: sent.append(t))
+    with pytest.raises(RuntimeError):
+        driver.run_loop(cfg, None, dry_run=True)
+    assert sent and "crashed" in sent[0]
+    assert "CRASH" in (cfg.state_dir / "driver.log").read_text()

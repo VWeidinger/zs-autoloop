@@ -315,7 +315,13 @@ def _budget_left(cfg: Config) -> str:
 def run_loop(cfg: Config, run: Runner, dry_run: bool = False, max_steps: Optional[int] = None) -> str:
     n = 0
     while True:
-        r = step(cfg, run, dry_run=dry_run)
+        try:
+            r = step(cfg, run, dry_run=dry_run)
+        except Exception as e:  # an unexpected crash must not end the loop silently
+            import traceback
+            log(cfg, f"CRASH: {e!r}\n{traceback.format_exc()}")
+            notify.notify(cfg, f"{cfg['name']}: driver crashed", f"{e!r} - see state/driver.log", dry_run)
+            raise
         n += 1
         if r in ("paused", "awaiting_review") or (max_steps and n >= max_steps):
             return r
