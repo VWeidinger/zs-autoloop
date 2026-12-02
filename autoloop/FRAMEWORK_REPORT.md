@@ -15,6 +15,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e004-log-card | 4 | 1 | 3 | 0 | 1 |
 | plan-r2 | 1 | 5 | 6 | 1 | 2 |
 | analyse-e009-pg-cost | 4 | 1 | 3 | 0 | 5 |
+| analyse-e010-subplan-w1 | 4 | 2 | 4 | 0 | 2 |
 
 ## Experiments
 
@@ -124,9 +125,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) Weight 10 removed the complex 741-ms mass (31.8% to 1.5%) and moved the endpoint to 24 ms, but its curve L1 worsened 0.147 to 0.315 dex. E000 still has an 11.8% mass near 129 ms on JOB-complex and flat Index Scans, leaving room for a lower-dose subtree signal.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Interior subplans are never targets: training q50 is 1.053 on roots versus 2.421 on interiors (`training_evidence.txt`). E003 moved Seq-Scan size elasticity from 0.0002 to 0.557 (truth 0.587), confirming the mechanism, but its 10x auxiliary loss over-weighted context-free subtree labels.
 - **change:** Reuse the tested optional subtree-runtime loss at weight 1 instead of 10. The default remains off; this is a dose test of the confirmed supervision mechanism.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.6330714285653094
+- **verdict:** **Confirmed at proxy scale:** weight-1 subtree supervision met the score and all prespecified framework targets and won 7 / lost 0 benchmarks against the pp3 reference. The one-seed result still needs replication before promotion. | benchmark | reference | e000 seed-9 | e010 weight 1 | vs reference | |---|---:|---:|---:|---| | JOB-light | 1.077 | 1.160 | 1.042 | -3.2%, better | | JOB | 2.353 | 2.0 ...
+- **what only subplex showed:** The score alone says only that e010 won all benchmarks. Subplex showed the mechanism: interior supervision restored the intended elasticity, removed the floor, and shifted regret away from a few expensive AP and JOB-complex picks. It also exposed what the score hides: AP wrong-pick count rose, curve calibration worsened, scan operators other than Seq Scan over-react, and one JOB-complex statement  ...
 
 ### e011-index-cond
 
