@@ -10,6 +10,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e000-baseline-pgopt-proxy | 0 | 0 | 0 | 0 | 3 |
 | analyse-e001-baseline-pgopt-full | 2 | 2 | 4 | 0 | 3 |
 | analyse-e005-loop-feature | 1 | 1 | 3 | 0 | 2 |
+| analyse-e002-scan-hints | 1 | 2 | 4 | 0 | 8 |
 
 ## Experiments
 
@@ -39,9 +40,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) `_reference/ref-zs-pg_opt/tmp/step4/ref-zs-pg_opt/subplex_access_path_selection/curve.txt` is flat at about 756 ms, with slope 0.001 and 71% of predictions at 741 ms. For true runtimes 1,532–24,644 ms, 111 material subplans containing 78.6% of runtime are underpredicted by 4.2x.
 - **cause (step 3):** why: which input or training cause (subplex step 3) The training set labels aggregate query roots, not the scans that decide AP. The step-7 `training_evidence.txt` has only 1,233/71,829 (1.7%) labelled T2-d4 twins, while 27,106 (37.7%) have only unlabelled twins carrying 73.7% of SSE. Step 6 reports scan-root table-size elasticity 0.002 versus 0.519 true. Direct scan workloads should turn the exis ...
 - **change:** On `agent/e002-scan-hints`, keep the model unchanged and add the non-IMDB `scan_only_s1_access_path_hints_stratified` workload for every available training database, alongside the pg-optimal roots. This changes only scan supervision and directly addresses the support gap.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** None
+- **verdict:** **Refuted as a standalone intervention, although the targeted mechanism was confirmed:** the saved checkpoint met every AP/framework target and scored 1.708 versus 1.808, with 6 better / 1 worse benchmarks, but JOB-complex regressed 21.5%, violating the no-loss prediction and justifying the gate.
+- **what only subplex showed:** The nominal 1.708 score alone would have suggested promotion. Subplex showed both why AP improved (constant-output removal and elasticity 0.0002 -> 0.601) and why promotion is unsafe (the complex Index Scan plateau fell to 82 ms and loop-vs-hash regret rose). It therefore separated a confirmed local mechanism from a refuted global intervention and validated the early-abort gate. Its shortfall was  ...
 
 ### e003-subplan-loss
 
