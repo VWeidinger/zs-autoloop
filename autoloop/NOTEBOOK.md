@@ -40,3 +40,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - e004 log-scales cardinalities in decades: target JOB/JOB-cx loop-vs-hash loss 119.19/224.94 -> <85/<165 s.
 - e005 adds `est_loops`: target JOB-cx Nested Loop underprediction 8.4x -> <4x and loop elasticity >0.15.
 - All are proxy-only, one-factor tests; promote none without >5% score evidence plus the predicted subplex movement.
+
+## 2026-12-02 Round 1 / e002 scan hints
+- AP target confirmed: Index-vs-Seq regret 138.06->64.49 s; AP/AP-agg 1.507/1.473->1.238/1.209.
+- AP long-runtime error 4.17x under->1.43x over; 741-ms mass 71.1%->3.3%; scan-size elasticity 0.0002->0.601 (truth 0.587).
+- Nominal score 1.708 (-5.5%, 6/1), q50 1.296 passes 1.751 guard, but JOB-cx 6.931->8.421 (+21.5%).
+- Complex Index Scan plateau fell ~776->82 ms; INL-vs-Hash regret rose 123.75->176.75 s and selected error -0.941->-1.265 dex.
+- Gate JOB-mean 3.238>2.869 was right: scan-only labels fix standalone AP but worsen loop underestimation in complex contexts.
+- Next: do not promote scan hints alone; retain the supervision finding but require context-safe operator/subplan supervision.

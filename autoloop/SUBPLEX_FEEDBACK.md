@@ -5,3 +5,7 @@ Format per entry: `## <date> <phase>`, then what you tried, what was missing, an
 ## 2026-12-02 ANALYSE e001-baseline-pgopt-full
 
 Compared benchmark flips and decisive nodes with the complex-workload counterfactuals. The framework shows both moved, but cannot attribute an individual changed pick to table size, cardinality, or another correlated input. Add a CPU report that applies one-input-at-a-time interventions to each selected/optimal decisive-node pair and reports the resulting rank-margin change, aggregated by benchmark and decisive operator pair.
+
+## 2026-12-02 ANALYSE e002-scan-hints
+
+The experiment changed the training workloads, but step 7 was available only for the reference training index, so the 1.7% labelled-twin support diagnosis had no after value. Add a per-run workload-support report that reuses plan structure without GPU annotation and reports labelled/unlabelled twin coverage by added workload, including the labels responsible for the largest prediction-scale changes.
