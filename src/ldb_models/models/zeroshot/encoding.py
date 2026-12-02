@@ -21,8 +21,11 @@ def encode(column, plan_params, feature_statistics):
         )
         if isinstance(value, list) and len(value) == 1:
             value = value[0]
-        assert str(value) in value_dict, f"{value} not in {value_dict.keys()}"
-        enc_value = value_dict[str(value)]
+        value_key = str(value)
+        if isinstance(value, bool) and value_key not in value_dict:
+            value_key = value_key.lower()
+        assert value_key in value_dict, f"{value} not in {value_dict.keys()}"
+        enc_value = value_dict[value_key]
     else:
         raise NotImplementedError
     return enc_value
