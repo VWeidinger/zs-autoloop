@@ -100,7 +100,7 @@ class LambdaLoss(nn.Module):
         scores_diffs = (input_sorted[:, :, None] - input_sorted[:, None, :]).clamp(
             min=-1e8, max=1e8
         )
-        scores_diffs.masked_fill(torch.isnan(scores_diffs), 0.0)
+        scores_diffs = scores_diffs.masked_fill(torch.isnan(scores_diffs), 0.0)
         weighted_probas = (
             torch.sigmoid(self.sigma * scores_diffs).clamp(min=self.eps) ** weights
         ).clamp(min=self.eps)
@@ -111,11 +111,17 @@ class LambdaLoss(nn.Module):
         else:
             raise ValueError("Reduction logarithm base can be either natural or binary")
 
+        valid_losses = losses[padded_pairs_mask]
+        if valid_losses.numel() == 0:
+            # A slate with only tied or padded targets carries no ranking signal.
+            # Keep a differentiable zero so mixed regression/ranking training can continue.
+            return input[torch.isfinite(input)].sum() * 0.0
+
         # removed ndcg_at_k_mask from here to include all pairs in the loss calculation
         if self.reduction == "sum":
-            loss = -torch.sum(losses[padded_pairs_mask])
+            loss = -torch.sum(valid_losses)
         elif self.reduction == "mean":
-            loss = -torch.mean(losses[padded_pairs_mask])
+            loss = -torch.mean(valid_losses)
         else:
             raise ValueError("Reduction method can be either sum or mean")
 
