@@ -56,3 +56,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - The complex prediction floor moved ~759->138 ms and its mass 31.8%->3.9%, but curve L1 worsened 0.147->0.219 dex.
 - Seq Scan table-size elasticity moved 0.0002->0.381 (truth 0.587), while n_distinct-x10 violations rose 34.8%->63.9%.
 - Verdict: inconclusive replication; use as the seed-9 proxy comparator, not a behaviourally faithful historical reference.
+
+## 2026-12-02 Round 1 / e003 subplan loss
+- Target mechanism confirmed: AP Index-vs-Seq loss 138.06->98.60 s; PO INL-vs-Merge/Hash 46.24->2.01 s.
+- Complex 741-ms mass fell 31.8%->1.52%; flat endpoint 669->24.1 ms; Seq Scan size elasticity 0.0002->0.557 (truth 0.587).
+- Index/Index Only Scan size elasticity overshot 0.726/0.624 vs 0.355/0.282 true; curve L1 worsened 0.147->0.315 dex.
+- AP/PO/PO-idx improved, but AP-agg/JOB/JOB-cx worsened; score 1.808->1.843, q50 1.338 passes 1.751 guard.
+- JOB/JOB-cx loop-vs-Hash loss rose 119.19->156.37 s / 224.94->334.36 s; direct subtree targets do not fix loop context.
+- Do not promote x10 subtree QLoss alone; calibrate operator/context weighting before combining it with other changes.

@@ -9,3 +9,7 @@ Compared benchmark flips and decisive nodes with the complex-workload counterfac
 ## 2026-12-02 ANALYSE e002-scan-hints
 
 The experiment changed the training workloads, but step 7 was available only for the reference training index, so the 1.7% labelled-twin support diagnosis had no after value. Add a per-run workload-support report that reuses plan structure without GPU annotation and reports labelled/unlabelled twin coverage by added workload, including the labels responsible for the largest prediction-scale changes.
+
+## 2026-12-02 ANALYSE e003-subplan-loss
+
+The predicted scan-root elasticity baseline came from `subplex_workload_200k_s1`, but per-run step 3 emitted only `subplex_complex_workload_200k_s1`, so no exact same-dataset after value existed. Run the counterfactual on both standard and complex 200k workloads, or let the hypothesis declare a required dataset and preserve that dataset in the per-run report.
