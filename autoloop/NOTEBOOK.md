@@ -32,3 +32,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 
 ## Harness problem
 - `python -m autoloop.harness leaderboard` failed writing `autoloop/LEADERBOARD.md` with `PermissionError: [Errno 13] Permission denied`; no workaround was attempted.
+
+## 2026-12-02 Round 1 plan
+- Keep the existing diagnosis; e000/e001 plus four seed-9 proxies use all 6 round slots (0 new full runs).
+- e002 adds stratified scan-only labels: target AP Index-vs-Seq loss 138.06 -> <90 s and scan elasticity 0.002 -> >0.20.
+- e003 adds x10 subtree QLoss: target complex 741-ms mass 31.8% -> <15% and AP/PO operator bias.
+- e004 log-scales cardinalities in decades: target JOB/JOB-cx loop-vs-hash loss 119.19/224.94 -> <85/<165 s.
+- e005 adds `est_loops`: target JOB-cx Nested Loop underprediction 8.4x -> <4x and loop elasticity >0.15.
+- All are proxy-only, one-factor tests; promote none without >5% score evidence plus the predicted subplex movement.
