@@ -17,3 +17,7 @@ The predicted scan-root elasticity baseline came from `subplex_workload_200k_s1`
 ## 2026-12-02 ANALYSE e011-index-cond
 
 Step 3 did not intervene on the newly added `is_index_cond` input, so it could not determine whether the selection changes came from direct use of that role after the proxy est-card elasticity missed its target. Add feature-schema-aware categorical toggles and report prediction deltas by operator/lookup slice plus selected-vs-optimal rank-margin changes for decisive benchmark nodes.
+
+## 2026-12-02 ANALYSE e006-hint-context
+
+The experiment's preregistered before-values use the same-seed e000 comparator, but `flips_*.csv` and decisive summaries compare only against the fixed historical reference. Add `--compare-model` support to the CPU report stage and emit parent/comparator flip counts, runtime deltas, and decisive-pair changes; this would avoid reconstructing 62 JOB and 15 JOB-complex plan flips from candidate tables.

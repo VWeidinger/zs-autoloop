@@ -131,3 +131,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Lookup Index/IOS est-card elasticity moved 0.054/0.021->0.130/0.001 vs 0.432/0.390 truth; both targets missed.
 - AP Index-vs-Seq regret collapsed 206.39->4.21 s; the score gain came from AP/PO, not the named JOB-cx cause.
 - Inconclusive: do not promote complex roots alone; root labels changed margins without teaching loop-tail response.
+
+## 2026-12-02 Round 2 / e006 hint context
+- Score improved 1.804->1.703 (-5.6%), 6/1 vs reference; q50 1.277 passes the 1.751 guard.
+- JOB loop-vs-Hash regret moved only 108.46->104.49 s (target <85); ratio worsened 2.065->2.288 vs e000.
+- Long Index-Scan underprediction moved 4.4x->3.9x (target <3x); the plateau rose ~136->345 ms.
+- Lookup Index-Scan est-card elasticity regressed 0.054->0.0069 vs 0.432 true, crossing the refutation threshold.
+- JOB-cx ratio/regret worsened 6.469->8.560 / 182.19->245.81 s; AP/PO gains caused the nominal score gain.
+- Inconclusive: complete hinted roots change margins but do not teach context-safe lookup/loop response; do not promote alone.
