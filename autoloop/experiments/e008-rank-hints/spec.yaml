@@ -1,0 +1,20 @@
+id: e008-rank-hints
+tier: proxy
+parent: null
+hypothesis: >-
+  JOB candidates are misordered because pointwise root loss does not teach within-SQL differences;
+  a regression-plus-Lambda loss on non-IMDB hinted groups should reduce loop-vs-hash regret.
+branch: agent/e008-rank-hints
+model_type: pm-zs_rank-include_pg_opt_workloads-include_hint_idx_workloads-include_complex_ranking_workloadsFalse-PostgresEstSystemCardDetail-group_size16-batch_group_size8-regression_weight1-ranking_weight1-warmup_epochs0-reproducible_message_passing-epochs40
+statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.json
+plans_dir: runs/parsed_plans3
+workload_names: [workload_200k_s1, workload_200k_s1_full_hints_idx]
+train_workloads: []
+seeds: [9]
+version: 5
+extra_args: []
+gates:
+  - {epoch: 3, metric: train_loss, op: "<=", value: 1.0e+6}
+  - {epoch: 20, metric: val_q50, op: "<=", value: 4.0}
+  - {epoch: 20, metric: job_ratio_mean, op: "<=", ref: zs-pg_opt_pp3, factor: 1.40}
+status: ready
