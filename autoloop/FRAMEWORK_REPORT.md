@@ -18,6 +18,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e010-subplan-w1 | 4 | 2 | 4 | 0 | 2 |
 | analyse-e011-index-cond | 1 | 2 | 5 | 0 | 7 |
 | analyse-e007-complex-hints | 2 | 2 | 4 | 0 | 4 |
+| analyse-e006-hint-context | 3 | 3 | 2 | 0 | 13 |
 
 ## Experiments
 
@@ -87,9 +88,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) In e000 `subplex_job_w_optimal_w_idxs/curve.txt`, Index Scans are flat at about 136 ms from 0.003--9,749 ms. The 214 long scans are underpredicted 4.4x and carry 54.6% of runtime.
 - **cause (step 3):** why: which input or training cause (subplex step 3) The step-7 `training_evidence.txt` says only 1.7% of complex IMDB subplans have a labelled T2-d4 twin; 37.7% have only unlabelled twins and they carry 73.8% of SSE. Round-1 scan-only labels fixed AP but raised JOB-complex loop-vs-Hash regret, showing that labels need their join context. In e000 `comparison.csv`, lookup Index-Scan est-card elastic ...
 - **change:** Train the unchanged Zero-Shot QLoss on non-IMDB `workload_200k_s1_full_hints_idx` roots in addition to PG-optimal roots. These are complete alternative plans, so the added supervision retains loop and join context. Branch `agent/e006-hint-context` changes no default behavior.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.7026523631210027
+- **verdict:** Inconclusive: the score improved 1.804->1.703 and the run won 6/7 benchmarks against the historical reference, but it missed every positive causal target, refuted the est-card mechanism, and worsened JOB/JOB-complex against the same-seed e000 comparator.
+- **what only subplex showed:** The score alone suggests a strong 6/1 result. Subplex showed that fewer JOB errors concealed worse costly flips, the preregistered loop regret barely moved, the long-scan plateau persisted, the causal elasticity moved in the wrong direction, and JOB-complex paid a 113.25 s parent-relative penalty. It also separated a plausible AP size-response improvement from the failed lookup-cardinality mechani ...
 
 ### e007-complex-hints
 
