@@ -7,7 +7,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | phase | step 1 where | step 2 what | step 3 why | step 3 training (step 7) | guide/other |
 |---|---|---|---|---|---|
 | plan-r1 | 3 | 7 | 2 | 6 | 4 |
-| analyse-e000-baseline-pgopt-proxy | 0 | 0 | 0 | 0 | 3 |
+| analyse-e000-baseline-pgopt-proxy | 1 | 4 | 4 | 0 | 8 |
 | analyse-e001-baseline-pgopt-full | 2 | 2 | 4 | 0 | 3 |
 | analyse-e005-loop-feature | 1 | 1 | 3 | 0 | 2 |
 | analyse-e002-scan-hints | 1 | 2 | 4 | 0 | 8 |
@@ -20,9 +20,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** -
 - **cause (step 3):** -
 - **change:** -
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.804297099910934
+- **verdict:** **Inconclusive as a framework replication, but valid as the round's like-for-like proxy comparator:** the unchanged 40-epoch run scored 1.804 versus 1.808 for the historical reference (-0.2%, within noise), with 4 better / 3 worse benchmarks, but its per-benchmark picks and learned response function changed substantially and the human-written baseline hypothesis specified no predicted framework qu ...
+- **what only subplex showed:** The score alone says the proxy reproduced the reference almost exactly. Subplex showed the opposite at the mechanism level: the prediction floor moved from about 759 to 138 ms, scan elasticities reappeared, per-benchmark tail errors traded off, and AP got worse while PO/JOB improved. It also showed why more wrong JOB picks could still save runtime and why the same wrong-pick count on JOB-light cou ...
 
 ### e001-baseline-pgopt-full
 
