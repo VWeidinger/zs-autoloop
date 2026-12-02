@@ -1,4 +1,5 @@
 import collections
+import copy
 from typing import DefaultDict, Dict, List, Tuple
 
 import dgl
@@ -18,6 +19,27 @@ from ldb_models.models.zeroshot.postprocess import (
     postprocess_labels,
     update_node_counts,
 )
+
+
+def log_card_scaling_statistics(
+    feature_statistics: Dict, feature_names: List[str]
+) -> Dict:
+    """Scale log-cardinalities as decades around their training median."""
+    adjusted = feature_statistics.copy()
+    for feature_name in feature_names:
+        if "card" not in feature_name:
+            continue
+        stats = feature_statistics[feature_name].copy()
+        stats["center"] = np.log1p(stats["center"])
+        stats["scale"] = np.log(10.0)
+        scaler = stats.get("scaler")
+        if scaler is not None:
+            scaler = copy.copy(scaler)
+            scaler.center_ = stats["center"]
+            scaler.scale_ = stats["scale"]
+            stats["scaler"] = scaler
+        adjusted[feature_name] = stats
+    return adjusted
 
 
 def postgres_plan_collator(
@@ -258,9 +280,14 @@ def postgres_plan_collator(
             plan_features = plan_features_np.tolist()
 
     # run the feature scaling
+    plan_feature_statistics = feature_statistics
+    if use_log_input_card:
+        plan_feature_statistics = log_card_scaling_statistics(
+            feature_statistics, plan_featurization.PLAN_FEATURES
+        )
     plan_features = apply_feature_scalers(
         plan_features,
-        feature_statistics=feature_statistics,
+        feature_statistics=plan_feature_statistics,
         feature_names=plan_featurization.PLAN_FEATURES,
     )
     output_column_features = apply_feature_scalers(
