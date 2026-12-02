@@ -17,6 +17,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e009-pg-cost | 4 | 1 | 3 | 0 | 5 |
 | analyse-e010-subplan-w1 | 4 | 2 | 4 | 0 | 2 |
 | analyse-e011-index-cond | 1 | 2 | 5 | 0 | 7 |
+| analyse-e007-complex-hints | 2 | 2 | 4 | 0 | 4 |
 
 ## Experiments
 
@@ -96,9 +97,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 `subplex_job_complex_w_optimal_w_idxs/curve.txt` shows long subplans underpredicted 5.4x; Index Scans are flat near 136 ms across 0.024--34,368 ms and long ones are 4.8x low.
 - **cause (step 3):** why: which input or training cause (subplex step 3) At T2-d4, 60.5% of complex subplans have no training twin and only 1.7% have a labelled twin (`training_evidence.txt`). The baseline trains only PG-optimal roots, whereas `full_qo_complex_workload_200k_s1` supplies complete alternative many-join plans. The same e000 counterfactual gives lookup Index/Index-Only est-card elasticity 0.054/0.021 vs 0 ...
 - **change:** Add only the non-IMDB full complex-QO candidate workload to ordinary root QLoss training. This isolates context-matched training coverage from e006's general hinted workload.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.570180497800587
+- **verdict:** **Inconclusive.** The score improved from 1.808 to 1.570 (-13.2%) with 6 better / 1 worse benchmarks against the reference, but the targeted JOB-complex regret, long-subplan bias, and lookup elasticities all missed their predictions. The gain therefore did not act through the named cause. | benchmark | reference | e000 seed-9 | e007 | vs reference | |---|---:|---:|---:|---| | JOB-light | 1.077 | 1 ...
+- **what only subplex showed:** The 1.570 score and 6/1 benchmark count suggest a strong win, but subplex showed that the intended JOB-complex mechanism failed: both elasticity targets missed, the long-node detector crossed its refutation threshold, and loop-vs-Hash regret rose. It also localized the unexpected benefit to costly AP/PO decisive pairs rather than uniform calibration. This prevents a false confirmation based on the ...
 
 ### e008-rank-hints
 
