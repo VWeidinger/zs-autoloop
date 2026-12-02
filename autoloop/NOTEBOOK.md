@@ -107,3 +107,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Named Hash-INL + Merge-Hash loss fell 28.17->17.10 s, but new aggregate-root loss was 61.62 s; wrong picks fell 51->37.
 - Nominal score 1.593 (6/1 vs reference), q50 1.195 passes 1.751, but gains lacked the predicted cause and are inconclusive.
 - Do not promote pg_cost alone; require supervision or an auxiliary constraint that measurably makes the model use optimizer cost.
+
+## 2026-12-02 Round 2 / e010 subplan weight 1
+- Confirmed proxy: score 1.808->1.633 (-9.7%), 7/0 vs reference; q50 1.247 passes the 1.751 guard.
+- AP Index-vs-Seq regret fell 138.06->74.65 s; JOB-cx loop-vs-Hash fell 224.94->165.06 s.
+- JOB-cx floor mass fell 11.8% e000->2.7%; Seq-Scan size elasticity rose 0.381->0.588 (truth 0.587).
+- AP wrong picks rose 95->116 and JOB-cx curve residual worsened 0.258->0.518 dex: gains target costly tails, not global calibration.
+- Index/IOS size elasticity still over-reacts at 0.720/0.681 vs 0.355/0.282 true.
+- Next: replicate weight 1 before promotion or combination; require the decisive-regret gain to survive another seed.
