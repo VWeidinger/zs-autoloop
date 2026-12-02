@@ -16,6 +16,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | plan-r2 | 1 | 5 | 6 | 1 | 2 |
 | analyse-e009-pg-cost | 4 | 1 | 3 | 0 | 5 |
 | analyse-e010-subplan-w1 | 4 | 2 | 4 | 0 | 2 |
+| analyse-e011-index-cond | 1 | 2 | 5 | 0 | 7 |
 
 ## Experiments
 
@@ -135,7 +136,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) The reference AP curve is flat near 756 ms from 86--24,644 ms. In e000 JOB, lookup-heavy Index Scans remain flat near 136 ms across 0.003--9,749 ms and long scans are underpredicted 4.4x.
 - **cause (step 3):** why: which input or training cause (subplex step 3) The default filter encoding includes only the comparison operator, although parsed plans already mark `is_index_cond`. Step 6 finds lookup Index/IOS est-card elasticity 0.054/0.021 vs 0.432/0.390 true, and the verified report identifies missing lookup/index statistics as a cause. The condition role is a cheap existing discriminator for that slice ...
 - **change:** Use existing default-off `PostgresEstWithIsIndexCond`. On this branch only, categorical encoding also accepts the lowercase boolean keys already present in the official feature-statistics file; focused tests preserve the existing title-case path. Default featurization behavior is unchanged.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.5457035826452505
+- **verdict:** **Inconclusive.** The score improved from 1.808 to 1.546 (-14.5%) with 7 better / 0 worse benchmarks against the reference, and the Step-1 and Step-2 targets moved, but the predicted lookup est-card elasticities did not. The gain therefore cannot be attributed to the named Step-3 cause.
+- **what only subplex showed:** Subplex showed what the 7/0 score hid: AP gained by removing expensive tails despite 72 statement regressions and nearly unchanged wrong-pick count versus the reference; the declared elasticity cause did not move enough; and the lookup plateau remains. That prevents a false confirmation based on the score alone. The framework fell short because Step 3 cannot toggle `is_index_cond` or report its ef ...
 
