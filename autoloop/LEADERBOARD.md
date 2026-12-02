@@ -6,8 +6,9 @@ An experiment only counts as a result when its analysis.md explains it through s
 | rank | experiment | score | JOB-light | JOB | JOB-cx | AP | AP-agg | PO | PO-idx | won/lost | q-error guard | IMDB 200k q50 | explained by subplex |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | - | reference | 1.808 | 1.077 | 2.353 | 6.928 | 1.507 | 1.473 | 1.186 | 1.367 | - | - | 1.251 | - |
-| 1 | e001-baseline-pgopt-full | 1.767 | 1.057 | 2.163 ↓ | 6.958 | 1.616 ↑ | 1.379 ↓ | 1.142 ↓ | 1.330 ↓ | 4/1 | ok | 1.252 | yes |
-| 2 | e000-baseline-pgopt-proxy | 1.804 | 1.160 ↑ | 2.065 ↓ | 6.469 ↓ | 1.728 ↑ | 1.642 ↑ | 1.158 ↓ | 1.222 ↓ | 4/3 | ok | 1.303 | yes |
-| 3 | e003-subplan-loss | 1.843 | 1.060 | 2.474 ↑ | 9.047 ↑ | 1.354 ↓ | 1.666 ↑ | 1.088 ↓ | 1.241 ↓ | 3/3 | ok | 1.338 | yes |
-| 4 | e002-scan-hints | - | - | - | - | - | - | - | - | 0/0 | ok | - | yes |
-| 5 | e005-loop-feature | - | - | - | - | - | - | - | - | 0/0 | ok | - | yes |
+| 1 | e004-log-card | 1.755 | 1.022 ↓ | 2.444 ↑ | 7.351 ↑ | 1.495 | 1.465 | 1.069 ↓ | 1.193 ↓ | 3/2 | ok | 1.189 | yes |
+| 2 | e001-baseline-pgopt-full | 1.767 | 1.057 | 2.163 ↓ | 6.958 | 1.616 ↑ | 1.379 ↓ | 1.142 ↓ | 1.330 ↓ | 4/1 | ok | 1.252 | yes |
+| 3 | e000-baseline-pgopt-proxy | 1.804 | 1.160 ↑ | 2.065 ↓ | 6.469 ↓ | 1.728 ↑ | 1.642 ↑ | 1.158 ↓ | 1.222 ↓ | 4/3 | ok | 1.303 | yes |
+| 4 | e003-subplan-loss | 1.843 | 1.060 | 2.474 ↑ | 9.047 ↑ | 1.354 ↓ | 1.666 ↑ | 1.088 ↓ | 1.241 ↓ | 3/3 | ok | 1.338 | yes |
+| 5 | e002-scan-hints | - | - | - | - | - | - | - | - | 0/0 | ok | - | yes |
+| 6 | e005-loop-feature | - | - | - | - | - | - | - | - | 0/0 | ok | - | yes |

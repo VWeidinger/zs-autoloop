@@ -12,6 +12,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e005-loop-feature | 1 | 1 | 3 | 0 | 2 |
 | analyse-e002-scan-hints | 1 | 2 | 4 | 0 | 8 |
 | analyse-e003-subplan-loss | 7 | 2 | 4 | 0 | 12 |
+| analyse-e004-log-card | 4 | 1 | 3 | 0 | 1 |
 
 ## Experiments
 
@@ -61,9 +62,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) On JOB, Index Scans from 0.003–11,330 ms are predicted near 771 ms with slope approximately zero; 41.4% sit at the 741 ms mass point. On JOB-complex, Index Scans from 0.024–34,368 ms are predicted near 776 ms with slope zero, and the material 1,590–17,998 ms band is underpredicted 4.4x (`subplex_job*_w_optimal_w_idxs/curve.txt`).
 - **cause (step 3):** why: which input or training cause (subplex step 3) Linear RobustScaler statistics map Index-Scan `est_card` 1–100,000 into only about -0.05–0.05. Step 6 finds est-card elasticity 0.000 at Index/Index-Only scan roots versus 0.03/0.71 true, and calls this resolution loss. The model receives the cardinality but cannot resolve the range that separates lookup and full scans.
 - **change:** On `agent/e004-log-card`, enable `use_log_input_card`. The flag remains default-off. Its scaler is fixed so logged cardinalities are centered at the training median and represented in base-10 decades; it no longer logs values and then applies the incompatible raw-cardinality scaler. No feature or data is added.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.7550927765024578
+- **verdict:** Refuted: log cardinalities restored part of the missing est-card response, but the targeted JOB/JOB-complex loop-vs-Hash regret and ratios worsened; against the reference the run won 3 benchmarks, lost 2, and tied 2.
+- **what only subplex showed:** The score alone would rank e004 first and hide that both targeted join-order benchmarks regressed. Subplex separated a real input-level gain (positive est-card elasticity) from the harmful behavioural result: the prediction mass moved downward, the long-scan bias worsened, and the expensive loop-vs-Hash flips outweighed the recovered statements. It also located the unrelated PO gains that produced ...
 
 ### e005-loop-feature
 
