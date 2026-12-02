@@ -1,0 +1,20 @@
+id: e003-subplan-loss
+tier: proxy
+parent: null
+hypothesis: >-
+  The prediction floor and operator bias come from supervising only query roots; a weighted subtree
+  runtime loss should remove the floor and reduce AP/PO decisive-node regret without new inputs.
+branch: agent/e003-subplan-loss
+model_type: pm-zeroshot-include_pg_opt_workloads-subplan_estimation-subplan_weight10-reproducible_message_passing-epochs25
+statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.json
+plans_dir: runs/parsed_plans3
+workload_names: [workload_200k_s1]
+train_workloads: []
+seeds: [9]
+version: 5
+extra_args: []
+gates:
+  - {epoch: 3, metric: train_loss, op: "<=", value: 1.0e+6}
+  - {epoch: 15, metric: val_q50, op: "<=", value: 4.0}
+  - {epoch: 20, metric: job_ratio_mean, op: "<=", ref: zs-pg_opt_pp3, factor: 1.40}
+status: ready
