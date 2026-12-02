@@ -13,3 +13,7 @@ The experiment changed the training workloads, but step 7 was available only for
 ## 2026-12-02 ANALYSE e003-subplan-loss
 
 The predicted scan-root elasticity baseline came from `subplex_workload_200k_s1`, but per-run step 3 emitted only `subplex_complex_workload_200k_s1`, so no exact same-dataset after value existed. Run the counterfactual on both standard and complex 200k workloads, or let the hypothesis declare a required dataset and preserve that dataset in the per-run report.
+
+## 2026-12-02 ANALYSE e011-index-cond
+
+Step 3 did not intervene on the newly added `is_index_cond` input, so it could not determine whether the selection changes came from direct use of that role after the proxy est-card elasticity missed its target. Add feature-schema-aware categorical toggles and report prediction deltas by operator/lookup slice plus selected-vs-optimal rank-margin changes for decisive benchmark nodes.

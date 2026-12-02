@@ -115,3 +115,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - AP wrong picks rose 95->116 and JOB-cx curve residual worsened 0.258->0.518 dex: gains target costly tails, not global calibration.
 - Index/IOS size elasticity still over-reacts at 0.720/0.681 vs 0.355/0.282 true.
 - Next: replicate weight 1 before promotion or combination; require the decisive-regret gain to survive another seed.
+
+## 2026-12-02 Round 2 / e011 index condition
+- Nominal score improved 1.808->1.546 (-14.5%), 7/0; q50 1.268 passes the 1.751 guard.
+- AP Index-vs-Seq regret fell 206.39 e000 / 138.06 ref ->39.53 s; AP ratio 1.728->1.168.
+- The 4.4x long Index-Scan bias band disappeared, but its 0.003--9,749 ms plateau stayed ~136->134 ms and effect worsened 13.2x->16.8x.
+- Lookup Index/IOS est-card elasticity moved 0.054/0.021->0.085/0.012 vs 0.432/0.390 true, missing both causal targets.
+- Verdict: inconclusive; costly tails moved, but not through the named cardinality-response cause.
+- Step 3 needs a direct `is_index_cond` toggle; replicate before promotion or combination.
