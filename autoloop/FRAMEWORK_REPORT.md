@@ -14,6 +14,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e003-subplan-loss | 7 | 2 | 4 | 0 | 12 |
 | analyse-e004-log-card | 4 | 1 | 3 | 0 | 1 |
 | plan-r2 | 1 | 5 | 6 | 1 | 2 |
+| analyse-e009-pg-cost | 4 | 1 | 3 | 0 | 5 |
 
 ## Experiments
 
@@ -113,9 +114,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 `subplex_physical_operator_w_idx/curve.txt` has a near-flat low-runtime region (slope 0.05 from 0.093--190 ms) and overpredicts those subplans 29.1x. Operator alternatives are poorly separated.
 - **cause (step 3):** why: which input or training cause (subplex step 3) `comparison.csv` reports pg-cost causal elasticity 0 because Zero-Shot does not receive it, versus 0.497 true for Index Scan and 0.759 for INL. PostgreSQL cost itself scores 1.15 on PO-idx, and SUMO's optimizer-informed features score 1.16, so this missing signal directly matches the decisive mode.
 - **change:** Use existing default-off `PostgresEstWithPGCost`, adding `pg_cost` to each plan node and changing nothing else. This isolates the optimizer signal from training-data and loss changes.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** None
+- **verdict:** **Refuted as a causal hypothesis; the nominal score gain is inconclusive.** The killed checkpoint won 6 benchmarks and lost 1 against the pp3 reference, but it ignored `pg_cost`, retained the PO-index plateau, missed the PO-index ratio target, and worsened PO-index versus the seed-9 proxy comparator.
+- **what only subplex showed:** The score alone would call this the strongest checkpoint so far. Subplex showed why that conclusion is unsafe: the added input had essentially zero causal elasticity, the targeted curve stayed flat, PO-index worsened against the like-for-like seed-9 proxy, and a new aggregate-root regret mode hid behind fewer wrong picks. It also showed that the apparent score gain came mainly from AP/AP-aggregate ...
 
 ### e010-subplan-w1
 

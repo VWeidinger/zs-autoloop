@@ -12,3 +12,4 @@ An experiment only counts as a result when its analysis.md explains it through s
 | 4 | e003-subplan-loss | 1.843 | 1.060 | 2.474 ↑ | 9.047 ↑ | 1.354 ↓ | 1.666 ↑ | 1.088 ↓ | 1.241 ↓ | 3/3 | ok | 1.338 | yes |
 | 5 | e002-scan-hints | - | - | - | - | - | - | - | - | 0/0 | ok | - | yes |
 | 6 | e005-loop-feature | - | - | - | - | - | - | - | - | 0/0 | ok | - | yes |
+| 7 | e009-pg-cost | - | - | - | - | - | - | - | - | 0/0 | ok | - | yes |
