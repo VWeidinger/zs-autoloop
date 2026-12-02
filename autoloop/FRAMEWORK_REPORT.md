@@ -13,6 +13,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e002-scan-hints | 1 | 2 | 4 | 0 | 8 |
 | analyse-e003-subplan-loss | 7 | 2 | 4 | 0 | 12 |
 | analyse-e004-log-card | 4 | 1 | 3 | 0 | 1 |
+| plan-r2 | 1 | 5 | 6 | 1 | 2 |
 
 ## Experiments
 
@@ -75,4 +76,64 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **score:** None
 - **verdict:** **Refuted.** The killed checkpoint was better on 5 benchmarks and worse on 2 versus the pp3 reference, but it made both targeted JOB benchmarks and every predicted framework quantity worse; the epoch-20 JOB-mean gate correctly rejected the idea.
 - **what only subplex showed:** The aggregate score alone would have suggested a small gain. Subplex showed that this came from AP/PO while the intended loop mechanism regressed: it connected negative loop elasticity to a surviving scan plateau, deeper Nested Loop underprediction, and larger loop-vs-Hash regret. That evidence also establishes that the gate stopped a causally failed change. The counterfactual report falls short o ...
+
+### e006-hint-context
+
+- **targeted (step 1):** where selection fails (subplex step 1) The reference `report/summary.json` has 82/108 wrong JOB picks. `Index Nested Loop vs Hash Join` and `Nested Loop vs Hash Join` lose 69.67 s and 49.52 s; 75.6% of decisive nodes have a >10x cardinality error. Seed-9 e000 still loses 62.71+45.75=108.46 s on these pairs.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) In e000 `subplex_job_w_optimal_w_idxs/curve.txt`, Index Scans are flat at about 136 ms from 0.003--9,749 ms. The 214 long scans are underpredicted 4.4x and carry 54.6% of runtime.
+- **cause (step 3):** why: which input or training cause (subplex step 3) The step-7 `training_evidence.txt` says only 1.7% of complex IMDB subplans have a labelled T2-d4 twin; 37.7% have only unlabelled twins and they carry 73.8% of SSE. Round-1 scan-only labels fixed AP but raised JOB-complex loop-vs-Hash regret, showing that labels need their join context. In e000 `comparison.csv`, lookup Index-Scan est-card elastic ...
+- **change:** Train the unchanged Zero-Shot QLoss on non-IMDB `workload_200k_s1_full_hints_idx` roots in addition to PG-optimal roots. These are complete alternative plans, so the added supervision retains loop and join context. Branch `agent/e006-hint-context` changes no default behavior.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e007-complex-hints
+
+- **targeted (step 1):** where selection fails (subplex step 1) The reference has 21 wrong JOB-complex picks and ratio 6.931. INL-vs-Hash and NL-vs-Hash lose 123.75 s and 101.19 s; selected decisive subtrees are underpredicted by 0.941 dex and 90.5% have >10x cardinality error. E000 still loses 84.99+97.20=182.19 s on these two pairs.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 `subplex_job_complex_w_optimal_w_idxs/curve.txt` shows long subplans underpredicted 5.4x; Index Scans are flat near 136 ms across 0.024--34,368 ms and long ones are 4.8x low.
+- **cause (step 3):** why: which input or training cause (subplex step 3) At T2-d4, 60.5% of complex subplans have no training twin and only 1.7% have a labelled twin (`training_evidence.txt`). The baseline trains only PG-optimal roots, whereas `full_qo_complex_workload_200k_s1` supplies complete alternative many-join plans. The same e000 counterfactual gives lookup Index/Index-Only est-card elasticity 0.054/0.021 vs 0 ...
+- **change:** Add only the non-IMDB full complex-QO candidate workload to ordinary root QLoss training. This isolates context-matched training coverage from e006's general hinted workload.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e008-rank-hints
+
+- **targeted (step 1):** where selection fails (subplex step 1) E000 makes 90/108 wrong JOB picks and loses 108.46 s on INL/NL-vs-Hash decisive pairs. The issue is the relative order of alternatives of one SQL, while ordinary QLoss spends most supervision on absolute runtime across unrelated queries.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000's JOB Index Scans are flat around 136 ms over 6.5 decades and long scans are 4.4x low (`subplex_job_w_optimal_w_idxs/curve.txt`), compressing runtime differences between candidate plans.
+- **cause (step 3):** why: which input or training cause (subplex step 3) The e000 `discrete_comparison.csv` counterfactual barely reacts when Hash Join is relabelled as Nested Loop (+0.002 dex) or vice versa (-0.011 dex), while the observed true Nested-vs-Hash effect is -0.245 dex. Full hints provide 50 alternatives per SQL, but e006 still uses only pointwise QLoss.
+- **change:** On the same PG-optimal plus full-hint roots as e006, optimize equal-weight Log1pQLoss and LambdaLoss within 16-plan SQL groups. Tied groups contribute differentiable zero instead of NaN; two focused tests cover the guard. Default Zero-Shot behavior is unchanged.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e009-pg-cost
+
+- **targeted (step 1):** where selection fails (subplex step 1) PO-with-indexes has 64 wrong reference picks and ratio 1.367. Merge-vs-Hash alone loses 47.40 s, yet only 4.7% of decisive nodes have >10x cardinality error: this is model bias. E000 has 51 wrong picks; its top Hash-vs-INL and Merge-vs-Hash pairs still lose 18.48 s and 9.69 s.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 `subplex_physical_operator_w_idx/curve.txt` has a near-flat low-runtime region (slope 0.05 from 0.093--190 ms) and overpredicts those subplans 29.1x. Operator alternatives are poorly separated.
+- **cause (step 3):** why: which input or training cause (subplex step 3) `comparison.csv` reports pg-cost causal elasticity 0 because Zero-Shot does not receive it, versus 0.497 true for Index Scan and 0.759 for INL. PostgreSQL cost itself scores 1.15 on PO-idx, and SUMO's optimizer-informed features score 1.16, so this missing signal directly matches the decisive mode.
+- **change:** Use existing default-off `PostgresEstWithPGCost`, adding `pg_cost` to each plan node and changing nothing else. This isolates the optimizer signal from training-data and loss changes.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e010-subplan-w1
+
+- **targeted (step 1):** where selection fails (subplex step 1) Reference AP loses 138.06 s on 95 wrong picks, chiefly Index-vs-Seq with 0% >10x card error. Weight-10 subtree supervision cut that regret to 98.60 s but raised JOB-complex loop-vs-Hash regret from 224.94 s to 334.36 s. This is a supervision-strength trade-off, not a missing-input result.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) Weight 10 removed the complex 741-ms mass (31.8% to 1.5%) and moved the endpoint to 24 ms, but its curve L1 worsened 0.147 to 0.315 dex. E000 still has an 11.8% mass near 129 ms on JOB-complex and flat Index Scans, leaving room for a lower-dose subtree signal.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Interior subplans are never targets: training q50 is 1.053 on roots versus 2.421 on interiors (`training_evidence.txt`). E003 moved Seq-Scan size elasticity from 0.0002 to 0.557 (truth 0.587), confirming the mechanism, but its 10x auxiliary loss over-weighted context-free subtree labels.
+- **change:** Reuse the tested optional subtree-runtime loss at weight 1 instead of 10. The default remains off; this is a dose test of the confirmed supervision mechanism.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e011-index-cond
+
+- **targeted (step 1):** where selection fails (subplex step 1) AP has 95 wrong reference picks and loses 138.06 s on Index-vs-Seq with no >10x cardinality error. E000 is worse at 131 wrong picks and 206.39 s lost, so the model cannot reliably identify when an index predicate makes an Index Scan preferable.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) The reference AP curve is flat near 756 ms from 86--24,644 ms. In e000 JOB, lookup-heavy Index Scans remain flat near 136 ms across 0.003--9,749 ms and long scans are underpredicted 4.4x.
+- **cause (step 3):** why: which input or training cause (subplex step 3) The default filter encoding includes only the comparison operator, although parsed plans already mark `is_index_cond`. Step 6 finds lookup Index/IOS est-card elasticity 0.054/0.021 vs 0.432/0.390 true, and the verified report identifies missing lookup/index statistics as a cause. The condition role is a cheap existing discriminator for that slice ...
+- **change:** Use existing default-off `PostgresEstWithIsIndexCond`. On this branch only, categorical encoding also accepts the lowercase boolean keys already present in the official feature-statistics file; focused tests preserve the existing title-case path. Default featurization behavior is unchanged.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
 
