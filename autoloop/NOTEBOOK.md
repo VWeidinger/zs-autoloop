@@ -99,3 +99,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - e009 adds pg_cost only; target PO-idx top-two regret 28.17 -> <20 s and pg-cost elasticity >0.30/0.40.
 - e010 lowers confirmed subtree supervision from x10 to x1; target AP regret <120 s without JOB-cx regret >270 s.
 - e011 adds index-condition role only; target AP Index-vs-Seq regret 206.39 -> <140 s and lookup elasticity >0.15.
+
+## 2026-12-02 Round 2 / e009 pg cost
+- Killed at ep20: JOB-mean 3.288 > 2.975; full-candidate checkpoint mean 3.289 vs e000 3.231, so the gate was right.
+- Pg-cost elasticity stayed 0.000006/0.016 for Index Scan/INL vs truth 0.495/0.759; the model ignored the added input.
+- PO-idx slope fell 0.05->0.01; its 0.1--192 ms plateau remained and ratio worsened 1.222->1.325 vs e000.
+- Named Hash-INL + Merge-Hash loss fell 28.17->17.10 s, but new aggregate-root loss was 61.62 s; wrong picks fell 51->37.
+- Nominal score 1.593 (6/1 vs reference), q50 1.195 passes 1.751, but gains lacked the predicted cause and are inconclusive.
+- Do not promote pg_cost alone; require supervision or an auxiliary constraint that measurably makes the model use optimizer cost.
