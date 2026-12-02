@@ -48,3 +48,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Complex Index Scan plateau fell ~776->82 ms; INL-vs-Hash regret rose 123.75->176.75 s and selected error -0.941->-1.265 dex.
 - Gate JOB-mean 3.238>2.869 was right: scan-only labels fix standalone AP but worsen loop underestimation in complex contexts.
 - Next: do not promote scan hints alone; retain the supervision finding but require context-safe operator/subplan supervision.
+
+## 2026-12-02 Round 1 / e000 baseline proxy
+- Score matched the reference, 1.808->1.804 (-0.2%), but cancelled 4 better / 3 worse benchmarks; q50 1.303 passes the 1.751 guard.
+- AP/AP-agg worsened 1.507/1.473->1.728/1.642; Index-vs-Seq regret rose 138.06/108.23->206.39/209.59 s.
+- JOB/JOB-cx improved 2.354/6.931->2.065/6.469; loop-vs-Hash regret fell 119.19/224.94->108.46/182.19 s.
+- The complex prediction floor moved ~759->138 ms and its mass 31.8%->3.9%, but curve L1 worsened 0.147->0.219 dex.
+- Seq Scan table-size elasticity moved 0.0002->0.381 (truth 0.587), while n_distinct-x10 violations rose 34.8%->63.9%.
+- Verdict: inconclusive replication; use as the seed-9 proxy comparator, not a behaviourally faithful historical reference.
