@@ -123,3 +123,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Lookup Index/IOS est-card elasticity moved 0.054/0.021->0.085/0.012 vs 0.432/0.390 true, missing both causal targets.
 - Verdict: inconclusive; costly tails moved, but not through the named cardinality-response cause.
 - Step 3 needs a direct `is_index_cond` toggle; replicate before promotion or combination.
+
+## 2026-12-02 Round 2 / e007 complex hints
+- Nominal score improved 1.808->1.570 (-13.2%), 6/1; q50 1.196 passes the 1.751 guard.
+- Target JOB-cx loop-vs-Hash regret worsened 182.19->188.18 s and ratio 6.469->6.645 vs e000.
+- Long-subplan underprediction worsened 5.4x->5.8x, crossing the preset >5.5x refutation threshold.
+- Lookup Index/IOS est-card elasticity moved 0.054/0.021->0.130/0.001 vs 0.432/0.390 truth; both targets missed.
+- AP Index-vs-Seq regret collapsed 206.39->4.21 s; the score gain came from AP/PO, not the named JOB-cx cause.
+- Inconclusive: do not promote complex roots alone; root labels changed margins without teaching loop-tail response.
