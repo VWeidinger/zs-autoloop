@@ -49,6 +49,17 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Gate JOB-mean 3.238>2.869 was right: scan-only labels fix standalone AP but worsen loop underestimation in complex contexts.
 - Next: do not promote scan hints alone; retain the supervision finding but require context-safe operator/subplan supervision.
 
+## 2026-12-02 Round 1 / e005 loop feature
+- Killed at ep20: JOB-mean 3.541 > 2.656; full-candidate JOB/JOB-cx worsened 2.354->3.391 / 6.931->8.565, so the gate was right.
+- Lookup loop elasticity became wrong-sign: Index Scan -0.508 vs +0.569 true; Index Only Scan -0.744 vs +0.615 true.
+- JOB/JOB-cx loop-vs-Hash loss rose 119.19->185.31 s / 224.94->290.69 s; Nested Loop underprediction rose 8.4x->11.8x.
+- Index Scan plateau stayed 0.024--34,368 ms; exposing raw `est_loops` did not teach loop cost under root-only QLoss.
+- AP/PO gains gave a nominal 1.724 score, but target failure refutes the idea; q50 1.281 passes the 1.751 guard.
+- Next: do not promote raw loops alone; pair loop structure only after supervision/scaling establishes positive elasticity.
+
+## Harness problem
+- `python -m autoloop.harness leaderboard` failed writing `autoloop/LEADERBOARD.md`: `PermissionError: [Errno 13] Permission denied`; no workaround was attempted.
+
 ## 2026-12-02 Round 1 / e000 baseline proxy
 - Score matched the reference, 1.808->1.804 (-0.2%), but cancelled 4 better / 3 worse benchmarks; q50 1.303 passes the 1.751 guard.
 - AP/AP-agg worsened 1.507/1.473->1.728/1.642; Index-vs-Seq regret rose 138.06/108.23->206.39/209.59 s.
@@ -71,3 +82,20 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - JOB-cx long-Index-Scan bias worsened 4.4x->5.2x under; input resolution alone did not teach correct magnitude/context.
 - PO/PO-idx gains yielded score 1.808->1.755 (-2.9%, below noise); q50 1.189 passes the 1.751 guard.
 - Refuted: do not promote log cards alone; add context-aware supervision before combining cardinality/loop features.
+
+## 2026-12-02 Round 2 diagnosis
+- JOB: 82/108 wrong; INL/NL-vs-Hash loses 69.67+49.52 s, 75.6% decisive nodes have >10x card error; e000 Index Scans stay flat ~136 ms across 0.003--9,749 ms and underpredict long scans 4.4x.
+- JOB-cx: 21 wrong; loop-vs-Hash loses 123.75+101.19 s, selected error -0.941 dex and 90.5% >10x card error; e000 long subplans are 5.4x under and Index Scans flat ~136 ms across 0.024--34,368 ms.
+- AP: 95 wrong and Index-vs-Seq loses 138.06 s with 0% >10x card error; scan hints cut this to 64.49 s, but raised JOB-cx loop-vs-Hash to 283.50 s, isolating missing context-safe supervision.
+- PO-idx: 64 wrong and Merge-vs-Hash loses 47.40 s with only 4.7% >10x card error; this is model bias, not cardinality error.
+- Causes: lookup est-card elasticity is 0.054/0.021 vs 0.432/0.390 true; pg-cost elasticity is 0 vs 0.497 (Index Scan) / 0.759 (INL); at T2-d4 only 1.7% have labelled twins while 37.7% have unlabelled-only twins carrying 73.8% SSE.
+- Output statistics are unstable (Index-Scan n_distinct elasticity -0.076 to +0.720 vs -0.044 true); raw loops and log cards failed to teach the right response, so round 2 tests supervision, ranking, and existing optimizer/index signals separately.
+
+## 2026-12-02 Round 2 plan
+- Six seed-9 proxies, zero full runs: no round-1 result earned promotion above the 5% noise/trade-off bar.
+- e006 adds full hinted roots for JOB loop context; target loop-vs-Hash regret 108.46 -> <85 s.
+- e007 adds complex-QO candidate roots for JOB-cx; target loop-vs-Hash regret 182.19 -> <140 s.
+- e008 adds within-SQL Lambda ranking to e006 data; target JOB wrong picks 90 -> <75 and regret <80 s.
+- e009 adds pg_cost only; target PO-idx top-two regret 28.17 -> <20 s and pg-cost elasticity >0.30/0.40.
+- e010 lowers confirmed subtree supervision from x10 to x1; target AP regret <120 s without JOB-cx regret >270 s.
+- e011 adds index-condition role only; target AP Index-vs-Seq regret 206.39 -> <140 s and lookup elasticity >0.15.
