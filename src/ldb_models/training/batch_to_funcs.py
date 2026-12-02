@@ -81,6 +81,10 @@ def zs_batch_to(batch, device, label_norm):
         query_stats["subplan_labels"] = torch.as_tensor(
             query_stats["subplan_labels"].reshape(-1), device=device, dtype=torch.float
         )
+    if "subplan_lengths" in query_stats:
+        query_stats["subplan_lengths"] = torch.as_tensor(
+            query_stats["subplan_lengths"], device=device, dtype=torch.long
+        )
     if "subplan_card_labels" in query_stats:
         query_stats["subplan_card_labels"] = torch.as_tensor(
             query_stats["subplan_card_labels"].reshape(-1),
