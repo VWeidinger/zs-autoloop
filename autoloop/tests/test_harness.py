@@ -496,3 +496,17 @@ def test_model_code_error_is_recognised_only_inside_the_run_snapshot(tmp_path):
     assert sa.model_code_error(root, code).startswith("AssertionError: no output column")
     (root / "b" / "s.log").write_text(tb.replace(str(code), "/home/u/subplex/.venv/lib"))
     assert sa.model_code_error(root, code) is None   # a failure in subplex / installed code still halts
+
+
+def test_resume_after_halt_keeps_the_round_count(cfg):
+    from autoloop.harness import driver
+    st = driver.load_state(cfg)
+    st.update(phase="AWAITING_REVIEW", rounds_since_review=2, stop_reason="subplex analysis failed", review_started=1)
+    driver.save_state(cfg, st)
+    driver.resume(cfg, force=True)
+    assert driver.load_state(cfg)["rounds_since_review"] == 2
+    st = driver.load_state(cfg)
+    st.update(phase="AWAITING_REVIEW", review_started=1)
+    driver.save_state(cfg, st)
+    driver.resume(cfg, force=True)
+    assert driver.load_state(cfg)["rounds_since_review"] == 0

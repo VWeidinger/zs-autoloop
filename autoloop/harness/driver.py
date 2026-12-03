@@ -369,7 +369,10 @@ def resume(cfg: Config, force: bool = False) -> str:
         if not (reviewed or force):
             return "write autoloop/REVIEW.md first (or --force)"
         st["phase"] = "RUNNING"
-        st["rounds_since_review"] = 0
+        # only a real review restarts the count; after a halt (harness problem, budget) the rounds
+        # since the last review still count, so the next review comes when it was planned
+        if not st.get("stop_reason"):
+            st["rounds_since_review"] = 0
         st.pop("stop_reason", None)
         save_state(cfg, st)
     return "resumed"
