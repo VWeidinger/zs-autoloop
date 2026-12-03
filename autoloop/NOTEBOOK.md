@@ -249,3 +249,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Lookup Index/IOS est-card elasticity fell 0.085/0.012 e011 -> 0.007/~0 vs 0.432/0.390 true; not the cause.
 - JOB-cx and PO regressed 16.4/6.9% vs e011, so only the AP tail effect is seed-stable.
 - Subplex cannot toggle `is_index_cond`; keep the candidate but require a direct margin intervention before combining it.
+
+## 2026-12-03 Round 4 / e018 complex-hints replication
+- Refuted replication: score 1.570->1.680 (+7.0%) but remains 6.9% below e000; 5/1, q50 1.245 passes 1.751.
+- AP regret rebounded 8.42->131.14 s (ref 143.95), crossing >100 s; 128 parent flips added 122.72 s.
+- JOB-cx loop-vs-Hash regret stayed bad at 188.18->201.19 s; ratio worsened 6.645->8.037.
+- Long-subplan bias worsened 5.8x->6.3x; the Index-Scan plateau stayed flat over 0.024--34,368 ms.
+- Lookup Index/IOS est-card elasticity collapsed 0.130/0.001->~0/~0 vs 0.432/0.390 truth.
+- Exact-input model/oracle q50 3.193/1.100 shows model use, not input resolution, is limiting; do not promote complex roots alone.
