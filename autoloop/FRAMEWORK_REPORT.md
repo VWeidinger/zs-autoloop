@@ -32,6 +32,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e017-index-cond-repl | 4 | 4 | 10 | 0 | 6 |
 | analyse-e018-complex-hints-repl | 2 | 0 | 8 | 0 | 3 |
 | analyse-e021-operator-sum | 2 | 3 | 16 | 0 | 9 |
+| analyse-e023-card-free | 5 | 6 | 6 | 0 | 10 |
 
 ## Experiments
 
@@ -271,9 +272,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 JOB/JOB-complex Index Scans stay near 136 ms over five to six runtime decades and long scans are 4.4x/4.8x low. The wrong-card slices dominate the decisive loop alternatives.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Lookup est-card elasticity is 0.054 versus 0.432 true, yet wrong PostgreSQL cards are extreme at the costliest picks. The parsed input has table/column statistics and predicate literals but default Zero-Shot omits literals; a model independent of est_card tests whether direct selectivity learning is less brittle. No histogram/MCV feature is avail ...
 - **change:** Add `PostgresCardFreeDetail`: remove `est_card` and `est_children_card`, retain width, operator, table and column statistics, and encode unseen literals with a deterministic 16-bin character-bigram sketch. Synthetic hash scaling is fixed and data-independent; defaults are unchanged.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 2.4703653972990165
+- **verdict:** **Refuted as a plan-selection improvement.** Cardinality invariance and part of the predicted wrong-card scan-bias correction were confirmed, but JOB/JOB-complex loop-vs-Hash regret did not improve; the score worsened 1.808 -> 2.470 (+36.6%), with 1 better / 6 worse benchmarks against the reference. | benchmark | reference | true-card e020 | card-free e023 | e023 verdict | |---|---:|---:|---:|---| ...
+- **what only subplex showed:** The score alone says card-free failed. Subplex showed the sharper result: the intended invariance and a local wrong-card scan correction succeeded, while exact-input ambiguity and decisive loop/operator losses grew. That separates "PostgreSQL cards are brittle" from the false conclusion that they can simply be removed. Subplex could not directly decode or intervene on the new 16-bin literal sketch ...
 
 ### e024-trim-db-outliers
 
