@@ -21,6 +21,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e006-hint-context | 3 | 3 | 2 | 0 | 13 |
 | analyse-e008-rank-hints | 0 | 0 | 0 | 0 | 6 |
 | plan-r3 | 4 | 5 | 5 | 0 | 3 |
+| analyse-e014-subplan-w05 | 2 | 2 | 5 | 0 | 3 |
 
 ## Experiments
 
@@ -170,9 +171,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E010 removes the reference's 29.5% JOB-complex floor mass, but its Index-Scan residual spread remains 3.3x and the curve under-reacts with slope 0.44 above 113 ms. A lower dose may retain the removed floor without pushing inexpensive subplans as far.
 - **cause (step 3):** why: which input or training cause (subplex step 3) E010 confirms missing subtree labels as a cause by moving Seq-Scan table elasticity 0.0002->0.588 (truth 0.587). It overshoots lookup Index/Index-Only table elasticities to 0.873/0.902 versus 0.160/0.129 true. This experiment tests whether half weight improves that causal calibration.
 - **change:** Use the tested optional subtree-runtime loss at weight 0.5 instead of e010's 1.0. This is a one-factor dose experiment; the default remains off.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.8256576012045849
+- **verdict:** **Refuted as a dose improvement.** Half-weight supervision moved the named table-size elasticities in the predicted direction and retained the JOB-complex loop-vs-Hash gain, but AP regret and the JOB-complex Index-Scan spread crossed their refutation thresholds. The run won 3, lost 3, and tied 1 benchmark against the pp3 reference; its 1.826 score missed the <1.75 prediction. | benchmark | referen ...
+- **what only subplex showed:** The 1.826 score alone would describe a near-baseline failed run. Subplex showed the more useful result: the dose controlled the intended causal elasticity and retained both floor removal and the JOB-complex loop-vs-Hash gain, but AP tails and within-Index-Scan dispersion dominated the score. This separates a real framework-only calibration finding from a rejected plan-selection change and identifi ...
 
 ### e015-subplan-w2
 
