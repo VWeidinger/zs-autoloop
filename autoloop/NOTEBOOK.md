@@ -228,3 +228,16 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - N-distinct violations remain 34.8/55.2% ref with no after-value: pruning asserted on isolated counterfactual subplans.
 - Inconclusive: two-seed score/plateau benefit is real, but the named output-statistics cause is unverified.
 - Keep the idea; first make the flag handle extracted scan/join roots, then require complete counterfactual and gap stages.
+
+## 2026-12-03 Round 4 / e020 true-card upper bound
+- Diagnostic score 1.249 vs 1.808 (-30.9%), 6/0; q50 1.132 passes the 1.751 guard.
+- JOB/JOB-cx loop-vs-Hash regret fell 119.19/224.94 -> 20.49/21.51 s; wrong picks 82/21 -> 46/6.
+- Reference loop-vs-Hash failures supplied 95.26/210.39 s, 60/77% of the JOB/JOB-cx runtime gain.
+- Long Index-Scan bias fell 4.4/4.8x -> 1.55/1.22x under, but cx slope remains compressed at 0.247.
+- AP unexpectedly improved 26.9% with 0% >10x decisive card error, refuting the clean bias control.
+- Exact-input ambiguity fell 5.39% -> 1.60%, but complex-subplan model Q50 worsened 2.256 -> 3.194.
+- True cards confirm the JOB input-error ceiling; next target robust/card-free selectivity, not this oracle score.
+
+## Harness problem
+- `python -m autoloop.harness leaderboard` failed refreshing `autoloop/LEADERBOARD.md`.
+- Error: `PermissionError: [Errno 13] Permission denied`; no workaround was attempted.

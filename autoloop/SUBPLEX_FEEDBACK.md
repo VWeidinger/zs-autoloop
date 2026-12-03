@@ -46,3 +46,13 @@ featurization. The pipeline emitted no `stages_status.json` and skipped `feature
 files and the log. Write stage status incrementally in a `finally` path, isolate model-dependent
 counterfactual/input extraction from model-independent diagnostics, and continue independent CPU
 stages after recording the model-code exception.
+
+## 2026-12-03 ANALYSE e020-true-card-upper
+
+The `PostgresTrueCardDetail` model consumes actual cardinality, but step 6 still perturbs PostgreSQL
+`est_card`; its reported est-card elasticity and oracle-card effect are therefore zero by construction,
+not a measurement of the new input's influence. Add feature-schema-aware interventions that perturb the
+cardinality actually consumed by the checkpoint, label it explicitly in `input_gap`, and report the
+selected-vs-optimal rank-margin change by benchmark and decisive pair. For diagnostic true-card models,
+also support the four train/test PG-card/true-card combinations so training and evaluation effects can be
+separated, especially when a zero-card-error control benchmark such as AP changes unexpectedly.
