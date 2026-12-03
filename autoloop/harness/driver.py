@@ -306,15 +306,42 @@ def step(cfg: Config, run: Runner, dry_run: bool = False, history=watcher.wandb_
             st["phase"] = "AWAITING_REVIEW"
             st["review_started"] = time.time()
             save_state(cfg, st)
-            notify.notify(cfg, f"{cfg['name']}: review needed",
-                          f"{st['rounds_since_review']} rounds done, spent ${ledger.spent(cfg):.2f}. "
-                          f"Read autoloop/NOTEBOOK.md and LEADERBOARD.md, write autoloop/REVIEW.md, then resume.",
-                          dry_run)
+            notify.notify(cfg, f"{cfg['name']}: review needed - all runs analysed",
+                          _review_summary(cfg, st), dry_run)
             return "awaiting_review"
         save_state(cfg, st)
         return "round_done"
     save_state(cfg, st)
     return "waiting"
+
+
+def _review_summary(cfg: Config, st: Dict) -> str:
+    """The review mail: scores of the rounds since the last review, spend, what to read and do."""
+    lines = [f"{st['rounds_since_review']} round(s) done, all runs analysed; the loop waits for you. "
+             f"Spent ${ledger.spent(cfg):.2f} of ${cfg['budget']['total_usd']}."]
+    best = None
+    for n in range(st["round"] - st["rounds_since_review"], st["round"]):
+        rnd = st["rounds"].get(str(n)) or {}
+        lines.append(f"Round {n}:")
+        for exp in rnd.get("experiments", []):
+            try:
+                spec = load_spec(cfg.experiments_dir / exp / "spec.yaml")
+            except Exception:
+                continue
+            parts = []
+            for rid in spec.run_ids():
+                ev = cfg.runs_dir / rid / "eval.json"
+                rs = launcher.read_state(cfg, rid)
+                score = json.loads(ev.read_text()).get("score") if ev.exists() else None
+                parts.append(f"{score:.3f}" if score else rs.get("status", "?"))
+                if score and (best is None or score < best[0]):
+                    best = (score, rid)
+            lines.append(f"  {exp}: {' / '.join(parts)}")
+    if best:
+        lines.append(f"Best: {best[1]} {best[0]:.3f} (lower is better).")
+    lines.append("Read autoloop/NOTEBOOK.md (round diagnosis + plan + one entry per experiment) and LEADERBOARD.md. "
+                 "Write autoloop/REVIEW.md, then `python3 -m autoloop.harness resume` and ./autoloop/start.sh.")
+    return "\n".join(lines)
 
 
 def _enforce_round_caps(cfg: Config, specs: List[Spec], already: Optional[List[Spec]] = None) -> List[Spec]:
