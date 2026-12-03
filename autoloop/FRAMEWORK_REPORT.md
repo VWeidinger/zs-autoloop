@@ -25,6 +25,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e015-subplan-w2 | 8 | 5 | 4 | 0 | 5 |
 | analyse-e013-outcol-prune | 5 | 3 | 0 | 0 | 11 |
 | analyse-e016-skip-aggregate | 3 | 2 | 11 | 0 | 4 |
+| analyse-e012-subplan-w1-full | 0 | 4 | 2 | 0 | 2 |
 
 ## Experiments
 
@@ -154,9 +155,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) In `e010/.../curve.txt`, the JOB-complex dominant mass fell to 2.7%, but long Index Scans still compress to slope 0.44 over 113--34,368 ms and long Index Nested Loops remain 5.9x underpredicted. The replication should preserve the removed floor and the reduced costly-tail regret across seeds.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Only 1.7% of reference T2-d4 training twins are labelled roots; 37.7% have only unlabelled twins and carry 73.8% of SSE. E010 directly changed the predicted cause: Seq-Scan table-size elasticity moved from 0.0002 to 0.588, equal to the 0.587 truth (`comparison.csv`).
 - **change:** Promote the exact optional weight-1 subtree QLoss from e010 to two new seeds and 40 epochs. No new factor is introduced. The default remains unchanged and the branch contains the tested e003/e010 implementation.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.8611583267099214
+- **verdict:** **Refuted as a full-run promotion:** both seeds reproduced the predicted curve and elasticity changes, but neither met the score target, both lost AP and AP-aggregate, and seed 11 crossed the JOB-complex regret and score refutation thresholds. Seed 10 won 2 / lost 2 benchmarks and seed 11 won 3 / lost 3; the mean won 2 / lost 3 against the pp3 reference. | benchmark | reference | e010 parent | see ...
+- **what only subplex showed:** The mean score alone would label e012 worse and hide that the intended supervision pathway replicated in both seeds. Subplex separated that real causal change from the failed outcome: the floor share, long-INL bias, and Seq-Scan elasticity all passed, while decisive-pair analysis located the failure in expensive AP Index Scans and a seed-specific loop tail. It also showed that wrong-pick counts an ...
 
 ### e013-outcol-prune
 
