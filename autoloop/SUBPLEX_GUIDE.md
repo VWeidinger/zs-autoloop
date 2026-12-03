@@ -68,6 +68,7 @@ supervision or scan-level workloads.
 
 - Write only below `/mnt/labstore/vweidinger/agent_zs-autoloop/`. For your own subplex calls, set `SUBPLEX_TMP_DIR` there. Reading `~/subplex/tmp_with_jit` is fine, writing to it is not (the sandbox blocks it anyway).
 - GPU stages (annotation, counterfactual, training index) are run by the harness, not by you.
+- **Model families subplex can analyse:** plain zeroshot (`pm-zeroshot-*`, including new flags, losses and featurizations on your branch), SUMO/SumOfOperators, MSCN, DACE, T3. **Not supported:** the `pm-zs_rank-*` ranking family and the cascade/latent/tournament ranking models, as well as Mamba variants. An experiment with such a model gets a score but no subplex steps 1–3 (e008 was the first). To test a ranking idea *with* explanations, add the ranking loss to the plain zeroshot model behind a flag instead of switching families.
 
 ## Improving subplex
 

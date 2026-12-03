@@ -64,8 +64,30 @@ def run_analysis(cfg: Config, spec: Spec, seed: int, gpu: str, dry_run: bool = F
         code = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, env=env, cwd=cfg["subplex"]["repo"],
                               timeout=cfg["subplex"]["timeout_min"] * 60).returncode
     summary = root / "report" / "summary.json"
-    return {"returncode": code, "summary": str(summary) if summary.exists() else None,
-            "log": str(root / "analysis.log")}
+    res = {"returncode": code, "summary": str(summary) if summary.exists() else None,
+           "log": str(root / "analysis.log")}
+    if code != 0:
+        why = unsupported_reason(root)
+        if why:
+            res["unsupported"] = why
+    return res
+
+
+UNSUPPORTED_MARK = "does not support yet"
+
+
+def unsupported_reason(root: Path) -> Optional[str]:
+    """subplex refuses some model families on purpose (e.g. zs_rank). That is a known coverage gap,
+    not a broken tool: the run is analysed without subplex evidence instead of halting the loop."""
+    for log in [root / "analysis.log", *sorted(root.rglob("*.candidates.log"))]:
+        try:
+            text = log.read_text(errors="replace")
+        except OSError:
+            continue
+        for line in text.splitlines():
+            if UNSUPPORTED_MARK in line:
+                return line.strip()[:400]
+    return None
 
 
 # --- reference diagnosis: steps 1-2 of the reference models, from their existing annotations ----------

@@ -132,7 +132,8 @@ def _run_subplex(cfg: Config, spec: Spec, run: Runner, dry_run: bool) -> None:
         st = launcher.read_state(cfg, rid)
         # killed runs are analysed too when a checkpoint exists: it shows why the run went wrong
         has_ckpt = any((cfg.agent_root / "models" / rid).rglob(f"*_{seed}.pt"))
-        done = (st.get("subplex") or {}).get("returncode") == 0 or (dry_run and st.get("subplex"))
+        prev = st.get("subplex") or {}
+        done = prev.get("returncode") == 0 or prev.get("unsupported") or (dry_run and st.get("subplex"))
         if done or st.get("status") not in ("finished", "killed") or not (has_ckpt or dry_run):
             continue
         log(cfg, f"subplex analysis {rid} started")
@@ -202,14 +203,27 @@ def step(cfg: Config, run: Runner, dry_run: bool = False, history=watcher.wandb_
         _run_subplex(cfg, spec, run, dry_run)
         sub = [launcher.read_state(cfg, rid).get("subplex") for rid in spec.run_ids()]
         attempted = [x for x in sub if x and "returncode" in x]
-        if not dry_run and attempted and all(x["returncode"] != 0 for x in attempted):
+        unsupported = [x["unsupported"] for x in attempted if x.get("unsupported")]
+        broken = [x for x in attempted if x["returncode"] != 0 and not x.get("unsupported")]
+        if not dry_run and attempted and len(broken) + len(unsupported) == len(attempted) and broken:
             # the agent would only debug tooling here - a harness problem is for the human
             return _halt(cfg, st, "subplex analysis failed",
-                         f"{exp}: subplex failed for every run, see {[x.get('log') for x in attempted]}", dry_run)
+                         f"{exp}: subplex failed for every run, see {[x.get('log') for x in broken]}", dry_run)
+        if unsupported:
+            log(cfg, f"subplex does not support the model family of {exp}; analysed without subplex evidence")
         _write_result(cfg, exp)
         prompt = agent.render_prompt("analyse", experiment=exp, round=st["round"],
                                      subplex_root=cfg.agent_root / "subplex",
                                      status=_status_text(cfg), budget_left=_budget_left(cfg))
+        if unsupported:
+            prompt += (
+                "\n\n## Note from the harness: no subplex evidence for this experiment\n"
+                "subplex cannot annotate this model family yet (a known coverage gap, NOT a harness problem; do not "
+                f"report it as one and do not try to work around it). subplex said: {unsupported[0]}\n"
+                "Analyse from result.json, the per-benchmark selection metrics and the prediction CSVs in the "
+                "evaluation dir. In Step 1/2/3 write what the selection metrics show and mark the subplex part "
+                "'not available (model family unsupported)'. In Framework value, state what this gap cost the "
+                "analysis. Consider it when you plan: such experiments cannot be explained with subplex.\n")
         if _budget_stop(cfg, st, dry_run, "analyse"):
             return "awaiting_review"
         log(cfg, f"agent ANALYSE {exp} started")

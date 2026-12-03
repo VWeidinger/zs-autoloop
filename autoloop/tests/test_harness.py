@@ -472,3 +472,14 @@ def test_driver_crash_is_logged_and_notified(cfg, monkeypatch):
         driver.run_loop(cfg, None, dry_run=True)
     assert sent and "crashed" in sent[0]
     assert "CRASH" in (cfg.state_dir / "driver.log").read_text()
+
+
+def test_unsupported_model_family_is_analysed_not_halted(cfg, tmp_path, monkeypatch):
+    from autoloop.harness import subplex_analysis as sa
+    root = tmp_path / "sub"
+    (root / "annotate_subplans" / "x" / "benchmarks").mkdir(parents=True)
+    (root / "annotate_subplans" / "x" / "benchmarks" / "ap.candidates.log").write_text(
+        "NotImplementedError: Model type 'pm-zs_rank-x' resolves to config ZSRank, which "
+        "annotate_subplans_with_model_output does not support yet.\n")
+    assert "does not support yet" in sa.unsupported_reason(root)
+    assert sa.unsupported_reason(tmp_path / "empty") is None
