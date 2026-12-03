@@ -25,9 +25,14 @@ class PostgresZeroShotModel(nn.Module):
         self.label_norm = None
         self.device = model_config.device
         self.hidden_dim = model_config.hidden_dim
+        self.operator_sum_readout = getattr(
+            model_config, "operator_sum_readout", False
+        )
 
         return_all_node_states = (
-            model_config.subplan_monotonicity_loss or model_config.subplan_estimation
+            model_config.subplan_monotonicity_loss
+            or model_config.subplan_estimation
+            or self.operator_sum_readout
         )
 
         print(
@@ -74,7 +79,14 @@ class PostgresZeroShotModel(nn.Module):
             self.subplan_monotonicity_loss = None
 
     def forward(self, model_input, plan_dict=None, **kwargs) -> ModelOutput:
-        if self.encoder.return_all_node_states and (plan_dict is not None):
+        if self.operator_sum_readout:
+            _, all_node_states, g = self.get_representation(model_input)
+            return ModelOutput(
+                plan_predictions=self._sum_operator_contributions(
+                    g, all_node_states
+                )
+            )
+        elif self.encoder.return_all_node_states and (plan_dict is not None):
             hidden_states, all_node_states, g = self.get_representation(model_input)
 
             # compute subplan predictions
@@ -97,6 +109,52 @@ class PostgresZeroShotModel(nn.Module):
             plan_predictions = F.softplus(self.decoder.fcout(hidden_states))
             # compute predictions
             return ModelOutput(plan_predictions=plan_predictions)
+
+    def _sum_operator_contributions(self, graph, all_node_states):
+        """Sum positive decoded contributions for physical plan nodes per graph."""
+        root_assignments = self._plan_root_assignments(graph, all_node_states)
+        batch_size = all_node_states["plan0"].shape[0]
+        total = all_node_states["plan0"].new_zeros(
+            (batch_size, self.decoder.fcout(all_node_states["plan0"][:1]).shape[1])
+        )
+        for node_type, hidden in all_node_states.items():
+            if not node_type.startswith("plan") or hidden.shape[0] == 0:
+                continue
+
+            contribution = F.softplus(self.decoder.fcout(hidden))
+            total.index_add_(0, root_assignments[node_type], contribution)
+        return total
+
+    @staticmethod
+    def _plan_root_assignments(graph, all_node_states):
+        """Map every depth-typed physical node to its plan0 root in the batch."""
+        device = all_node_states["plan0"].device
+        assignments = {
+            node_type: torch.full(
+                (hidden.shape[0],), -1, dtype=torch.long, device=device
+            )
+            for node_type, hidden in all_node_states.items()
+            if node_type.startswith("plan")
+        }
+        assignments["plan0"] = torch.arange(
+            all_node_states["plan0"].shape[0], device=device
+        )
+
+        intra_plan_edges = sorted(
+            (etype for etype in graph.canonical_etypes if etype[1] == "intra_plan"),
+            key=lambda etype: int(etype[2].removeprefix("plan")),
+        )
+        for src_type, _, dst_type in intra_plan_edges:
+            src_ids, dst_ids = graph.edges(
+                etype=(src_type, "intra_plan", dst_type)
+            )
+            assignments[src_type][src_ids.to(device)] = assignments[dst_type][
+                dst_ids.to(device)
+            ]
+
+        if any((values < 0).any() for values in assignments.values()):
+            raise ValueError("operator_sum_readout found a physical node without a plan0 root")
+        return assignments
 
     def get_representation(self, model_input, subplan=True, **kwargs):
         g, features = model_input
