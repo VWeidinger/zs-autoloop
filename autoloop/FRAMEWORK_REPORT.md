@@ -33,6 +33,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e018-complex-hints-repl | 2 | 0 | 8 | 0 | 3 |
 | analyse-e021-operator-sum | 2 | 3 | 16 | 0 | 9 |
 | analyse-e023-card-free | 5 | 6 | 6 | 0 | 10 |
+| analyse-e024-trim-db-outliers | 4 | 2 | 7 | 9 | 6 |
 
 ## Experiments
 
@@ -282,7 +283,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 compresses JOB/JOB-complex Index Scans near 136 ms across 5--6 decades and underpredicts long ones 4.4x/4.8x. Such a flat compromise is compatible with conflicting runtime scales in training.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Step 7 T2-d3 offsets put seznam at -0.303 dex and airline at +0.286 dex relative to peers, a 3.88x span; IMDB is near zero. The trim removes 20,100/152,760 labelled roots (13.2%). For 100 complex Index Scans, `evidence_for` has 8 T2-d4 twins and no labelled twins before trimming; the trimmed query tests whether support remains while the opposing  ...
 - **change:** Train the exact e000 model on the 17 default non-IMDB databases excluding both symmetric offset outliers, seznam and airline. No workload is added, no test score chose the direction, and model code is unchanged.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.830893198320668
+- **verdict:** **Refuted as a plan-selection improvement, with the local data mechanism supported.** Removing the two offset outliers reduced the preregistered database conflict and improved both long-Index-Scan bias bands, but AP+PO-index decisive regret crossed the refutation threshold and the score worsened 1.804 -> 1.831 (+1.5%, within seed noise) versus e000. Against the fixed reference, e024 won 2 and lost ...
+- **what only subplex showed:** The score alone would classify the 1.5% regression as noise. Subplex showed the useful distinction: the data intervention succeeded, sampled support was preserved, and the targeted scan bias improved, while the costly decisive tails and learned input response worsened. It therefore refutes database deletion as a selection fix without refuting cross-database conflict as a measured training-data pro ...
 
