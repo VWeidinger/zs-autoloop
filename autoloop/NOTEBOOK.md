@@ -188,3 +188,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - PO-index steps 1-2 and all step 3 are missing: pruning asserted on an extracted Hash Join root with no required output column.
 - Inconclusive: the 34.8/55.2% n_distinct-violation cause has no after-value, so the score gain is not causally confirmed.
 - Next: add a flag-local empty-output fallback plus interior-join test, then rerun subplex before promotion or combination.
+
+## 2026-12-03 Round 3 / e016 skip top aggregate
+- Refuted standalone despite score 1.808->1.715 (-5.1%), 2/2/3; q50 1.400 passes 1.751.
+- Named cause moved: Seq-Scan table elasticity rose 0.0002->0.439 (truth 0.587); aggregate-wrap effect became exactly zero.
+- AP 741-ms mass disappeared (largest mass 4.8% at 1,023 ms); Index-vs-Seq regret fell 138.06->16.81 s.
+- JOB-cx Index Scans stayed flat over 0.024--34,368 ms at ~156 ms; loop-vs-Hash regret rose 224.94->251.66 s.
+- Root-token removal fixes standalone scan response but not nested loop context; JOB-cx/PO-index worsened 15.6/5.0%.
+- Do not promote alone; combine only after a context-preserving supervision mechanism is confirmed.
