@@ -22,6 +22,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e008-rank-hints | 0 | 0 | 0 | 0 | 6 |
 | plan-r3 | 4 | 5 | 5 | 0 | 3 |
 | analyse-e014-subplan-w05 | 2 | 2 | 5 | 0 | 3 |
+| analyse-e015-subplan-w2 | 8 | 5 | 4 | 0 | 5 |
 
 ## Experiments
 
@@ -181,9 +182,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) On E010 JOB-complex, long Index Scans compress to slope 0.44 over 113--34,368 ms; Index Nested Loops from 6,323--72,635 ms are 5.9x underpredicted and nearly plateau at ~3,000 ms. Weight 2 tests whether the response can be strengthened before the harmful weight-10 regime seen in e003.
 - **cause (step 3):** why: which input or training cause (subplex step 3) E010 lookup Index/Index-Only response to the coupled loops+card intervention is only 0.060/0.207 versus 0.569/0.615 true (`comparison.csv`). Subtree labels contain this non-IMDB runtime signal; weight 2 should increase its use, while weight 10 previously over-weighted context-free labels.
 - **change:** Use the tested optional subtree-runtime loss at weight 2.0. This changes only the dose relative to e010, remains below the refuted weight 10, and leaves the default off.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.7432398159868814
+- **verdict:** **Refuted as a dose improvement:** weight 2 worsened the score by 6.8% against weight 1, missed the score and lookup-elasticity predictions, and won 4 / lost 3 benchmarks against the pp3 reference. It did improve the targeted JOB-complex tail, but not through the complete cause named in Step 3. | benchmark | reference | e010 weight 1 | e015 weight 2 | vs reference | vs e010 | |---|---:|---:|---:|- ...
+- **what only subplex showed:** The score alone presents a modest 1.743 result. Subplex showed that it combines a 24.2% JOB-complex gain over e010 with 37.2% AP and 24.5% AP-aggregate regressions, and that the apparent loop improvement came from two tail flips while the named lookup elasticity missed. It also exposed the new five-decade Index-Scan plateau and the single JOB-light tail, which benchmark-level ratios cannot disting ...
 
 ### e016-skip-aggregate
 
