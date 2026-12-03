@@ -29,6 +29,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | plan-r4 | 4 | 2 | 3 | 7 | 4 |
 | analyse-e019-outcol-prune-repl | 1 | 3 | 6 | 0 | 6 |
 | analyse-e020-true-card-upper | 5 | 6 | 10 | 0 | 8 |
+| analyse-e017-index-cond-repl | 4 | 4 | 10 | 0 | 6 |
 
 ## Experiments
 
@@ -208,9 +209,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000's JOB Index Scans are flat near 136 ms over 0.003--9,749 ms and long scans are 4.4x low. E011 removed that long-scan bias band, although its plateau stayed near 134 ms.
 - **cause (step 3):** why: which input or training cause (subplex step 3) E011 lookup Index/IOS est-card elasticity was only 0.085/0.012 versus 0.432/0.390 true, so the score gain did not follow the preregistered cardinality-response cause. Replication distinguishes a stable index-condition discrimination effect from seed noise; the framework still lacks a direct flag toggle.
 - **change:** Exact seed-10 replication of e011's `PostgresEstWithIsIndexCond` recipe and committed lowercase boolean encoding fix, on branch `agent/e017-index-cond-repl`. No model or data factor changes.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.5993119805717322
+- **verdict:** Inconclusive: seed 10 reproduced the score and AP decisive-regret gains, but not the predicted JOB long-Index-Scan bias removal; the run was 5 better / 0 worse / 2 same against the reference and passed the IMDB q-error guard.
+- **what only subplex showed:** The score alone would call this a successful two-seed replication. Subplex showed the narrower result: AP decisive regret replicated almost exactly, but the Step-2 long-scan correction did not, the wrong-pick diagnosis reversed between seeds, and lookup cardinality elasticity collapsed toward zero. That prevents a causal confirmation despite the score gain. The framework fell short at the decisive ...
 
 ### e018-complex-hints-repl
 
