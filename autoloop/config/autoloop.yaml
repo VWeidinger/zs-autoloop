@@ -111,7 +111,7 @@ agent:
              "--max-turns", "80"]
 
 budget:
-  total_usd: 60             # first cycle; raise it and `harness resume --force` to continue
+  total_usd: 300            # raised 2026-12-03 after round 2
   # per phase kind; checked before a phase AND live during it (the agent is stopped at the limit)
   max_usd_per_phase: {plan: 20, analyse: 8}
   # USD per 1M tokens, current list prices (OpenAI, after the 2026-07-30 price change; cached input
