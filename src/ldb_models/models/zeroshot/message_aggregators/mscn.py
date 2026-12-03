@@ -23,7 +23,8 @@ class MscnConv(MessageAggregator):
         **kwargs,
     ):
         # how to represent join / multi-child aggregations
-        # supported modes: 'sum' (default), 'proj_then_concat', 'concat_reduce', 'pad_single', 'dot_gate', 'per_dim_gate'
+        # supported modes: 'sum' (default), 'proj_then_concat', 'concat_reduce',
+        # 'pad_single', 'dot_gate', 'per_dim_gate', 'learned_attention'
         self.node_type = node_type
         self.hidden_dim = hidden_dim
         self.use_per_child_join_aggregation = use_per_child_join_aggregation
@@ -52,6 +53,13 @@ class MscnConv(MessageAggregator):
         if self.join_repr_mode == "concat_reduce":
             # supports two children concatenated -> 2 * hidden_dim -> hidden_dim
             self.concat_reduce = nn.Linear(2 * hidden_dim, hidden_dim)
+
+        if self.join_repr_mode == "learned_attention":
+            self.attention_score = nn.Sequential(
+                nn.Linear(2 * hidden_dim, hidden_dim),
+                nn.LeakyReLU(),
+                nn.Linear(hidden_dim, 1),
+            )
 
         if layer_norm:
             self.layer_norm = nn.LayerNorm(hidden_dim)
@@ -242,7 +250,7 @@ class MscnConv(MessageAggregator):
                     per_dst_children[int(dst_ids[i].item())].append(msgs[i])
 
             rows = []
-            for children in per_dst_children:
+            for dst_idx, children in enumerate(per_dst_children):
                 num_children = len(children)
 
                 if num_children == 0:
@@ -259,6 +267,8 @@ class MscnConv(MessageAggregator):
                         )
                     else:
                         row = children[0]
+                elif self.join_repr_mode == "learned_attention":
+                    row = self._attention_pool(out_feat[dst_idx], children)
                 elif num_children == 2:
                     left, right = children[0], children[1]
 
@@ -308,3 +318,13 @@ class MscnConv(MessageAggregator):
             rst[out_type] = torch.stack(rows, dim=0)
 
         return feat, out_node_types, rst
+
+    def _attention_pool(self, parent, children):
+        """Permutation-invariant learned attention over a node's children."""
+        child_tensor = torch.stack(children, dim=0)
+        parent_tensor = parent.unsqueeze(0).expand(child_tensor.shape[0], -1)
+        scores = self.attention_score(
+            torch.cat([parent_tensor, child_tensor], dim=1)
+        ).squeeze(1)
+        weights = torch.softmax(scores, dim=0)
+        return torch.sum(weights.unsqueeze(1) * child_tensor, dim=0)
