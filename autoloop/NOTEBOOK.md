@@ -257,3 +257,12 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Long-subplan bias worsened 5.8x->6.3x; the Index-Scan plateau stayed flat over 0.024--34,368 ms.
 - Lookup Index/IOS est-card elasticity collapsed 0.130/0.001->~0/~0 vs 0.432/0.390 truth.
 - Exact-input model/oracle q50 3.193/1.100 shows model use, not input resolution, is limiting; do not promote complex roots alone.
+
+## 2026-12-03 Round 4 / e021 operator sum
+- Confirmed seed-9 proxy: score 1.808->1.619 (-10.4%), 6/1; q50 1.242 passes 1.751, but replicate before promotion.
+- AP Index-vs-Seq regret fell 138.06->10.74 s and wrong picks 95->53; PO-idx Merge-vs-Hash moved only 47.40->41.63 s.
+- AP/PO-idx dominant mass fell 71.1/25.0%->4.7/5.6%; AP slope rose 0.001->0.937 and PO plateau ended at 78.8 vs 733 ms.
+- Seq table-size elasticity rose 0.0002->0.534 (truth 0.587); complex strong inversions fell 4.6%->0 and negative implied self 49.4%->0.25%.
+- Exact-input q50/q90 improved 2.256/3,624.5->2.127/242.8 with unchanged oracle 1.100/10.185: the readout used existing inputs better.
+- Lookup table elasticity overshot Index/IOS 0.915/1.006 vs 0.160/0.129 truth; complex curve L1 worsened 0.147->0.303 dex.
+- JOB-cx ratio worsened 6.928->7.371 and loop-vs-Hash regret 224.94->235.92 s; replicate, then constrain lookup response.

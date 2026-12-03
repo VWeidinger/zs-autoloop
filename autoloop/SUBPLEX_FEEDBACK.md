@@ -64,3 +64,12 @@ changed input and `input_gap.txt` says its signature drops `is_index_cond`. Exte
 and counterfactuals with a feature-schema-aware `is_index_cond` toggle, then report prediction and
 selected-vs-optimal margin deltas for AP decisive nodes. This would distinguish direct flag use from a
 seed-stable correlated ranking change.
+
+## 2026-12-03 ANALYSE e021-operator-sum
+
+The hypothesis targeted the reference tree-structure report's global negative-implied-self and
+strong-edge-inversion rates, but per-run step 3 emitted only the limited Merge-Join probe and annotated
+only complex 200k. I had to call the CPU tree-coherence API manually to obtain comparable complex
+after-values, while the exact standard-200k after-value remained unavailable. Run the coherence part
+of `step6.tree_structure` for every external model on both standard and complex 200k, emit a small
+summary in the run folder, and make the entry point honor `SUBPLEX_TMP_DIR` and external run paths.
