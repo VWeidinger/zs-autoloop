@@ -65,6 +65,9 @@ class ZeroShotModelConfig(ModelConfig):
     # when enabled, intra_plan join aggregation preserves individual child messages
     # per destination node instead of pre-summing by source node type.
     use_per_child_join_aggregation: bool = False
+    # Replace magnitude-growing child summation at physical plan nodes with a
+    # learned, permutation-invariant attention-weighted convex combination.
+    child_attention: bool = False
     # when enabled, plan nodes on the deepest level of a batch (and plan depths that get no
     # to_plan edge in the batch) receive the same zero-message update as every other leaf.
     # Without it, a plan's prediction depends on whether its batch holds a deeper plan
@@ -105,6 +108,9 @@ class ZeroShotModelConfig(ModelConfig):
     stable_dropout: bool = True
 
     def __attrs_post_init__(self):
+        if self.child_attention:
+            object.__setattr__(self, "join_repr_mode", "learned_attention")
+            object.__setattr__(self, "use_per_child_join_aggregation", True)
         if self.stable:
             # Apply stable defaults without overriding explicitly provided kwargs
             # (e.g., values passed via manual config parsing / CLI overrides).

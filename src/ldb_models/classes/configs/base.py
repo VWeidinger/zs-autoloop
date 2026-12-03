@@ -53,6 +53,7 @@ def shorten_model_name(name: str) -> str:
     name = name.replace("sumo_loop_loss_on_scaled", "LOS")
 
     name = name.replace("join_repr_mode", "JOIN")
+    name = name.replace("child_attention", "ChildAttn")
     name = name.replace("use_per_child_join_aggregation", "PCJOIN")
     name = name.replace("reproducible_message_passing", "RMP")
     name = name.replace("stable_literal_hash", "SLH")
