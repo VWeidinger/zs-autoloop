@@ -37,3 +37,12 @@ had completed, so the normal pipeline emitted no summary and skipped every later
 benchmark and step. Continue past per-benchmark annotation failures where possible, then run report
 and curve on completed datasets and emit a partial summary with explicit coverage and errors. This
 would preserve causal evidence without hiding the model-code defect or fabricating missing values.
+
+## 2026-12-03 ANALYSE e019-outcol-prune-repl
+
+The run completed report and curve outputs, then its own model code failed during counterfactual
+featurization. The pipeline emitted no `stages_status.json` and skipped `feature_gap.txt`,
+`input_gap.txt`, shape and watchlist outputs, so successful and failed coverage must be inferred from
+files and the log. Write stage status incrementally in a `finally` path, isolate model-dependent
+counterfactual/input extraction from model-independent diagnostics, and continue independent CPU
+stages after recording the model-code exception.

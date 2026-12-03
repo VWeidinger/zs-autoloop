@@ -220,3 +220,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - E023 removes all cardinality-derived inputs and adds stable literal sketches: require one JOB benchmark's decisive regret to improve >15% and exact est-card invariance.
 - E024 drops opposite T2-d3 offset outliers seznam/airline: 165,025/1,489,029 subplans and 20,100 roots removed; sampled support remains 8/100 T2 and 93/100 T3 twins.
 - Structural/card-free CPU one-epoch smokes completed; e019 fallback test passed; all eight specs validate.
+
+## 2026-12-03 Round 4 / e019 output-column pruning replication
+- Score replicated at 1.545 vs 1.617 e013 / 1.808 ref; 6/0, q50 1.230 passes 1.751.
+- AP Index-vs-Seq regret was 138.06 ref / 54.76 e013 / 8.61 s e019; wrong picks 95/106/61.
+- AP changed from flat and 4.2x under to 2.2x over e013 / 3.1x over e019, narrowly missing within 3x.
+- N-distinct violations remain 34.8/55.2% ref with no after-value: pruning asserted on isolated counterfactual subplans.
+- Inconclusive: two-seed score/plateau benefit is real, but the named output-statistics cause is unverified.
+- Keep the idea; first make the flag handle extracted scan/join roots, then require complete counterfactual and gap stages.
