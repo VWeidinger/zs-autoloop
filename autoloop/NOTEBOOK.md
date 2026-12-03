@@ -266,3 +266,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Exact-input q50/q90 improved 2.256/3,624.5->2.127/242.8 with unchanged oracle 1.100/10.185: the readout used existing inputs better.
 - Lookup table elasticity overshot Index/IOS 0.915/1.006 vs 0.160/0.129 truth; complex curve L1 worsened 0.147->0.303 dex.
 - JOB-cx ratio worsened 6.928->7.371 and loop-vs-Hash regret 224.94->235.92 s; replicate, then constrain lookup response.
+
+## 2026-12-03 Round 4 / e023 card-free
+- Refuted: score 1.808->2.470, 1/6; q50 1.482 passes 1.751.
+- Est-card and propagated-card causal elasticities became exactly 0; JOB/JOB-cx wrong-card long-scan bias improved by 0.31/0.18 dex.
+- JOB/JOB-cx loop-vs-Hash regret rose 119.19/224.94->255.29/244.67 s; ratios rose 2.353/6.928->3.859/10.086.
+- Exact-input runtime spread rose 2.51x->8.11x; oracle q50/q90 worsened 1.100/10.185->1.178/38.502.
+- Omitted est_card still separated identical card-free inputs by 6.80x (partial R2 0.380); literal/statistics features did not replace it.
+- Keep PostgreSQL cards and target robust correction/direct selectivity supervision; do not replicate pure card-free.

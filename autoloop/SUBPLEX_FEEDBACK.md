@@ -73,3 +73,12 @@ only complex 200k. I had to call the CPU tree-coherence API manually to obtain c
 after-values, while the exact standard-200k after-value remained unavailable. Run the coherence part
 of `step6.tree_structure` for every external model on both standard and complex 200k, emit a small
 summary in the run folder, and make the entry point honor `SUBPLEX_TMP_DIR` and external run paths.
+
+## 2026-12-03 ANALYSE e023-card-free
+
+The model added a deterministic 16-bin literal sketch, but `input_gap.txt` still describes filter literals
+as dropped and the counterfactual has no intervention for that new feature block. Extend model-input
+extraction to include custom featurization fields in the exact signature, then add a literal-only
+intervention that changes predicate literals while holding operators, statistics and cardinality fixed.
+Report prediction deltas and selected-vs-optimal margin changes at decisive nodes; this would distinguish
+literal collisions from a sketch that the model structurally ignores.
