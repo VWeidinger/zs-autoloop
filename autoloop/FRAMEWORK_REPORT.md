@@ -23,6 +23,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | plan-r3 | 4 | 5 | 5 | 0 | 3 |
 | analyse-e014-subplan-w05 | 2 | 2 | 5 | 0 | 3 |
 | analyse-e015-subplan-w2 | 8 | 5 | 4 | 0 | 5 |
+| analyse-e013-outcol-prune | 5 | 3 | 0 | 0 | 11 |
 
 ## Experiments
 
@@ -162,9 +163,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) The reference AP curve is flat near 756 ms over 86--24,644 ms and underpredicts long scans 4.2x. The PO-index curve puts 25.0% of predictions at the same 741-ms mass. Both slices receive propagated output-column representations that can dominate the weak physical signal.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Multiplying output-column n_distinct by 10 moves 34.8% of reference predictions despite a true effect near zero; it moves 55.2% of Index Scans and 47.8% of Merge Joins (`invariance_monotonicity.csv`). E010 worsens the overall violation to 48.3%, so this cause is independent of its useful subtree supervision.
 - **change:** Enable the existing `apply_outcol_pruning` flag on otherwise unchanged plain Zero-Shot. It removes unrealistic projected columns before graph construction, reducing the spurious output-statistics path while retaining filter-column statistics. The default remains off.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.617177725337471
+- **verdict:** **Inconclusive.** The score improved 1.808 to 1.617 (-10.6%) with 4 better / 2 worse / 1 same benchmarks and the AP behavior moved, but the predicted output-statistics cause has no after-value. The flag's model code failed while featurizing an extracted physical-operator subplan, so PO-index steps 1--2 and all of step 3 are missing. A score gain without that causal measurement is not confirmed. Th ...
+- **what only subplex showed:** Only subplex showed that the AP gain came from 138.06 to 54.76 s less costly Index-vs-Seq regret while wrong picks increased, and that the formerly flat long-scan response reversed into a 2.2x overprediction band. The score alone would have labeled the run a broad success and hidden both the JOB regression and the unverified cause. Subplex also exposed a real scope defect in the model change: proj ...
 
 ### e014-subplan-w05
 
