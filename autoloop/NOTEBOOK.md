@@ -196,3 +196,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - JOB-cx Index Scans stayed flat over 0.024--34,368 ms at ~156 ms; loop-vs-Hash regret rose 224.94->251.66 s.
 - Root-token removal fixes standalone scan response but not nested loop context; JOB-cx/PO-index worsened 15.6/5.0%.
 - Do not promote alone; combine only after a context-preserving supervision mechanism is confirmed.
+
+## 2026-12-03 Round 3 / e012 weight-1 full replication
+- Refuted promotion: scores 1.831/1.891 vs 1.808 ref and 1.633 e010; mean 2/3, q50 1.220/1.217 passes 1.751.
+- AP Index-vs-Seq regret regressed 74.65 e010 / 138.06 ref->173.66/174.49 s; AP and AP-agg lost both seeds.
+- JOB-cx loop-vs-Hash regret was 200.85/321.97 s vs 224.94 ref; seed 11 crossed the >260 s refutation line.
+- Named mechanism replicated: dominant mass 4.1/2.7%, long-INL bias 5.6x/5.9x, Seq elasticity 0.448/0.525 (truth 0.587).
+- Aggregate curve/elasticity gains do not constrain rare AP and cardinality-miss loop tails across seeds.
+- Do not promote weight 1 alone; require cross-seed decisive-regret robustness from a context/cardinality fix.
