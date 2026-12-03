@@ -1,0 +1,20 @@
+id: e019-outcol-prune-repl
+tier: proxy
+parent: e013-outcol-prune
+hypothesis: >-
+  E013 improved costly AP tails but subplex crashed on extracted joins; seed 10 plus a semantics-neutral
+  empty-root fallback tests reproducibility and finally measures the output-statistics cause.
+branch: agent/e019-outcol-prune-repl
+model_type: pm-zeroshot-include_pg_opt_workloads-apply_outcol_pruning-reproducible_message_passing-epochs40
+statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.json
+plans_dir: runs/parsed_plans3
+workload_names: [workload_200k_s1]
+train_workloads: []
+seeds: [10]
+version: 5
+extra_args: []
+gates:
+  - {epoch: 3, metric: train_loss, op: "<=", value: 1.0e+6}
+  - {epoch: 15, metric: val_q50, op: "<=", value: 4.0}
+  - {epoch: 20, metric: job_ratio_mean, op: "<=", ref: zs-pg_opt_pp3, factor: 1.45}
+status: ready
