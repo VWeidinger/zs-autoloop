@@ -139,3 +139,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Lookup Index-Scan est-card elasticity regressed 0.054->0.0069 vs 0.432 true, crossing the refutation threshold.
 - JOB-cx ratio/regret worsened 6.469->8.560 / 182.19->245.81 s; AP/PO gains caused the nominal score gain.
 - Inconclusive: complete hinted roots change margins but do not teach context-safe lookup/loop response; do not promote alone.
+
+## 2026-12-03 Round 2 / e008 rank hints
+- Refuted: score 1.808->1.818, 4/3 vs reference; same-data e006 scored 1.703.
+- JOB wrong picks improved 90->67, but total regret rose 165.42->369.98 s and ratio 2.065->3.382.
+- Versus e000, 43 JOB choices improved and 46 worsened for +204.56 s; picks ranked >10th rose 14->34.
+- IMDB q50 rose 1.303->2.276, violating the 1.751 guard.
+- Subplex steps 1-3 were unavailable for `pm-zs_rank`, so scan shape and Hash/loop cause are unassessable.
+- Do not promote; put future ranking loss behind a supported plain-Zero-Shot flag.

@@ -25,3 +25,7 @@ Step 3 did not intervene on the newly added `is_index_cond` input, so it could n
 ## 2026-12-02 ANALYSE e006-hint-context
 
 The experiment's preregistered before-values use the same-seed e000 comparator, but `flips_*.csv` and decisive summaries compare only against the fixed historical reference. Add `--compare-model` support to the CPU report stage and emit parent/comparator flip counts, runtime deltas, and decisive-pair changes; this would avoid reconstructing 62 JOB and 15 JOB-complex plan flips from candidate tables.
+
+## 2026-12-03 ANALYSE e008-rank-hints
+
+The `pm-zs_rank` checkpoint resolves to `ZeroShotRankingModelConfig`, which annotation does not support, so all preregistered step-1 decisive pairs, step-2 curves, and step-3 counterfactuals lacked after-values. Add a `ZeroShotRankingModelConfig` loading/annotation adapter that emits the same node and root schema as plain Zero-Shot, plus a coverage test that runs report, curve, and counterfactual stages on a small ranking checkpoint. Until that exists, have experiment validation warn that this family cannot produce the required framework evidence.
