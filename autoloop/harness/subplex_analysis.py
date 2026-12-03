@@ -6,7 +6,11 @@ Output: <agent_root>/subplex/<run_id>/
     report/flips_<b>.csv                       statement by statement: better / worse than the reference
     report/compare_<b>_worst<k>_step<n>.csv    node-level selected vs optimal plan of the worst picks
     annotate_subplans/<run_id>/<dataset>.json  the model's prediction on every IMDB subplan (step 2)
-    tmp/step4/<run_id>/<dataset>/...           step 4 error curve / diagnosis of the subplan predictions
+    tmp/step4/<run_id>/<dataset>/...           step 2 error curve (curve.*); on the subplan datasets also the
+                                               step 3 missing-feature scan (feature_gap.*), shape.*, watchlist.*
+    tmp/step5/<run_id>/<dataset>/input_gap.*   step 3 gap against the model's decoded real input
+    tmp/step6/counterfactual/<run_id>/...      step 3 counterfactual elasticities
+    stages_status.json                         which optional step 3 stages ran / failed (and why)
 """
 
 from __future__ import annotations
@@ -48,6 +52,8 @@ def analysis_command(cfg: Config, spec: Spec, seed: int, stages: Optional[List[s
         cmd.append("--batch-independent")
     if stages is None:
         stages = ["annotate-benchmarks", "annotate-subplans", "report", "step4"] + (["step3"] if s.get("step3") else [])
+        # step 3, input side: never fail the analysis; outcome per stage in <out-root>/stages_status.json
+        stages += (["step3-gap"] if s.get("step3_gap") else []) + (["step3-input-gap"] if s.get("step3_input_gap") else [])
     cmd += ["--stages", *stages]
     return cmd
 

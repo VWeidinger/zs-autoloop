@@ -223,6 +223,17 @@ def test_pause_and_review_gate(cfg):
 
 # --- subplex wiring and per-benchmark scoring ---------------------------------------------------
 
+def test_subplex_analysis_runs_step3_input_stages(cfg):
+    from autoloop.harness import subplex_analysis
+    s = _spec(cfg)
+    stages = subplex_analysis.analysis_command(cfg, s, 9)
+    stages = stages[stages.index("--stages") + 1:]
+    assert stages[-2:] == ["step3-gap", "step3-input-gap"]
+    cfg["subplex"]["step3_gap"] = cfg["subplex"]["step3_input_gap"] = False
+    stages = subplex_analysis.analysis_command(cfg, s, 9)
+    assert "step3-gap" not in stages and "step3-input-gap" not in stages
+
+
 def test_subplex_analysis_command(cfg):
     from autoloop.harness import subplex_analysis
     s = _spec(cfg)

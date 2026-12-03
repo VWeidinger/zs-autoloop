@@ -67,6 +67,8 @@ subplex:
   local_host: c02            # the driver runs the (minutes-long) annotation on a free GPU here, else CPU
   timeout_min: 120
   step3: true               # counterfactual elasticities (GPU, ~10-30 min)
+  step3_gap: true           # missing-feature scan on the raw EXPLAIN ANALYZE keys + shape + watchlist (CPU, ~2 min)
+  step3_input_gap: true     # gap against the model's decoded real input (step5; GPU replay, CPU fallback)
   subplan_datasets: [subplex_complex_workload_200k_s1]   # add subplex_workload_200k_s1 for the full 200k (slower)
   # registry models whose benchmark annotations exist; picks are compared statement by statement
   reference_pp3: pm-zeroshot-pg_opt
