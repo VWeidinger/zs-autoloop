@@ -31,6 +31,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e020-true-card-upper | 5 | 6 | 10 | 0 | 8 |
 | analyse-e017-index-cond-repl | 4 | 4 | 10 | 0 | 6 |
 | analyse-e018-complex-hints-repl | 2 | 0 | 8 | 0 | 3 |
+| analyse-e021-operator-sum | 2 | 3 | 16 | 0 | 9 |
 
 ## Experiments
 
@@ -250,9 +251,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) AP is flat near 756 ms over 86--24,644 ms, with 71.1% at 741 ms and 4.2x long-scan bias. PO-index is flat near 762 ms through 733 ms and has 25.0% at the same mass.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Step 6 finds negative implied self cost on 45.9% of edges and strong inversions on 4.1%; scan-root table elasticity is 0.002 versus 0.52 true. A single unconstrained root decoder can cancel physical work learned in descendants, while SUMO's positive operator sum is much stronger on AP/PO.
 - **change:** Behind `operator_sum_readout`, decode every physical node state through the shared decoder and softplus, then sum contributions by plan root. Predicate/stat nodes are excluded. The plain Zero-Shot encoder and default root-only path are unchanged.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.6194204049234102
+- **verdict:** Confirmed as a seed-9 proxy, pending replication: the score improved 1.808 -> 1.619 (-10.4%) with 6 better / 1 worse benchmarks, and the positive operator sum removed the floor and structural inversions through the preregistered mechanism. The PO-index regret target narrowly missed (41.63 s versus <40 s), and JOB-complex worsened, so this is not yet a promotion result. IMDB-200k q50 improved 1.251 ...
+- **what only subplex showed:** The score alone says 6/1 and would suggest an uncomplicated success. Subplex showed the actual chain: structural incoherence and a flat AP curve -> positive operator contributions -> zero strong inversions, 0.534 scan-size elasticity and disappearance of the floor -> 245.07 s less AP/AP-aggregate selected runtime. It also exposed the limitation: global curve calibration worsened and lookup elastic ...
 
 ### e022-child-attention
 
