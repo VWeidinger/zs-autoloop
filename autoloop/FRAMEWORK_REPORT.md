@@ -24,6 +24,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e014-subplan-w05 | 2 | 2 | 5 | 0 | 3 |
 | analyse-e015-subplan-w2 | 8 | 5 | 4 | 0 | 5 |
 | analyse-e013-outcol-prune | 5 | 3 | 0 | 0 | 11 |
+| analyse-e016-skip-aggregate | 3 | 2 | 11 | 0 | 4 |
 
 ## Experiments
 
@@ -193,7 +194,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) The reference AP curve plateaus near 756 ms over 86--24,644 ms and has 71.1% of predictions at the 741-ms mass. JOB-complex Index Scans plateau near 776 ms over 0.024--34,368 ms. Wrapping the same scan in an aggregate changes the estimate by +0.676 dex, exposing root-token dependence.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Scan roots have table-size elasticity 0.0002 versus 0.587 true because only aggregate roots are labelled. The verified step-6 report shows the no-aggregate model tracks scan table size at 0.42--0.47 versus 0.52--0.59 true. Removing the top aggregate should create the missing labelled scan/join roots without adding test data.
 - **change:** Enable the existing `skip_top_aggregation` flag on otherwise unchanged Zero-Shot. This is an architecture/training-view intervention on the diagnosed root-support cause; the default stays off.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.7148709765191
+- **verdict:** **Refuted as a standalone intervention, although the AP/root-support mechanism was confirmed:** the score improved from 1.808 to 1.715 (-5.1%) and the predicted AP floor, regret, and causal elasticity targets passed, but the JOB-complex plateau crossed its refutation threshold and loop-vs-Hash regret worsened. Against the reference, 2 benchmarks improved, 2 worsened, and 3 were the same. | benchma ...
+- **what only subplex showed:** The 1.715 score and passing q-error guard alone would suggest promotion. Subplex showed that the gain has a real causal basis—elasticity 0.0002 -> 0.439, removal of aggregate dependence, and AP regret 138.06 -> 16.81 s—but also that this is a local repair. It exposed the unchanged 0.024--34,368 ms JOB-complex plateau and the concentration of losses in a few loop decisions, which the aggregate scor ...
 
