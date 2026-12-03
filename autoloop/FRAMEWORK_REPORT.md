@@ -26,6 +26,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e013-outcol-prune | 5 | 3 | 0 | 0 | 11 |
 | analyse-e016-skip-aggregate | 3 | 2 | 11 | 0 | 4 |
 | analyse-e012-subplan-w1-full | 0 | 4 | 2 | 0 | 2 |
+| plan-r4 | 4 | 2 | 3 | 7 | 4 |
 
 ## Experiments
 
@@ -198,4 +199,84 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **score:** 1.7148709765191
 - **verdict:** **Refuted as a standalone intervention, although the AP/root-support mechanism was confirmed:** the score improved from 1.808 to 1.715 (-5.1%) and the predicted AP floor, regret, and causal elasticity targets passed, but the JOB-complex plateau crossed its refutation threshold and loop-vs-Hash regret worsened. Against the reference, 2 benchmarks improved, 2 worsened, and 3 were the same. | benchma ...
 - **what only subplex showed:** The 1.715 score and passing q-error guard alone would suggest promotion. Subplex showed that the gain has a real causal basis—elasticity 0.0002 -> 0.439, removal of aggregate dependence, and AP regret 138.06 -> 16.81 s—but also that this is a local repair. It exposed the unchanged 0.024--34,368 ms JOB-complex plateau and the concentration of losses in a few loop decisions, which the aggregate scor ...
+
+### e017-index-cond-repl
+
+- **targeted (step 1):** where selection fails (subplex step 1) The reference AP loses 138.06 s on Index-vs-Seq with 0% >10x cardinality error. E011 reduced this to 39.53 s and scored 1.546 (7/0), but it has only seed 9 and therefore is not yet a result.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000's JOB Index Scans are flat near 136 ms over 0.003--9,749 ms and long scans are 4.4x low. E011 removed that long-scan bias band, although its plateau stayed near 134 ms.
+- **cause (step 3):** why: which input or training cause (subplex step 3) E011 lookup Index/IOS est-card elasticity was only 0.085/0.012 versus 0.432/0.390 true, so the score gain did not follow the preregistered cardinality-response cause. Replication distinguishes a stable index-condition discrimination effect from seed noise; the framework still lacks a direct flag toggle.
+- **change:** Exact seed-10 replication of e011's `PostgresEstWithIsIndexCond` recipe and committed lowercase boolean encoding fix, on branch `agent/e017-index-cond-repl`. No model or data factor changes.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e018-complex-hints-repl
+
+- **targeted (step 1):** where selection fails (subplex step 1) Reference JOB-complex loses 224.94 s on loop-vs-Hash and 90.5% of decisive nodes have >10x card error. E007 scored 1.570, but its loop-vs-Hash regret was 188.18 s versus 182.19 s for e000; AP lost only 8.43 s and supplied the unexpected gain.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 long JOB-complex subplans are 5.4x low and Index Scans plateau near 136 ms over 0.024--34,368 ms. E007 worsened the long-subplan bias to 5.8x while collapsing AP regret.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Only 1.7% of complex T2-d4 twins are labelled. Adding complex candidate roots changed ranking margins but lookup Index/IOS elasticity reached only 0.130/0.001 versus 0.432/0.390 true, so it did not teach the intended cardinality response.
+- **change:** Exact seed-10 replication of e007: default roots plus non-IMDB full complex-QO roots, unchanged plain Zero-Shot architecture on `agent/e018-complex-hints-repl`.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e019-outcol-prune-repl
+
+- **targeted (step 1):** where selection fails (subplex step 1) Reference AP loses 138.06 s on Index-vs-Seq with 0% >10x card error. E013 reduced this to 54.76 s and scored 1.617, but worsened JOB and JOB-light and has only seed 9.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) The reference AP curve is flat near 756 ms and 4.2x low on long scans. E013 changed the AP slopes to 0.73/1.47 and crossed to 2.2x overprediction; PO-index curves were missing after the extraction crash.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Output n_distinct x10 moves 34.8% of reference predictions and 55.2% of Index Scans although truth moves about 0. E013's after-value is missing, so its gain is not yet causally explained.
+- **change:** Replicate e013 at seed 10. The flag-local fallback permits an extracted interior join with no known parent projection to use an empty output set instead of asserting or inventing statistics. Full-root training behavior is unchanged; a focused interior-join test passes.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e020-true-card-upper
+
+- **targeted (step 1):** where selection fails (subplex step 1) JOB/JOB-complex lose 119.19/224.94 s on loop-vs-Hash pairs and 75.6/90.5% of decisive nodes have a cardinality error over 10x. AP/PO-index have only 0/4.7%, providing the model-bias control.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 JOB/JOB-complex Index Scans stay near 136 ms over 0.003--9,749 and 0.024--34,368 ms; long scans are 4.4x/4.8x low. AP's historical 756-ms floor occurs without cardinality errors.
+- **cause (step 3):** why: which input or training cause (subplex step 3) The reference oracle-card intervention removes only 0.6--1.0% of population SSE overall but 25--33% for Merge Join. Decisive-node card errors are far more concentrated than global SSE, so selection is the necessary upper-bound measurement.
+- **change:** Use `PostgresTrueCardDetail` for both training and evaluation with the otherwise exact e000 recipe. This diagnostic is not a deployable candidate and uses no IMDB information for checkpoint selection.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e021-operator-sum
+
+- **targeted (step 1):** where selection fails (subplex step 1) AP loses 138.06 s on Index-vs-Seq with 0% >10x card error. PO-index loses 47.40 s on Merge-vs-Hash with 4.7%, so both are architecture/readout failures rather than bad-card inheritance.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) AP is flat near 756 ms over 86--24,644 ms, with 71.1% at 741 ms and 4.2x long-scan bias. PO-index is flat near 762 ms through 733 ms and has 25.0% at the same mass.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Step 6 finds negative implied self cost on 45.9% of edges and strong inversions on 4.1%; scan-root table elasticity is 0.002 versus 0.52 true. A single unconstrained root decoder can cancel physical work learned in descendants, while SUMO's positive operator sum is much stronger on AP/PO.
+- **change:** Behind `operator_sum_readout`, decode every physical node state through the shared decoder and softplus, then sum contributions by plan root. Predicate/stat nodes are excluded. The plain Zero-Shot encoder and default root-only path are unchanged.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e022-child-attention
+
+- **targeted (step 1):** where selection fails (subplex step 1) PO-index loses 47.40 s on Merge-vs-Hash with only 4.7% >10x card error. JOB and JOB-complex also lose 119.19/224.94 s on loop-vs-Hash, but their high card-error shares separate that input failure.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) PO-index is flat near 762 ms through 733 ms, with slope approximately zero over 3.8 runtime decades. The join alternatives are therefore compressed before their physical differences can affect ranking.
+- **cause (step 3):** why: which input or training cause (subplex step 3) On Hash Join, table count moves the estimate +0.14 dex/SD while truth moves -0.28; children-card response is only 0.03 versus 0.21 true. The current magnitude-growing child sum is a direct structural candidate for the wrong plan-size response.
+- **change:** For intra-plan edges only, preserve each physical child and learn a parent-conditioned softmax attention over children. The convex aggregation is permutation-invariant and cannot grow merely from child count. All other message passes and the default sum/pad path remain unchanged.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e023-card-free
+
+- **targeted (step 1):** where selection fails (subplex step 1) JOB/JOB-complex lose 119.19/224.94 s on loop-vs-Hash and 75.6/90.5% of decisive nodes have >10x card error. AP/PO-index have 0/4.7%, so the per-benchmark ladder can separate robustness from bias.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 JOB/JOB-complex Index Scans stay near 136 ms over five to six runtime decades and long scans are 4.4x/4.8x low. The wrong-card slices dominate the decisive loop alternatives.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Lookup est-card elasticity is 0.054 versus 0.432 true, yet wrong PostgreSQL cards are extreme at the costliest picks. The parsed input has table/column statistics and predicate literals but default Zero-Shot omits literals; a model independent of est_card tests whether direct selectivity learning is less brittle. No histogram/MCV feature is avail ...
+- **change:** Add `PostgresCardFreeDetail`: remove `est_card` and `est_children_card`, retain width, operator, table and column statistics, and encode unseen literals with a deterministic 16-bin character-bigram sketch. Synthetic hash scaling is fixed and data-independent; defaults are unchanged.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e024-trim-db-outliers
+
+- **targeted (step 1):** where selection fails (subplex step 1) AP/PO-index model-bias pairs lose 138.06/47.40 s, while JOB/JOB-complex wrong-card loop pairs lose 119.19/224.94 s. Rare tails, rather than wrong-pick counts, dominate all four benchmarks.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 compresses JOB/JOB-complex Index Scans near 136 ms across 5--6 decades and underpredicts long ones 4.4x/4.8x. Such a flat compromise is compatible with conflicting runtime scales in training.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Step 7 T2-d3 offsets put seznam at -0.303 dex and airline at +0.286 dex relative to peers, a 3.88x span; IMDB is near zero. The trim removes 20,100/152,760 labelled roots (13.2%). For 100 complex Index Scans, `evidence_for` has 8 T2-d4 twins and no labelled twins before trimming; the trimmed query tests whether support remains while the opposing  ...
+- **change:** Train the exact e000 model on the 17 default non-IMDB databases excluding both symmetric offset outliers, seznam and airline. No workload is added, no test score chose the direction, and model code is unchanged.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
 
