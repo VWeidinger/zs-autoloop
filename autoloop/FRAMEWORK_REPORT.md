@@ -19,6 +19,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e011-index-cond | 1 | 2 | 5 | 0 | 7 |
 | analyse-e007-complex-hints | 2 | 2 | 4 | 0 | 4 |
 | analyse-e006-hint-context | 3 | 3 | 2 | 0 | 13 |
+| analyse-e008-rank-hints | 0 | 0 | 0 | 0 | 6 |
 
 ## Experiments
 
@@ -108,9 +109,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000's JOB Index Scans are flat around 136 ms over 6.5 decades and long scans are 4.4x low (`subplex_job_w_optimal_w_idxs/curve.txt`), compressing runtime differences between candidate plans.
 - **cause (step 3):** why: which input or training cause (subplex step 3) The e000 `discrete_comparison.csv` counterfactual barely reacts when Hash Join is relabelled as Nested Loop (+0.002 dex) or vice versa (-0.011 dex), while the observed true Nested-vs-Hash effect is -0.245 dex. Full hints provide 50 alternatives per SQL, but e006 still uses only pointwise QLoss.
 - **change:** On the same PG-optimal plus full-hint roots as e006, optimize equal-weight Log1pQLoss and LambdaLoss within 16-plan SQL groups. Tied groups contribute differentiable zero instead of NaN; two focused tests cover the guard. Default Zero-Shot behavior is unchanged.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.8175532308364426
+- **verdict:** Refuted: equal-weight Lambda ranking reduced JOB wrong picks but increased their severity, producing a 1.818 score (4 better / 3 worse benchmarks versus the reference), a refuted 3.382 JOB ratio, and an IMDB 200k q50 guard violation. The predicted causal change cannot be assessed because subplex does not support the `pm-zs_rank` model family. | benchmark | reference | e000 seed-9 | e006 same data, ...
+- **what only subplex showed:** The prior subplex diagnosis supplied the precise hypothesis: flat long Index Scans and near-zero Hash/loop counterfactual response motivated within-SQL ranking. For e008 itself, subplex added no after-change evidence because annotation stops at the unsupported ranking model family. Root CSVs could show that fewer wrong picks concealed 2.24x total JOB regret and much worse tail ranks, but could not ...
 
 ### e009-pg-cost
 
