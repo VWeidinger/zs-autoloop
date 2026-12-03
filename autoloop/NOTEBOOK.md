@@ -204,3 +204,19 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Named mechanism replicated: dominant mass 4.1/2.7%, long-INL bias 5.6x/5.9x, Seq elasticity 0.448/0.525 (truth 0.587).
 - Aggregate curve/elasticity gains do not constrain rare AP and cardinality-miss loop tails across seeds.
 - Do not promote weight 1 alone; require cross-seed decisive-regret robustness from a context/cardinality fix.
+
+## 2026-12-03 Round 4 diagnosis
+- JOB/JOB-cx lose 119.19/224.94 s on loop-vs-Hash pairs; 75.6/90.5% of decisive nodes have >10x card error, splitting input error from AP/PO model bias.
+- E000 JOB/JOB-cx Index Scans stay ~136 ms over 0.003--9,749 / 0.024--34,368 ms and long scans are 4.4x/4.8x low; lookup est-card elasticity is 0.054 vs 0.432 true.
+- AP loses 138.06 s on Index-vs-Seq with 0% >10x card error; the reference is flat ~756 ms over 86--24,644 ms with 71.1% at 741 ms and 4.2x long-scan underprediction.
+- PO-idx loses 47.40 s on Merge-vs-Hash with 4.7% >10x card error; its curve is flat ~762 ms through 733 ms, so operator/message structure rather than cards is implicated.
+- Step 7: only 1.7% of complex T2-d4 twins are labelled while unlabelled-only twins carry 73.8% SSE; T2-d3 DB offsets span -0.303 to +0.286 dex (seznam/airline), a 3.88x label-scale conflict.
+
+## 2026-12-03 Round 4 plan
+- Eight proxy runs, no full runs: seed-10 replications e017/e018/e019 of e011/e007/e013; e020 true-card upper bound; four bold runs e021--e024.
+- E020 measures the cardinality-error share: target JOB/JOB-cx loop regret <90/<180 s while AP/PO-idx stay within 10%.
+- E021 positive per-operator sum readout targets the AP floor: mass <20%, Seq table elasticity >0.20, strong inversions <2%.
+- E022 parent-conditioned child attention targets PO-idx: low-runtime slope >0.10, plateau end <500 ms, Merge-vs-Hash regret <35 s.
+- E023 removes all cardinality-derived inputs and adds stable literal sketches: require one JOB benchmark's decisive regret to improve >15% and exact est-card invariance.
+- E024 drops opposite T2-d3 offset outliers seznam/airline: 165,025/1,489,029 subplans and 20,100 roots removed; sampled support remains 8/100 T2 and 93/100 T3 twins.
+- Structural/card-free CPU one-epoch smokes completed; e019 fallback test passed; all eight specs validate.
