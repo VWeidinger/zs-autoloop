@@ -1,0 +1,20 @@
+id: e021-operator-sum
+tier: proxy
+parent: null
+hypothesis: >-
+  Root-only decoding permits the 741-ms floor and incoherent node costs; a positive per-operator
+  sum readout should spread scan predictions and reduce AP/PO model-bias regret.
+branch: agent/e021-operator-sum
+model_type: pm-zeroshot-include_pg_opt_workloads-operator_sum_readout-reproducible_message_passing-epochs40
+statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.json
+plans_dir: runs/parsed_plans3
+workload_names: [workload_200k_s1]
+train_workloads: []
+seeds: [9]
+version: 5
+extra_args: []
+gates:
+  - {epoch: 3, metric: train_loss, op: "<=", value: 1.0e+6}
+  - {epoch: 20, metric: val_q50, op: "<=", value: 5.0}
+  - {epoch: 20, metric: job_ratio_mean, op: "<=", ref: zs-pg_opt_pp3, factor: 1.80}
+status: ready
