@@ -274,3 +274,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Exact-input runtime spread rose 2.51x->8.11x; oracle q50/q90 worsened 1.100/10.185->1.178/38.502.
 - Omitted est_card still separated identical card-free inputs by 6.80x (partial R2 0.380); literal/statistics features did not replace it.
 - Keep PostgreSQL cards and target robust correction/direct selectivity supervision; do not replicate pure card-free.
+
+## 2026-12-03 Round 4 / e024 trim DB outliers
+- Refuted for selection: score 1.804 e000->1.831, 2/5 vs ref; q50 1.291 passes 1.751.
+- T2-d3 offset span fell 3.88x->1.993x; sampled Index-Scan T2-d4 support stayed 8/100 (0 labelled).
+- JOB/JOB-cx long-Index-Scan bias improved 4.4/4.8x->3.9/4.0x under, meeting both slice targets.
+- AP+PO-idx named regret rose 185.46->217.97 s (>200 refutation); it was 216.08 s in e000.
+- Exact-input model q50 worsened 2.256->2.824 with oracle fixed at 1.100; lookup card elasticity fell 0.054->0.00006.
+- DB conflict is real but whole-DB deletion is too coarse; next use stratification/reweighting with tail-support checks.

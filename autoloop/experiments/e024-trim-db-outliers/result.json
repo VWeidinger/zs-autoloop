@@ -1,0 +1,162 @@
+{
+ "runs": {
+  "e024-trim-db-outliers-s9": {
+   "eval_dir": "/mnt/labstore/vweidinger/agent_zs-autoloop/evaluation/e024-trim-db-outliers-s9",
+   "benchmarks": {
+    "join_order": {
+     "num_queries": 68,
+     "total_selected_runtime": 1105.2068841457367,
+     "total_optimal_runtime": 967.5420944690704,
+     "ratio": 1.1422829977771753,
+     "pick_rate": 0.23529411764705882,
+     "avg_surpassed_plans": 0.8785618279132831,
+     "geo_mean_query_ratio": 1.1365514065548574
+    },
+    "job_w_optimal_w_idxs": {
+     "num_queries": 108,
+     "total_selected_runtime": 297.8562178420834,
+     "total_optimal_runtime": 155.35351348936092,
+     "ratio": 1.9172802156320816,
+     "pick_rate": 0.28703703703703703,
+     "avg_surpassed_plans": 0.8457836726821675,
+     "geo_mean_query_ratio": 1.8267531765009382
+    },
+    "job_complex_w_optimal_w_idxs": {
+     "num_queries": 30,
+     "total_selected_runtime": 345.7506368756294,
+     "total_optimal_runtime": 54.1722539588809,
+     "ratio": 6.38243033302748,
+     "pick_rate": 0.3,
+     "avg_surpassed_plans": 0.7153422337302376,
+     "geo_mean_query_ratio": 5.8928431853126915
+    },
+    "access_path_selection": {
+     "num_queries": 222,
+     "total_selected_runtime": 473.19414795935154,
+     "total_optimal_runtime": 283.9580410718918,
+     "ratio": 1.6664227791300668,
+     "pick_rate": 0.5135135135135135,
+     "avg_surpassed_plans": 0.7567567567567568,
+     "geo_mean_query_ratio": 1.2868092575063428
+    },
+    "access_path_selection_with_aggregate": {
+     "num_queries": 225,
+     "total_selected_runtime": 513.1610863506794,
+     "total_optimal_runtime": 333.08835695683956,
+     "ratio": 1.540615502261981,
+     "pick_rate": 0.5155555555555555,
+     "avg_surpassed_plans": 0.7577777777777778,
+     "geo_mean_query_ratio": 1.2377261506644641
+    },
+    "physical_operator": {
+     "num_queries": 100,
+     "total_selected_runtime": 415.23581959307194,
+     "total_optimal_runtime": 310.5765037089586,
+     "ratio": 1.3369840108129674,
+     "pick_rate": 0.48,
+     "avg_surpassed_plans": 0.7633333333333333,
+     "geo_mean_query_ratio": 1.27998906638606
+    },
+    "physical_operator_w_idx": {
+     "num_queries": 100,
+     "total_selected_runtime": 351.87929394841194,
+     "total_optimal_runtime": 244.7956464588642,
+     "ratio": 1.4374409800116368,
+     "pick_rate": 0.37,
+     "avg_surpassed_plans": 0.6916666666666667,
+     "geo_mean_query_ratio": 1.3186539857308888
+    }
+   },
+   "missing_benchmarks": [],
+   "ratios": {
+    "join_order": 1.1422829977771753,
+    "job_w_optimal_w_idxs": 1.9172802156320816,
+    "job_complex_w_optimal_w_idxs": 6.38243033302748,
+    "access_path_selection": 1.6664227791300668,
+    "access_path_selection_with_aggregate": 1.540615502261981,
+    "physical_operator": 1.3369840108129674,
+    "physical_operator_w_idx": 1.4374409800116368
+   },
+   "vs_reference": {
+    "join_order": {
+     "ratio": 1.1423,
+     "ref_ratio": 1.0766,
+     "relative": 1.061,
+     "verdict": "worse"
+    },
+    "job_w_optimal_w_idxs": {
+     "ratio": 1.9173,
+     "ref_ratio": 2.3526,
+     "relative": 0.815,
+     "verdict": "better"
+    },
+    "job_complex_w_optimal_w_idxs": {
+     "ratio": 6.3824,
+     "ref_ratio": 6.928,
+     "relative": 0.9213,
+     "verdict": "better"
+    },
+    "access_path_selection": {
+     "ratio": 1.6664,
+     "ref_ratio": 1.5067,
+     "relative": 1.106,
+     "verdict": "worse"
+    },
+    "access_path_selection_with_aggregate": {
+     "ratio": 1.5406,
+     "ref_ratio": 1.4728,
+     "relative": 1.046,
+     "verdict": "worse"
+    },
+    "physical_operator": {
+     "ratio": 1.337,
+     "ref_ratio": 1.1858,
+     "relative": 1.1275,
+     "verdict": "worse"
+    },
+    "physical_operator_w_idx": {
+     "ratio": 1.4374,
+     "ref_ratio": 1.3668,
+     "relative": 1.0517,
+     "verdict": "worse"
+    }
+   },
+   "wins": 2,
+   "losses": 5,
+   "score": 1.830893198320668,
+   "score_aggregate": "geo_mean_ratio",
+   "imdb_200k_median_qerror": 1.2909570008644362,
+   "subplex": {
+    "returncode": 0,
+    "summary": "/mnt/labstore/vweidinger/agent_zs-autoloop/subplex/e024-trim-db-outliers-s9/report/summary.json",
+    "log": "/mnt/labstore/vweidinger/agent_zs-autoloop/subplex/e024-trim-db-outliers-s9/analysis.log"
+   }
+  }
+ },
+ "score_mean_over_seeds": 1.830893198320668,
+ "ratio_mean_over_seeds": {
+  "join_order": 1.1422829977771753,
+  "job_w_optimal_w_idxs": 1.9172802156320816,
+  "job_complex_w_optimal_w_idxs": 6.38243033302748,
+  "access_path_selection": 1.6664227791300668,
+  "access_path_selection_with_aggregate": 1.540615502261981,
+  "physical_operator": 1.3369840108129674,
+  "physical_operator_w_idx": 1.4374409800116368
+ },
+ "reference": {
+  "name": "pm-zeroshot-pg_opt (pp3)",
+  "ratio": {
+   "access_path_selection": 1.5067,
+   "access_path_selection_with_aggregate": 1.4728,
+   "physical_operator": 1.1858,
+   "physical_operator_w_idx": 1.3668,
+   "join_order": 1.0766,
+   "job_w_optimal_w_idxs": 2.3526,
+   "job_complex_w_optimal_w_idxs": 6.928
+  },
+  "imdb_200k_median_qerror": 1.251
+ },
+ "guard_ok": {
+  "e024-trim-db-outliers-s9": true
+ }
+}
