@@ -180,3 +180,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Lookup Index/IOS loops+card elasticity moved 0.060/0.207->0.080/0.203 vs 0.569/0.615 true; cause missed.
 - AP Index-vs-Seq regret rose 74.65->205.76 s; one JOB-light tail lost 167.54 s.
 - Weight 2 trades two JOB-cx tail fixes for scan collapse; retain weight 1 pending seed replication.
+
+## 2026-12-03 Round 3 / e013 output-column pruning
+- Score improved 1.808->1.617 (-10.6%), 4/2/1; q50 1.226 passes 1.751, but JOB/JOB-light worsened 16.3/5.3%.
+- AP Index-vs-Seq regret fell 138.06->54.76 s while AP wrong picks rose 95->106; costly tails, not hit rate, drove AP 1.507->1.197.
+- AP changed from a flat 756-ms curve and 4.2x long-scan underprediction to slopes 0.73/1.47 and 2.2x overprediction.
+- PO-index steps 1-2 and all step 3 are missing: pruning asserted on an extracted Hash Join root with no required output column.
+- Inconclusive: the 34.8/55.2% n_distinct-violation cause has no after-value, so the score gain is not causally confirmed.
+- Next: add a flag-local empty-output fallback plus interior-join test, then rerun subplex before promotion or combination.

@@ -29,3 +29,11 @@ The experiment's preregistered before-values use the same-seed e000 comparator, 
 ## 2026-12-03 ANALYSE e008-rank-hints
 
 The `pm-zs_rank` checkpoint resolves to `ZeroShotRankingModelConfig`, which annotation does not support, so all preregistered step-1 decisive pairs, step-2 curves, and step-3 counterfactuals lacked after-values. Add a `ZeroShotRankingModelConfig` loading/annotation adapter that emits the same node and root schema as plain Zero-Shot, plus a coverage test that runs report, curve, and counterfactual stages on a small ranking checkpoint. Until that exists, have experiment validation warn that this family cannot produce the required framework evidence.
+
+## 2026-12-03 ANALYSE e013-outcol-prune
+
+The model change failed while annotating `physical_operator`, after AP and AP-aggregate annotations
+had completed, so the normal pipeline emitted no summary and skipped every later independent
+benchmark and step. Continue past per-benchmark annotation failures where possible, then run report
+and curve on completed datasets and emit a partial summary with explicit coverage and errors. This
+would preserve causal evidence without hiding the model-code defect or fabricating missing values.
