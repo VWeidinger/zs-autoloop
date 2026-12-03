@@ -20,6 +20,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e007-complex-hints | 2 | 2 | 4 | 0 | 4 |
 | analyse-e006-hint-context | 3 | 3 | 2 | 0 | 13 |
 | analyse-e008-rank-hints | 0 | 0 | 0 | 0 | 6 |
+| plan-r3 | 4 | 5 | 5 | 0 | 3 |
 
 ## Experiments
 
@@ -142,4 +143,54 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **score:** 1.5457035826452505
 - **verdict:** **Inconclusive.** The score improved from 1.808 to 1.546 (-14.5%) with 7 better / 0 worse benchmarks against the reference, and the Step-1 and Step-2 targets moved, but the predicted lookup est-card elasticities did not. The gain therefore cannot be attributed to the named Step-3 cause.
 - **what only subplex showed:** Subplex showed what the 7/0 score hid: AP gained by removing expensive tails despite 72 statement regressions and nearly unchanged wrong-pick count versus the reference; the declared elasticity cause did not move enough; and the lookup plateau remains. That prevents a false confirmation based on the score alone. The framework fell short because Step 3 cannot toggle `is_index_cond` or report its ef ...
+
+### e012-subplan-w1-full
+
+- **targeted (step 1):** where selection fails (subplex step 1) The reference loses 138.06 s on AP Index Scan vs Seq Scan and 224.94 s on JOB-complex loop-vs-Hash choices. E010 weight-1 subtree supervision reduced these to 74.65 s and 165.06 s, respectively, while improving all seven benchmark ratios and the geometric score by 9.7%. This is the only round-2 score gain whose named subplex mechanism also moved.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) In `e010/.../curve.txt`, the JOB-complex dominant mass fell to 2.7%, but long Index Scans still compress to slope 0.44 over 113--34,368 ms and long Index Nested Loops remain 5.9x underpredicted. The replication should preserve the removed floor and the reduced costly-tail regret across seeds.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Only 1.7% of reference T2-d4 training twins are labelled roots; 37.7% have only unlabelled twins and carry 73.8% of SSE. E010 directly changed the predicted cause: Seq-Scan table-size elasticity moved from 0.0002 to 0.588, equal to the 0.587 truth (`comparison.csv`).
+- **change:** Promote the exact optional weight-1 subtree QLoss from e010 to two new seeds and 40 epochs. No new factor is introduced. The default remains unchanged and the branch contains the tested e003/e010 implementation.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e013-outcol-prune
+
+- **targeted (step 1):** where selection fails (subplex step 1) AP loses 138.06 s on Index Scan vs Seq Scan with 0% decisive-node cardinality errors over 10x. PO-index loses 47.40 s on Merge Join vs Hash Join with only 4.7% such errors. These are model biases rather than failures inherited from PostgreSQL cardinalities.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) The reference AP curve is flat near 756 ms over 86--24,644 ms and underpredicts long scans 4.2x. The PO-index curve puts 25.0% of predictions at the same 741-ms mass. Both slices receive propagated output-column representations that can dominate the weak physical signal.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Multiplying output-column n_distinct by 10 moves 34.8% of reference predictions despite a true effect near zero; it moves 55.2% of Index Scans and 47.8% of Merge Joins (`invariance_monotonicity.csv`). E010 worsens the overall violation to 48.3%, so this cause is independent of its useful subtree supervision.
+- **change:** Enable the existing `apply_outcol_pruning` flag on otherwise unchanged plain Zero-Shot. It removes unrealistic projected columns before graph construction, reducing the spurious output-statistics path while retaining filter-column statistics. The default remains off.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e014-subplan-w05
+
+- **targeted (step 1):** where selection fails (subplex step 1) Weight-1 subtree supervision reduced AP Index-vs-Seq regret from 138.06 to 74.65 s and JOB-complex loop-vs-Hash regret from 224.94 to 165.06 s. It also increased AP wrong picks from 95 to 116, showing that it repairs expensive tails while leaving a calibration trade-off.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E010 removes the reference's 29.5% JOB-complex floor mass, but its Index-Scan residual spread remains 3.3x and the curve under-reacts with slope 0.44 above 113 ms. A lower dose may retain the removed floor without pushing inexpensive subplans as far.
+- **cause (step 3):** why: which input or training cause (subplex step 3) E010 confirms missing subtree labels as a cause by moving Seq-Scan table elasticity 0.0002->0.588 (truth 0.587). It overshoots lookup Index/Index-Only table elasticities to 0.873/0.902 versus 0.160/0.129 true. This experiment tests whether half weight improves that causal calibration.
+- **change:** Use the tested optional subtree-runtime loss at weight 0.5 instead of e010's 1.0. This is a one-factor dose experiment; the default remains off.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e015-subplan-w2
+
+- **targeted (step 1):** where selection fails (subplex step 1) E010 weight 1 leaves 90.76 s of JOB and 165.06 s of JOB-complex loop-vs-Hash regret. Those nodes still have 74.4% and 85.0% cardinality errors over 10x, so the remaining costly tail is the clearest place where stronger subtree supervision might buy ranking signal.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) On E010 JOB-complex, long Index Scans compress to slope 0.44 over 113--34,368 ms; Index Nested Loops from 6,323--72,635 ms are 5.9x underpredicted and nearly plateau at ~3,000 ms. Weight 2 tests whether the response can be strengthened before the harmful weight-10 regime seen in e003.
+- **cause (step 3):** why: which input or training cause (subplex step 3) E010 lookup Index/Index-Only response to the coupled loops+card intervention is only 0.060/0.207 versus 0.569/0.615 true (`comparison.csv`). Subtree labels contain this non-IMDB runtime signal; weight 2 should increase its use, while weight 10 previously over-weighted context-free labels.
+- **change:** Use the tested optional subtree-runtime loss at weight 2.0. This changes only the dose relative to e010, remains below the refuted weight 10, and leaves the default off.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e016-skip-aggregate
+
+- **targeted (step 1):** where selection fails (subplex step 1) AP loses 138.06 s on Index Scan vs Seq Scan with no decisive-node cardinality errors over 10x. JOB-complex loses 224.94 s on loop-vs-Hash nodes. Both contain aggregate-less scan subplans even though every reference training root is a Simple Aggregate.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) The reference AP curve plateaus near 756 ms over 86--24,644 ms and has 71.1% of predictions at the 741-ms mass. JOB-complex Index Scans plateau near 776 ms over 0.024--34,368 ms. Wrapping the same scan in an aggregate changes the estimate by +0.676 dex, exposing root-token dependence.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Scan roots have table-size elasticity 0.0002 versus 0.587 true because only aggregate roots are labelled. The verified step-6 report shows the no-aggregate model tracks scan table size at 0.42--0.47 versus 0.52--0.59 true. Removing the top aggregate should create the missing labelled scan/join roots without adding test data.
+- **change:** Enable the existing `skip_top_aggregation` flag on otherwise unchanged Zero-Shot. This is an architecture/training-view intervention on the diagnosed root-support cause; the default stays off.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
 
