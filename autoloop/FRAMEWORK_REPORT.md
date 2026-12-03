@@ -27,6 +27,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e016-skip-aggregate | 3 | 2 | 11 | 0 | 4 |
 | analyse-e012-subplan-w1-full | 0 | 4 | 2 | 0 | 2 |
 | plan-r4 | 4 | 2 | 3 | 7 | 4 |
+| analyse-e019-outcol-prune-repl | 1 | 3 | 6 | 0 | 6 |
 
 ## Experiments
 
@@ -226,9 +227,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) The reference AP curve is flat near 756 ms and 4.2x low on long scans. E013 changed the AP slopes to 0.73/1.47 and crossed to 2.2x overprediction; PO-index curves were missing after the extraction crash.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Output n_distinct x10 moves 34.8% of reference predictions and 55.2% of Index Scans although truth moves about 0. E013's after-value is missing, so its gain is not yet causally explained.
 - **change:** Replicate e013 at seed 10. The flag-local fallback permits an extracted interior join with no known parent projection to use an empty output set instead of asserting or inventing statistics. Full-root training behavior is unchanged; a focused interior-join test passes.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.5453393247545686
+- **verdict:** **Inconclusive.** The seed-10 replication scored 1.545, versus 1.617 for the seed-9 parent and 1.808 for the reference, with 6 better / 0 worse / 1 same benchmarks against the reference. The targeted AP regret passed and the flat AP curve again disappeared, but the long-scan bias narrowly missed its target and the predicted output-statistics cause still has no after-value. The run's own projection ...
+- **what only subplex showed:** Only subplex showed that the replicated AP gain comes from shrinking costly Index-vs-Seq regret 138.06 -> 54.76 -> 8.61 s while moving the residual errors to the reverse pair. It also showed that the reference plateau is reproducibly removed but replaced by a seed-dependent 2.2--3.1x overprediction band. The score alone would call e019 a clean six-benchmark success and hide both the calibration re ...
 
 ### e020-true-card-upper
 
