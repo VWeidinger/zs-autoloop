@@ -22,7 +22,7 @@ wandb:
 cluster:
   nodes: [c01, c02, c03, c04, c05]
   gpus_per_node: 2
-  max_concurrent: 6          # hard cap over all nodes (energy)
+  max_concurrent: 8          # hard cap over all nodes (energy; raised from 6 on 2026-12-03)
   free_mem_mib: 500          # a GPU is free below this memory use ...
   free_probes: 2             # ... with no compute process, in this many probes in a row
   probe_interval_s: 30
@@ -77,7 +77,7 @@ git:
 
 loop:
   rounds_before_review: 2   # review after rounds 4-5 (2026-12-03)
-  max_runs_per_round: 6
+  max_runs_per_round: 8
   max_full_runs_per_round: 3
   poll_interval_s: 600
   stale_log_minutes: 60      # kill a run whose log has not changed for this long

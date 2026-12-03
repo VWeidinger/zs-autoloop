@@ -12,7 +12,7 @@ Change that.
 - Replicate only promising results: an experiment that beats the baseline proxy e000 (1.804) by more than 5 %
   gets a second seed before anything builds on it. A worse single-seed result is not replicated, unless subplex
   shows that the targeted mechanism moved as predicted (then the idea may be right and the seed unlucky).
-- Round 4: replicate e011 (1.546) and e007 (1.570) on seed 10. e013 (1.617) in round 5 if it still matters.
+- Round 4: replicate e011 (1.546), e007 (1.570) and e013 (1.617) on seed 10.
 
 ### 2. Model structure: rebuilding is allowed now
 Evidence: the lookup Index-Scan est-card elasticity stays at 0.01-0.13 (truth 0.43) across e004, e007, e010 and
@@ -65,7 +65,7 @@ round 5.
   finds a clearly bad subset, test one run without it.
 
 ### 5. Exploration and effort
-- Every round, at least 2 of the 6 runs are **bold**: a structural change, a new data selection, or the
+- Every round, at least 3 of the 8 runs are **bold**: a structural change, a new data selection, or the
   card-free model. They are judged by whether they move the diagnosed subplex number, not only by the score.
   A bold idea may take two rounds: implement and smoke-test it in one, tune it in the next.
 - No more experiments that only flip existing flags, except replications and the true-card upper bound.
@@ -73,7 +73,7 @@ round 5.
   tests; there is no need to finish quickly. Keeping tool output small still matters: that is about
   efficiency, not effort.
 
-### Round 4: the 6 runs
-- 2 replications: e011 and e007 on seed 10.
+### Round 4: the 8 runs (8 GPUs may now run at the same time)
+- 3 replications: e011, e007 and e013 on seed 10.
 - 1 true-card upper bound.
-- 3 bold runs: at least one structural, plus the card-free model or a step 7 data selection.
+- 4 bold runs: at least two structural, plus the card-free model and/or a step 7 data selection.
