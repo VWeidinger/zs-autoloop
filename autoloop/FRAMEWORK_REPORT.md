@@ -28,6 +28,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e012-subplan-w1-full | 0 | 4 | 2 | 0 | 2 |
 | plan-r4 | 4 | 2 | 3 | 7 | 4 |
 | analyse-e019-outcol-prune-repl | 1 | 3 | 6 | 0 | 6 |
+| analyse-e020-true-card-upper | 5 | 6 | 10 | 0 | 8 |
 
 ## Experiments
 
@@ -237,9 +238,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 JOB/JOB-complex Index Scans stay near 136 ms over 0.003--9,749 and 0.024--34,368 ms; long scans are 4.4x/4.8x low. AP's historical 756-ms floor occurs without cardinality errors.
 - **cause (step 3):** why: which input or training cause (subplex step 3) The reference oracle-card intervention removes only 0.6--1.0% of population SSE overall but 25--33% for Merge Join. Decisive-node card errors are far more concentrated than global SSE, so selection is the necessary upper-bound measurement.
 - **change:** Use `PostgresTrueCardDetail` for both training and evaluation with the otherwise exact e000 recipe. This diagnostic is not a deployable candidate and uses no IMDB information for checkpoint selection.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.2493858826554125
+- **verdict:** **Confirmed for the named JOB/JOB-complex mechanism, with the AP bias control refuted:** the true-card diagnostic scored 1.249 versus 1.808 (-30.9%, 6 better / 0 worse), and the predicted loop-vs-Hash and long-Index-Scan failures moved strongly, but AP improved 26.9% despite 0% of its reference decisive nodes having a >10x cardinality error. This is an upper bound, not a deployable model. | prereg ...
+- **what only subplex showed:** The score alone says only that an oracle model is strong. Subplex showed that the gain lands on the predicted loop-vs-Hash failures (95.26/210.39 s recovered), that long Index-Scan bias rather than slope is mostly repaired, and that short-scan and general subplan calibration become worse. It also exposed the failed AP control, preventing the 30.9% score gain from being interpreted wholly as the co ...
 
 ### e021-operator-sum
 
