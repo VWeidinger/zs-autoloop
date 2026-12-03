@@ -147,3 +147,20 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - IMDB q50 rose 1.303->2.276, violating the 1.751 guard.
 - Subplex steps 1-3 were unavailable for `pm-zs_rank`, so scan shape and Hash/loop cause are unassessable.
 - Do not promote; put future ranking loss behind a supported plain-Zero-Shot flag.
+
+## 2026-12-03 Round 3 diagnosis
+- JOB/JOB-cx: ref loop-vs-Hash loses 119.19/224.94 s with 75.6/90.5% >10x card error; e010 still loses 90.76/165.06 s, and cx Index Scans compress slope to 0.44 over 113--34,368 ms.
+- AP: ref Index-vs-Seq loses 138.06 s with 0% >10x card error; the curve is flat at ~756 ms over 86--24,644 ms and 4.2x under on long scans, hence model/readout bias.
+- PO-idx: ref Merge-vs-Hash loses 47.40 s with 4.7% >10x card error; e010 still loses 37.10 s. Model relabel effect is 0.034/-0.002 dex vs -0.336 true.
+- Root support: e010 cuts score 9.7% and loop regret while moving Seq-Scan table elasticity 0.0002->0.588 (truth 0.587), but lookup table elasticity overshoots 0.873/0.902 vs 0.160/0.129.
+- Output stats: output-column n_distinct x10 moves 34.8% of ref predictions and 48.3% of e010 although truth is ~0; e010 Index Scans move 97.0%, exposing a distinct spurious-input failure.
+- Cause: labelled roots are only 1.7% of T2-d4 twins; unlabelled-only twins cover 37.7% and 73.8% SSE. Subplan supervision and aggregate-root removal address support; pruning addresses spurious output columns.
+
+## 2026-12-03 Round 3 plan
+- Six runs: e012 full seeds 10/11 plus four seed-9 proxies; 2 full runs, within the 6/3 caps.
+- e012 replicates explained e010 weight-1 supervision; require AP/JOB-cx regret <110/<220 s, Seq elasticity 0.40--0.80, and score <1.72 per seed.
+- e013 prunes unrealistic output columns; target n_distinct-x10 violations 34.8%-><25% and AP/PO-idx regret <110/<40 s.
+- e014 halves subtree weight; target lookup table elasticity 0.873->0.25--0.70 while keeping floor mass <8%.
+- e015 doubles subtree weight; target long-INL bias 5.9x-><4.8x and lookup loops+card elasticity >0.12/0.25.
+- e016 removes top aggregates; target AP floor mass 71.1%-><20% and Seq table elasticity 0.0002->0.35--0.75.
+- All changes are one-factor, plain-Zero-Shot/subplex-supported, CPU-smoked, validated, and gated at epoch 20.
