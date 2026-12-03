@@ -76,7 +76,7 @@ git:
   auto_push: true           # the driver pushes main + agent/* after every agent phase (never --force)
 
 loop:
-  rounds_before_review: 2   # review after two rounds (first cycle used 1)
+  rounds_before_review: 3   # one extra round overnight (2026-12-03), review ~10:00
   max_runs_per_round: 6
   max_full_runs_per_round: 3
   poll_interval_s: 600
