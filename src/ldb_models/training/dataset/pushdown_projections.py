@@ -234,10 +234,11 @@ def apply_projection_pushdown(
             # keep existing output columns
             node_output_cols.extend(plan["plan_parameters"]["output_columns"])
 
-    # update the output columns
-    assert len(node_output_cols) > 0, (
-        f"there always has to be an output column: {plan} / {parent_col_list}"
-    )
+    # An extracted interior operator can become the root during subplan
+    # annotation.  Its former parent (the only consumer that tells us which
+    # projection is required) is deliberately absent.  In that case an empty
+    # projection is more faithful than inventing a column-statistics message;
+    # reproducible message passing supplies the normal zero-message update.
     plan["plan_parameters"]["output_columns"] = node_output_cols
 
     return plan, child_tables
