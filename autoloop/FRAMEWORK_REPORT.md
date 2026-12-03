@@ -30,6 +30,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e019-outcol-prune-repl | 1 | 3 | 6 | 0 | 6 |
 | analyse-e020-true-card-upper | 5 | 6 | 10 | 0 | 8 |
 | analyse-e017-index-cond-repl | 4 | 4 | 10 | 0 | 6 |
+| analyse-e018-complex-hints-repl | 2 | 0 | 8 | 0 | 3 |
 
 ## Experiments
 
@@ -219,9 +220,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 long JOB-complex subplans are 5.4x low and Index Scans plateau near 136 ms over 0.024--34,368 ms. E007 worsened the long-subplan bias to 5.8x while collapsing AP regret.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Only 1.7% of complex T2-d4 twins are labelled. Adding complex candidate roots changed ranking margins but lookup Index/IOS elasticity reached only 0.130/0.001 versus 0.432/0.390 true, so it did not teach the intended cardinality response.
 - **change:** Exact seed-10 replication of e007: default roots plus non-IMDB full complex-QO roots, unchanged plain Zero-Shot architecture on `agent/e018-complex-hints-repl`.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.6802051016249453
+- **verdict:** **Refuted as a replication.** Seed 10 retained a nominal score gain, 1.804 e000 -> 1.680 (-6.9%), and had 5 better / 1 worse / 1 same benchmarks against the historical reference, but AP regret crossed the predeclared >100 s refutation line and JOB-complex regressed. The failed lookup response did reproduce, so the remaining score gain is not a confirmed effect of the named cause. | benchmark | ref ...
+- **what only subplex showed:** The score alone would call both seeds wins over e000. Subplex showed instead that the largest e007 benefit was not reproducible, localized e018's regressions to AP Index-vs-Seq and JOB-complex loop-vs-Hash choices, and verified that the causal lookup response collapsed to zero. The decoded-input oracle further showed that this is chiefly a model/training-use gap, not an input-resolution ceiling. S ...
 
 ### e019-outcol-prune-repl
 
