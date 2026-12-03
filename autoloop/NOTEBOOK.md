@@ -241,3 +241,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 ## Harness problem
 - `python -m autoloop.harness leaderboard` failed refreshing `autoloop/LEADERBOARD.md`.
 - Error: `PermissionError: [Errno 13] Permission denied`; no workaround was attempted.
+
+## 2026-12-03 Round 4 / e017 index-condition replication
+- Inconclusive: score replicated at 1.599 vs 1.546 e011 / 1.808 ref; 5/0, q50 1.224 passes 1.751.
+- AP Index-vs-Seq regret replicated at 39.25 s vs 39.53 e011 / 138.06 ref; AP ratio was 1.168 both seeds.
+- Predicted JOB long-Index-Scan correction failed: e011's absent bias returned at 4.5x under over 264--9,687 ms.
+- Lookup Index/IOS est-card elasticity fell 0.085/0.012 e011 -> 0.007/~0 vs 0.432/0.390 true; not the cause.
+- JOB-cx and PO regressed 16.4/6.9% vs e011, so only the AP tail effect is seed-stable.
+- Subplex cannot toggle `is_index_cond`; keep the candidate but require a direct margin intervention before combining it.

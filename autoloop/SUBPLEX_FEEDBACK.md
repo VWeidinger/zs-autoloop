@@ -56,3 +56,11 @@ cardinality actually consumed by the checkpoint, label it explicitly in `input_g
 selected-vs-optimal rank-margin change by benchmark and decisive pair. For diagnostic true-card models,
 also support the four train/test PG-card/true-card combinations so training and evaluation effects can be
 separated, especially when a zero-card-error control benchmark such as AP changes unexpectedly.
+
+## 2026-12-03 ANALYSE e017-index-cond-repl
+
+Two seeds reproduced AP Index-vs-Seq regret near 39 s, but the counterfactual still cannot test the only
+changed input and `input_gap.txt` says its signature drops `is_index_cond`. Extend model-input extraction
+and counterfactuals with a feature-schema-aware `is_index_cond` toggle, then report prediction and
+selected-vs-optimal margin deltas for AP decisive nodes. This would distinguish direct flag use from a
+seed-stable correlated ranking change.
