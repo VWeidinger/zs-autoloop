@@ -97,6 +97,11 @@ class ZeroShotModelConfig(ModelConfig):
     subplan_estimation: bool = False  # perform subplan loss - i.e. compute the subplan runtimes and add a loss term for them
     subplans_reg_loss: bool = False  # Only compute a regression loss on the subplans
 
+    # Decode a non-negative runtime contribution at every physical plan node and
+    # sum the contributions for the plan prediction.  Default-off so historical
+    # Zero-Shot checkpoints retain their root-only readout.
+    operator_sum_readout: bool = False
+
     online_hard_example_mining: bool = False
 
     stable: bool = False
