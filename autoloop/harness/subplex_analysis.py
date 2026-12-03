@@ -70,7 +70,35 @@ def run_analysis(cfg: Config, spec: Spec, seed: int, gpu: str, dry_run: bool = F
         why = unsupported_reason(root)
         if why:
             res["unsupported"] = why
+        else:
+            err = model_code_error(root, command.run_dir(cfg, rid) / "code")
+            if err:
+                res["model_code_error"] = err
     return res
+
+
+def model_code_error(root: Path, code_dir: Path) -> Optional[str]:
+    """The run's own ldb_models code (its snapshot) raised on subplex inputs, e.g. a featurization that
+    cannot handle a subplan cut out of the middle of a plan. That is a finding about the model code, not a
+    broken tool: the agent analyses the run with the partial subplex output and the error."""
+    code_dir = str(code_dir)
+    logs = [root / "analysis.log", *sorted(root.rglob("*.log"), key=lambda p: p.stat().st_mtime, reverse=True)]
+    for log in logs:
+        try:
+            lines = log.read_text(errors="replace").splitlines()
+        except OSError:
+            continue
+        starts = [i for i, l in enumerate(lines) if l.startswith("Traceback")]
+        if not starts:
+            continue
+        block = lines[starts[-1]:]
+        frames = [i for i, l in enumerate(block) if l.lstrip().startswith('File "')]
+        if not frames or code_dir not in block[frames[-1]]:
+            continue
+        where = block[frames[-1]].strip()
+        err = next((l for l in block[frames[-1] + 1:] if l and not l.startswith(" ")), "")
+        return f"{err[:300]} (raised at {where[:250]}; log {log})"
+    return None
 
 
 UNSUPPORTED_MARK = "does not support yet"

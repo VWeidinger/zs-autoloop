@@ -133,7 +133,8 @@ def _run_subplex(cfg: Config, spec: Spec, run: Runner, dry_run: bool) -> None:
         # killed runs are analysed too when a checkpoint exists: it shows why the run went wrong
         has_ckpt = any((cfg.agent_root / "models" / rid).rglob(f"*_{seed}.pt"))
         prev = st.get("subplex") or {}
-        done = prev.get("returncode") == 0 or prev.get("unsupported") or (dry_run and st.get("subplex"))
+        done = (prev.get("returncode") == 0 or prev.get("unsupported") or prev.get("model_code_error")
+                or (dry_run and st.get("subplex")))
         if done or st.get("status") not in ("finished", "killed") or not (has_ckpt or dry_run):
             continue
         log(cfg, f"subplex analysis {rid} started")
@@ -204,13 +205,17 @@ def step(cfg: Config, run: Runner, dry_run: bool = False, history=watcher.wandb_
         sub = [launcher.read_state(cfg, rid).get("subplex") for rid in spec.run_ids()]
         attempted = [x for x in sub if x and "returncode" in x]
         unsupported = [x["unsupported"] for x in attempted if x.get("unsupported")]
-        broken = [x for x in attempted if x["returncode"] != 0 and not x.get("unsupported")]
-        if not dry_run and attempted and len(broken) + len(unsupported) == len(attempted) and broken:
+        code_errors = [x["model_code_error"] for x in attempted if x.get("model_code_error")]
+        broken = [x for x in attempted if x["returncode"] != 0
+                  and not x.get("unsupported") and not x.get("model_code_error")]
+        if not dry_run and attempted and broken and all(x["returncode"] != 0 for x in attempted):
             # the agent would only debug tooling here - a harness problem is for the human
             return _halt(cfg, st, "subplex analysis failed",
                          f"{exp}: subplex failed for every run, see {[x.get('log') for x in broken]}", dry_run)
         if unsupported:
             log(cfg, f"subplex does not support the model family of {exp}; analysed without subplex evidence")
+        if code_errors:
+            log(cfg, f"the model code of {exp} failed on subplex inputs; analysed with partial subplex evidence")
         _write_result(cfg, exp)
         prompt = agent.render_prompt("analyse", experiment=exp, round=st["round"],
                                      subplex_root=cfg.agent_root / "subplex",
@@ -224,6 +229,18 @@ def step(cfg: Config, run: Runner, dry_run: bool = False, history=watcher.wandb_
                 "evaluation dir. In Step 1/2/3 write what the selection metrics show and mark the subplex part "
                 "'not available (model family unsupported)'. In Framework value, state what this gap cost the "
                 "analysis. Consider it when you plan: such experiments cannot be explained with subplex.\n")
+        if code_errors:
+            prompt += (
+                "\n\n## Note from the harness: the run's own model code failed on subplex inputs\n"
+                "subplex itself works; the ldb_models code of this run (its snapshot) raised while featurizing "
+                "subplex's benchmark subplans (subplans cut out of the middle of a plan). This is a finding about "
+                "the model change, NOT a harness problem; do not report it as one. The error: "
+                f"{code_errors[0]}\n"
+                "subplex stopped at that benchmark, so its output is partial: use what exists under the run's "
+                "subplex folder (benchmark candidates/annotations written before the error) plus result.json and "
+                "the prediction CSVs. Say in Step 1/2/3 which parts are missing and why. If the idea is worth "
+                "keeping, the fix belongs in the model code (handle such nodes behind the flag), so subplex can "
+                "explain it next time; note that in the plan.\n")
         if _budget_stop(cfg, st, dry_run, "analyse"):
             return "awaiting_review"
         log(cfg, f"agent ANALYSE {exp} started")

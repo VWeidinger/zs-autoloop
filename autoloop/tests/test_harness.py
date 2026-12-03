@@ -483,3 +483,16 @@ def test_unsupported_model_family_is_analysed_not_halted(cfg, tmp_path, monkeypa
         "annotate_subplans_with_model_output does not support yet.\n")
     assert "does not support yet" in sa.unsupported_reason(root)
     assert sa.unsupported_reason(tmp_path / "empty") is None
+
+
+def test_model_code_error_is_recognised_only_inside_the_run_snapshot(tmp_path):
+    from autoloop.harness import subplex_analysis as sa
+    code = tmp_path / "runs" / "r" / "code"
+    root = tmp_path / "sub"
+    (root / "b").mkdir(parents=True)
+    tb = ('Traceback (most recent call last):\n  File "/x/subplex/a.py", line 1, in f\n    g()\n'
+          f'  File "{code}/src/ldb_models/p.py", line 9, in g\n    assert x\nAssertionError: no output column\n')
+    (root / "b" / "s.log").write_text(tb)
+    assert sa.model_code_error(root, code).startswith("AssertionError: no output column")
+    (root / "b" / "s.log").write_text(tb.replace(str(code), "/home/u/subplex/.venv/lib"))
+    assert sa.model_code_error(root, code) is None   # a failure in subplex / installed code still halts
