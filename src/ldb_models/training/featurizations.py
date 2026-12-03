@@ -333,9 +333,31 @@ class PostgresEstWithNumLoops(PostgresEstSystemCardDetail):
     ]
 
 
+CARD_FREE_LITERAL_HASH_DIM = 16
+CARD_FREE_LITERAL_FEATURES = [
+    f"literal_hash_{i}" for i in range(CARD_FREE_LITERAL_HASH_DIM)
+]
+
+
 class PostgresEstSystemNoCardDetail(Featurization):
     PLAN_FEATURES = ["est_width", "op_name"]
     FILTER_FEATURES = ["operator"]
+    COLUMN_FEATURES = [
+        "avg_width",
+        "correlation",
+        "data_type",
+        "n_distinct",
+        "null_frac",
+    ]
+    OUTPUT_COLUMN_FEATURES = ["aggregation"]
+    TABLE_FEATURES = ["reltuples", "relpages"]
+
+
+class PostgresCardFreeDetail(Featurization):
+    """PostgreSQL statistics and predicates, with no cardinality-derived input."""
+
+    PLAN_FEATURES = ["est_width", "op_name"]
+    FILTER_FEATURES = ["operator"] + CARD_FREE_LITERAL_FEATURES
     COLUMN_FEATURES = [
         "avg_width",
         "correlation",

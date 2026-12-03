@@ -1,12 +1,48 @@
 from typing import Dict, List
+import zlib
 
 import numpy as np
 from sklearn.preprocessing import MinMaxScaler, RobustScaler
 from ldb_models.training.dataset.cmp_operator import Operator
 from ldb_models.training.preprocessing.feature_statistics import FeatureType
+from ldb_models.training.featurizations import (
+    CARD_FREE_LITERAL_FEATURES,
+    CARD_FREE_LITERAL_HASH_DIM,
+)
+
+
+def card_free_literal_hash(literal):
+    """Stable character-bigram sketch that also works for unseen test literals."""
+    text = "" if literal is None else str(literal)
+    tokens = [text[i : i + 2] for i in range(max(1, len(text) - 1))]
+    values = np.zeros(CARD_FREE_LITERAL_HASH_DIM, dtype=np.float32)
+    for token in tokens:
+        values[zlib.crc32(token.encode("utf-8")) % CARD_FREE_LITERAL_HASH_DIM] += 1
+    if tokens:
+        values /= len(tokens)
+    return values
+
+
+def add_card_free_feature_statistics(feature_statistics):
+    """Register identity-scaled synthetic literal features without data leakage."""
+    for name in CARD_FREE_LITERAL_FEATURES:
+        feature_statistics.setdefault(
+            name,
+            {
+                "type": str(FeatureType.numeric),
+                "center": 0.0,
+                "scale": 1.0,
+                "min": 0.0,
+                "max": 1.0,
+                "avg": 0.0,
+            },
+        )
 
 
 def encode(column, plan_params, feature_statistics):
+    if column in CARD_FREE_LITERAL_FEATURES:
+        idx = int(column.rsplit("_", 1)[1])
+        return card_free_literal_hash(plan_params.get("literal"))[idx]
     #  fallback in case actual cardinality is not in plan parameters
     if column == "act_card" and column not in plan_params:
         value = 0

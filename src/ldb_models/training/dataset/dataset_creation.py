@@ -840,6 +840,9 @@ def create_zeroshot_dataloader(
     )
 
     feature_statistics = load_json(str(statistics_file), namespace=False)
+    from ldb_models.models.zeroshot.encoding import add_card_free_feature_statistics
+
+    add_card_free_feature_statistics(feature_statistics)
     assert feature_statistics != {}, "Feature statistics file is empty!"
 
     plan_collator = model_config.collator_func
