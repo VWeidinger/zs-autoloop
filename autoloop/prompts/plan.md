@@ -29,6 +29,9 @@ Do this:
    with numbers.
 2. Choose experiments that each target ONE of these failure modes. They should give the most
    information per GPU hour. Prefer proxies; promote to `full` only with evidence.
+   Explore: at least 2 runs per round are bold (a structural model change, a new training-data selection,
+   or a new input design), judged by whether they move the diagnosed subplex number. Pure flag flips are
+   only for replications. Take the time to implement and smoke-test real code; the phase limit is generous.
 3. For each experiment:
    - write hypothesis.md from the template, with all sections, including a predicted framework change
      for each step;

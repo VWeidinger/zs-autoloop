@@ -151,7 +151,7 @@ it is a good early experiment, because it unlocks honest checkpoint selection.
 ## 8. How to run an experiment
 
 1. **Diagnose, then target.** Choose ONE failure mode from the subplex diagnosis (section 9). Write `autoloop/experiments/<id>/hypothesis.md` from `autoloop/experiments/_template/hypothesis.md`, with the three framework steps, the change, and the predicted framework change.
-2. Implement the change in a git worktree: `git worktree add worktrees/<id> -b agent/<id> main`. Commit it there. Keep changes small and behind config flags so the baseline is unaffected.
+2. Implement the change in a git worktree: `git worktree add worktrees/<id> -b agent/<id> main`. Commit it there. Keep every change behind a config flag so the baseline is unaffected. Changes may be large (new layers, message passing, encodings, readouts, data selection) when the diagnosis calls for it, as long as the model stays in a family subplex can analyse.
 3. Smoke-test on CPU in the worktree. Use a tiny `--cap_training_samples`, 1 epoch, ≤ 10 min, and write into `/mnt/labstore/vweidinger/agent_zs-autoloop/scratch/`.
 4. Write `autoloop/experiments/<id>/spec.yaml` from `autoloop/experiments/_template/spec.yaml`, with `branch: agent/<id>` and `status: ready`. Run `python -m autoloop.harness validate autoloop/experiments/<id>/spec.yaml`.
 5. Add **gates**, your own early-abort predictions. Example: "by epoch 15, `job_ratio_mean` ≤ 1.1 × the reference at epoch 15". Missing a gate kills the run, so be honest but not reckless.

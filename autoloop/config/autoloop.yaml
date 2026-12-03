@@ -76,7 +76,7 @@ git:
   auto_push: true           # the driver pushes main + agent/* after every agent phase (never --force)
 
 loop:
-  rounds_before_review: 3   # one extra round overnight (2026-12-03), review ~10:00
+  rounds_before_review: 2   # review after rounds 4-5 (2026-12-03)
   max_runs_per_round: 6
   max_full_runs_per_round: 3
   poll_interval_s: 600
@@ -91,7 +91,7 @@ agent:
     plan: gpt-5.6-sol
     analyse: gpt-5.6-sol
   reasoning_effort: high     # codex model_reasoning_effort (low | medium | high)
-  phase_timeout_min: 60
+  phase_timeout_min: 120   # PLAN may implement structural changes
   # command templates; {model} {repo} {agent_root} {prompt_file} are filled in
   # Codex's own sandbox needs bubblewrap + user namespaces, which AppArmor blocks here and which only an
   # admin can allow. So Codex runs with its sandbox off INSIDE our Landlock sandbox (harness/sandbox.py,
@@ -113,7 +113,7 @@ agent:
 budget:
   total_usd: 300            # raised 2026-12-03 after round 2
   # per phase kind; checked before a phase AND live during it (the agent is stopped at the limit)
-  max_usd_per_phase: {plan: 20, analyse: 8}
+  max_usd_per_phase: {plan: 35, analyse: 8}
   # USD per 1M tokens, current list prices (OpenAI, after the 2026-07-30 price change; cached input
   # at 10 % of input). The key cannot report usage, so this ledger is the spend record.
   prices:
