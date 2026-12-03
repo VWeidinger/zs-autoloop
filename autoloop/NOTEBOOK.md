@@ -172,3 +172,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - JOB-cx loop-vs-Hash stayed improved at 164.41 s vs 224.94 ref, but scan+aggregate losses made its ratio 7.303.
 - Floor mass stayed low at 3.3%, while Index-Scan spread widened 3.3x->4.4x and crossed refutation.
 - Half weight calibrates aggregate elasticity but loses costly-tail separation; retain weight 1 pending seed replication.
+
+## 2026-12-03 Round 3 / e015 subplan weight 2
+- Refuted dose improvement: score 1.633 e010->1.743 (+6.8%), 4/3 vs ref; q50 1.246 passes 1.751.
+- JOB/JOB-cx loop-vs-Hash regret moved 90.76/165.06->117.20/90.55 s; only the cx target passed.
+- Long-INL bias improved 5.90x->4.67x under, but Index-Scan slope collapsed 0.444->0.105 (refuted).
+- Lookup Index/IOS loops+card elasticity moved 0.060/0.207->0.080/0.203 vs 0.569/0.615 true; cause missed.
+- AP Index-vs-Seq regret rose 74.65->205.76 s; one JOB-light tail lost 167.54 s.
+- Weight 2 trades two JOB-cx tail fixes for scan collapse; retain weight 1 pending seed replication.
