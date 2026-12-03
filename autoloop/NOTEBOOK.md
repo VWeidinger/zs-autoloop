@@ -164,3 +164,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - e015 doubles subtree weight; target long-INL bias 5.9x-><4.8x and lookup loops+card elasticity >0.12/0.25.
 - e016 removes top aggregates; target AP floor mass 71.1%-><20% and Seq table elasticity 0.0002->0.35--0.75.
 - All changes are one-factor, plain-Zero-Shot/subplex-supported, CPU-smoked, validated, and gated at epoch 20.
+
+## 2026-12-03 Round 3 / e014 subplan weight 0.5
+- Refuted dose improvement: score 1.808->1.826, 3/3 vs reference; q50 1.214 passes the 1.751 guard.
+- Named cause moved: Seq/lookup-Index table elasticity changed 0.588/0.873 e010->0.538/0.589 (truth 0.587/0.160).
+- AP Index-vs-Seq regret regressed 74.65 e010 / 138.06 ref->193.16 s, crossing the >135 s refutation threshold.
+- JOB-cx loop-vs-Hash stayed improved at 164.41 s vs 224.94 ref, but scan+aggregate losses made its ratio 7.303.
+- Floor mass stayed low at 3.3%, while Index-Scan spread widened 3.3x->4.4x and crossed refutation.
+- Half weight calibrates aggregate elasticity but loses costly-tail separation; retain weight 1 pending seed replication.
