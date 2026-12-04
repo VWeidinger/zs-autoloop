@@ -290,3 +290,19 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - The 741-ms mass fell 25.0%->4.1%, replaced by a 4,467-ms mass; Seq Scans overpredict 9.4x.
 - Named table-count response lacks an after-value; child-card elasticity overshot 0.199->0.465 vs 0.160 truth.
 - JOB/AP/AP-agg improved, JOB-cx worsened 6.928->7.157; run seed 10 and instrument structure response.
+
+## 2026-12-04 Round 5 diagnosis
+- JOB/JOB-cx loop-vs-Hash loses 119.19/224.94 s and 75.6/90.5% of decisive nodes have >10x card error; true cards cut regret to 20.49/21.51 s, while card-free raises it to 255.29/244.67 s.
+- Card-free exact-input runtime spread is 8.11x and omitted est_card still explains partial R2 0.380: PostgreSQL cards are necessary but brittle, so test robustness/representation rather than removal.
+- AP's 138.06-s Index-vs-Seq loss is structural: operator-sum cut it to 10.74 s, floor mass 71.1%->4.7%, and Seq elasticity 0.0002->0.534, but lookup elasticity overshot 0.915/1.006 vs 0.160/0.129 and JOB-cx regret rose to 235.92 s.
+- PO-idx Merge-vs-Hash loses 47.40 s with 4.7% >10x card error; child attention cut it to 27.00 s and raised slope ~0->0.40, but created a 4,467-ms mass, 9.4x Seq overprediction, and 0.465 child-card elasticity vs 0.160 truth.
+- E000 gap scans rank JIT first (runtime-at-risk 0.155/0.101 for presence/total); local `jit_paid_here` remains derivable at 0.0397, while 8,878 tiny-cost scan/Hash nodes take median 442 ms. A startup target can test localisation without adding execution inputs.
+
+## 2026-12-04 Round 5 plan
+- Eight seed proxies, zero full: mandatory seed-10 replications e025 operator-sum and e026 child-attention, plus six bold seed-9 runs.
+- E027 predicts loop-total startup only at one-loop nodes; e028 predicts per-loop startup through 100 loops. Both use a shared auxiliary head, augmented non-IMDB labels, and total time alone for selection.
+- E029 adds zero-initialised per-operator residual experts; target PO-idx Merge-vs-Hash regret <35 s and relabel magnitude >0.10 dex.
+- E030 drops card features on 20% of training rows only; target JOB/JOB-cx loop regret <110/<210 s without card-free collapse.
+- E031 pools atomic predicates with column statistics as a set; target long lookup bias <4x and exact-input q50 <2.10.
+- E032 routes cards through a positive per-operator node head; target lookup elasticity 0.15--0.65 and JOB-cx regret <190 s.
+- All flags default off; focused tests and CPU train/validation smokes passed, and all eight ready specs validate.
