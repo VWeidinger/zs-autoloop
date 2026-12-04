@@ -96,6 +96,7 @@ class ZeroShotModelConfig(ModelConfig):
     use_log_input_card: bool = False
     subplan_estimation: bool = False  # perform subplan loss - i.e. compute the subplan runtimes and add a loss term for them
     subplans_reg_loss: bool = False  # Only compute a regression loss on the subplans
+    predicate_set_encoding: bool = False  # pool atomic predicates directly at their plan node
 
     online_hard_example_mining: bool = False
 

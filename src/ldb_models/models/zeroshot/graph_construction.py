@@ -38,6 +38,7 @@ def plan_to_graph(
     sumo_loop_multiply_est_error: bool = False,
     sumo_loop_loss_on_scaled: bool = False,
     loop_multiplier_map: tuple = None,
+    predicate_set_encoding: bool = False,
 ):
     plan_params = node["plan_parameters"]
 
@@ -86,6 +87,7 @@ def plan_to_graph(
             sumo_loop_multiply_est_error=sumo_loop_multiply_est_error,
             sumo_loop_loss_on_scaled=sumo_loop_loss_on_scaled,
             loop_multiplier_map=loop_multiplier_map,
+            predicate_set_encoding=predicate_set_encoding,
         )
         return
 
@@ -253,6 +255,8 @@ def plan_to_graph(
                 run_file_id=run_file_id,
                 plan_node_id=plan_node_id,
                 inline_col_feats=filter_inline_col_feats,
+                predicate_set_encoding=predicate_set_encoding,
+                set_plan_node_id=plan_node_id,
             )
         except Exception as e:
             print(f"Error in filter: {filter}", flush=True)
@@ -291,6 +295,8 @@ def plan_to_graph(
                 plan_node_id=plan_node_id,
                 is_join=True,
                 inline_col_feats=filter_inline_col_feats,
+                predicate_set_encoding=predicate_set_encoding,
+                set_plan_node_id=plan_node_id,
             )
         except Exception as e:
             print(f"Error in join: {join}", flush=True)
@@ -381,6 +387,7 @@ def plan_to_graph(
                     sumo_loop_multiply_est_error=sumo_loop_multiply_est_error,
                     sumo_loop_loss_on_scaled=sumo_loop_loss_on_scaled,
                     loop_multiplier_map=loop_multiplier_map,
+                    predicate_set_encoding=predicate_set_encoding,
                 )
 
                 # Now get right child's node ID and map it
@@ -423,6 +430,7 @@ def plan_to_graph(
                     sumo_loop_multiply_est_error=sumo_loop_multiply_est_error,
                     sumo_loop_loss_on_scaled=sumo_loop_loss_on_scaled,
                     loop_multiplier_map=loop_multiplier_map,
+                    predicate_set_encoding=predicate_set_encoding,
                 )
 
                 # Map right child's top-level node to left child's top-level node
@@ -476,4 +484,5 @@ def plan_to_graph(
                 sumo_loop_multiply_est_error=sumo_loop_multiply_est_error,
                 sumo_loop_loss_on_scaled=sumo_loop_loss_on_scaled,
                 loop_multiplier_map=loop_multiplier_map,
+                predicate_set_encoding=predicate_set_encoding,
             )

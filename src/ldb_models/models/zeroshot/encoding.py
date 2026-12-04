@@ -211,6 +211,8 @@ def parse_predicates(
     depth=0,
     is_join: bool = False,
     inline_col_feats: bool = True,
+    predicate_set_encoding: bool = False,
+    set_plan_node_id=None,
 ):
     """
     Recursive parsing of predicate columns
@@ -324,7 +326,15 @@ def parse_predicates(
     predicate_col_features.append(curr_filter_features)
 
     # add edge either to plan or inside predicates
-    if depth == 0:
+    is_atomic = not logical_preds[-1]
+    if predicate_set_encoding and is_atomic:
+        assert set_plan_node_id is not None
+        filter_to_plan_edges.append((filter_node_id, set_plan_node_id))
+    elif predicate_set_encoding:
+        # Logical nodes carry only tree syntax. In set mode the atomic predicate
+        # states (which include column statistics) connect to the plan directly.
+        pass
+    elif depth == 0:
         assert plan_node_id is not None
         # in any case add the corresponding edge
         filter_to_plan_edges.append((filter_node_id, plan_node_id))
@@ -354,4 +364,6 @@ def parse_predicates(
                 depth=depth + 1,
                 is_join=is_join,
                 inline_col_feats=inline_col_feats,
+                predicate_set_encoding=predicate_set_encoding,
+                set_plan_node_id=set_plan_node_id,
             )

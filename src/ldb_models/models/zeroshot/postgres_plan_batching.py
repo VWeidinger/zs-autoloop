@@ -41,6 +41,7 @@ def postgres_plan_collator(
     sumo_loop_multiply_est_error: bool = False,
     sumo_loop_loss_on_scaled: bool = False,
     scaler_type: str = "robust",
+    predicate_set_encoding: bool = False,
 ):
     """
     Combines physical plans into a large graph that can be fed into ML models.
@@ -222,6 +223,7 @@ def postgres_plan_collator(
             sumo_loop_multiply_est_error=sumo_loop_multiply_est_error,
             sumo_loop_loss_on_scaled=sumo_loop_loss_on_scaled,
             loop_multiplier_map=plan_loop_multiplier_map,
+            predicate_set_encoding=predicate_set_encoding,
         )
 
         # SUMO-LOOP: Merge plan-level loop_multiplier_map into batch map.

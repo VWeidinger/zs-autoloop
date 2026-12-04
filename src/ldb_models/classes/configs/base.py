@@ -69,6 +69,7 @@ def shorten_model_name(name: str) -> str:
 
     name = name.replace("subplan_estimation", "SP")
     name = name.replace("subplans_reg_loss", "SPR")
+    name = name.replace("predicate_set_encoding", "PredSet")
 
     name = name.replace("batch_group_size", "bgs")
     name = name.replace("group_size", "gs")

@@ -930,6 +930,9 @@ def create_zeroshot_dataloader(
             hasattr(model_config, "use_log_input_card")
             and model_config.use_log_input_card
         )
+        collator_args["predicate_set_encoding"] = getattr(
+            model_config, "predicate_set_encoding", False
+        )
         # SUMO-LOOP: Pass loop-aware prediction flag if available
         collator_args["sumo_loop"] = (
             hasattr(model_config, "sumo_loop") and model_config.sumo_loop
