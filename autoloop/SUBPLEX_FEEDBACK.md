@@ -91,3 +91,11 @@ truth), but per-run counterfactual, feature-gap and input-gap outputs contain no
 that emits standardized estimate/truth responses to subtree table count and `est_children_card` by
 operator, using exactly the reference report's definitions. Store the comparator and after rows together
 so structural aggregation changes can be causally checked without rerunning GPU attribution.
+
+## 2026-12-04 ANALYSE e031-predicate-set
+
+The change replaces logical predicate-tree routing with direct atomic-predicate set pooling, but the
+decoded-input signature and counterfactuals do not represent predicate graph topology. Add a
+topology-aware intervention that holds atomic predicate operators/statistics fixed while comparing tree
+and set aggregation, and report prediction plus selected-vs-optimal margin deltas at decisive scan nodes.
+This would distinguish direct use of the new routing from correlated AP curve changes across checkpoints.

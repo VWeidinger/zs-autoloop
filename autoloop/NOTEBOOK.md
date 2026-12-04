@@ -306,3 +306,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - E031 pools atomic predicates with column statistics as a set; target long lookup bias <4x and exact-input q50 <2.10.
 - E032 routes cards through a positive per-operator node head; target lookup elasticity 0.15--0.65 and JOB-cx regret <190 s.
 - All flags default off; focused tests and CPU train/validation smokes passed, and all eight ready specs validate.
+
+## 2026-12-04 Round 5 / e031 predicate set
+- Inconclusive: score 1.808->1.700 (-6.0%), 4/3; q50 1.226 passes 1.751, but the named cause missed.
+- JOB/JOB-cx loop-vs-Hash regret moved 119.19/224.94->85.02/297.58 s; cx crossed the >270 s refutation line.
+- Long Index-Scan bias worsened 4.4/4.8x->5.3/4.9x under; cx remains flat near 124 ms across six decades.
+- Lookup Index/IOS card elasticity fell 0.054/0.021->0.035/0.003; filter n-distinct response stayed 0.054 vs 0.445 truth.
+- AP Index-vs-Seq regret fell 138.06->19.37 s as its 756-ms plateau became slope ~0.97; this side effect drove the gain.
+- Do not promote as a selectivity fix; retain set routing only as an AP lead with direct predicate-response supervision.
