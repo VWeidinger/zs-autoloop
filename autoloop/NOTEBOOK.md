@@ -314,3 +314,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Lookup Index/IOS card elasticity fell 0.054/0.021->0.035/0.003; filter n-distinct response stayed 0.054 vs 0.445 truth.
 - AP Index-vs-Seq regret fell 138.06->19.37 s as its 756-ms plateau became slope ~0.97; this side effect drove the gain.
 - Do not promote as a selectivity fix; retain set routing only as an AP lead with direct predicate-response supervision.
+
+## 2026-12-04 Round 5 / e030 card dropout
+- Refuted: score 1.808->1.869, 3/4; q50 1.304 passes the 1.751 guard.
+- JOB/JOB-cx loop-vs-Hash loss moved 119.19/224.94->168.21/203.71 s; JOB crossed the >150 s refutation line.
+- Long Index-Scan bias improved 4.4/4.8x under->1.30x over/2.60x under; fitted slopes rose ~0->0.633/0.509.
+- Lookup card elasticity stayed 0.054->0.052 vs 0.432 truth; the named node-level cause did not improve.
+- Exact-input model q50 worsened 2.256->5.644 with oracle fixed at 1.100, locating failure in model use.
+- Do not replicate/combine dropout; future card robustness needs explicit wrong-card calibration or ranking supervision.
