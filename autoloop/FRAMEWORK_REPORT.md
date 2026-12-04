@@ -40,6 +40,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e030-card-dropout | 2 | 6 | 8 | 0 | 4 |
 | analyse-e032-monotone-card | 3 | 3 | 8 | 0 | 6 |
 | analyse-e025-operator-sum-repl | 1 | 1 | 9 | 0 | 5 |
+| analyse-e027-startup-mask | 5 | 9 | 7 | 0 | 16 |
 
 ## Experiments
 
@@ -319,9 +320,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 compresses scan predictions near 138 ms across several runtime decades. Separately, step 6 finds 8,878 tiny-cost scan/Hash nodes taking at least 100 ms, all in JIT+optimize queries, with median actual time 442 ms. A total-time loss does not localise this startup work.
 - **cause (step 3):** why: which input or training cause (subplex step 3) E000 `feature_gap.txt` ranks `jit_present`/`jit_total_ms` first at runtime-at-risk 0.1550/0.1013; local `jit_paid_here` is derivable but still carries 0.0397 and a 1.77x error effect. In `input_gap.txt`, identical decoded inputs still differ with JIT total/functions (runtime shares 0.817/0.800). This is a modelling/localisation gap, not permissio ...
 - **change:** On `agent/e027-startup-mask`, add a shared-encoder per-node auxiliary head for cumulative `act_startup_time`; its prediction never selects plans. Mask by root `aug_exec_ok` and keep only nodes with `act_loops <= 1`. This loop-total treatment avoids multiplying 0.001-ms rounding error and avoids pretending repeated inner rescans have identical startup cost. Weight log-Huber startup loss by 0.1. Tra ...
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.8482571707622912
+- **verdict:** **Refuted.** The seed-9 proxy scored 1.848 versus 1.804 for e000 and 1.808 for the fixed reference, with 3 better / 1 same / 3 worse benchmarks against the reference. The registered JIT-decisive regret increased, the matched tiny-JIT scan estimate stayed at the same floor, and `jit_paid_here` risk/effect were unchanged. IMDB-200k q50 was 1.271, below e000's 1.303 and the 1.751 guard. | predicted q ...
+- **what only subplex showed:** The score alone would describe a small noisy regression with a better median q-error. Subplex showed a stronger negative result: the exact intended causal chain failed at all three levels--JIT decisive regret rose, the tiny-scan floor did not move, and `jit_paid_here` residual risk stayed 0.0398 with a 1.77x effect. It also localized the selection trade-off: modest JOB/AP reductions in JIT-paying  ...
 
 ### e028-startup-per-loop
 
