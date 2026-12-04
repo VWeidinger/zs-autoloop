@@ -121,6 +121,8 @@ def validate_model(
                 "query_min_tensor",
                 "query_boundaries",
                 "plan_dict",
+                "startup_labels",
+                "startup_masks",
             }
             for key, value in query_stats.items():
                 if key in skip_keys:
