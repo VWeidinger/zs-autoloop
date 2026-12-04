@@ -82,3 +82,12 @@ extraction to include custom featurization fields in the exact signature, then a
 intervention that changes predicate literals while holding operators, statistics and cardinality fixed.
 Report prediction deltas and selected-vs-optimal margin changes at decisive nodes; this would distinguish
 literal collisions from a sketch that the model structurally ignores.
+
+## 2026-12-04 ANALYSE e022-child-attention
+
+The hypothesis targeted the reference Hash Join table-count response (+0.14 estimate versus -0.28
+truth), but per-run counterfactual, feature-gap and input-gap outputs contain no comparable
+`sub_n_tables` after-value. Add a CPU structure-response stage over each external model's annotations
+that emits standardized estimate/truth responses to subtree table count and `est_children_card` by
+operator, using exactly the reference report's definitions. Store the comparator and after rows together
+so structural aggregation changes can be causally checked without rerunning GPU attribution.

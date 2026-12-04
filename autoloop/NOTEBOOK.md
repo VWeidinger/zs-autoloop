@@ -282,3 +282,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - AP+PO-idx named regret rose 185.46->217.97 s (>200 refutation); it was 216.08 s in e000.
 - Exact-input model q50 worsened 2.256->2.824 with oracle fixed at 1.100; lookup card elasticity fell 0.054->0.00006.
 - DB conflict is real but whole-DB deletion is too coarse; next use stratification/reweighting with tail-support checks.
+
+## 2026-12-04 Round 4 / e022 child attention
+- Inconclusive proxy: score 1.808->1.615 (-10.7%), 4/1; q50 1.267 passes 1.751, but replicate before promotion.
+- PO-idx Merge-vs-Hash regret fell 47.40->27.00 s and ratio 1.367->1.284; wrong pair count rose 19->24.
+- PO-idx slope rose ~0->0.40, but the first segment extended 733->3,640 ms and residual 0.125->0.392 dex.
+- The 741-ms mass fell 25.0%->4.1%, replaced by a 4,467-ms mass; Seq Scans overpredict 9.4x.
+- Named table-count response lacks an after-value; child-card elasticity overshot 0.199->0.465 vs 0.160 truth.
+- JOB/AP/AP-agg improved, JOB-cx worsened 6.928->7.157; run seed 10 and instrument structure response.
