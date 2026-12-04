@@ -38,6 +38,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | plan-r5 | 6 | 0 | 4 | 1 | 15 |
 | analyse-e031-predicate-set | 3 | 7 | 6 | 0 | 7 |
 | analyse-e030-card-dropout | 2 | 6 | 8 | 0 | 4 |
+| analyse-e032-monotone-card | 3 | 3 | 8 | 0 | 6 |
 
 ## Experiments
 
@@ -367,7 +368,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) Lookup Index Scans stay flat near 136 ms across five decades on JOB and six on JOB-complex; long scans are 4.4x/4.8x low. Input scaling and more root data did not reliably restore slope.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Lookup Index/Index-Only est-card elasticity is 0.054/0.021 versus 0.432/0.390 truth. The input-gap oracle q50 1.100 versus model 2.256 says the information is substantially usable; the feature-gap scan calls spills derivable and JIT a separate regime. Card-free's 8.11x exact-input spread confirms that throwing away the input is not viable.
 - **change:** On `agent/e032-monotone-card`, zero card fields only in the unconstrained base encoder and route all `est_card`/`est_children_card` dependence through a positive per-operator head summed over plan nodes. Softplus-constrained slopes guarantee a non-negative local derivative while retaining cards; default behavior is unchanged when the flag is off.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.618276396252626
+- **verdict:** **Inconclusive.** The seed-9 proxy improved score 1.808 -> 1.618 (-10.5%) and won/lost 5/2 benchmarks against the reference. The constraint enforced non-negative card response and partly raised lookup-card elasticity, but the registered JOB-complex Index-Scan curve crossed both refutation lines and JOB loop-vs-Hash loss missed its target. IMDB-200k q50 was 1.586 and passes the 1.751 guard. | predi ...
+- **what only subplex showed:** The score alone would rank e032 alongside the strongest structural proxies. Subplex showed that the hard monotonic guarantee really held and one elasticity entered its target, while also showing that the benchmark curve became flatter, its long bias more than doubled, and the JOB-complex gain came from a few favorable flips. It separated an architectural invariant from useful runtime calibration a ...
 
