@@ -521,3 +521,56 @@ def test_resume_after_halt_keeps_the_round_count(cfg):
     driver.save_state(cfg, st)
     driver.resume(cfg, force=True)
     assert driver.load_state(cfg)["rounds_since_review"] == 0
+
+
+# --- carry-over: a round does not wait for its slowest run -------------------------------------
+
+def test_carry_over_reason(cfg):
+    import time as _t
+    full, proxy = _spec(cfg, "e001-baseline-pgopt-full"), _spec(cfg)
+    for rid in full.run_ids():
+        launcher.write_state(cfg, rid, status="running", experiment=full.id, submitted_at=_t.time() - 3600, last_epoch=5)
+    assert driver.carry_over_reason(cfg, full) == "tier full"
+    rid = proxy.run_ids()[0]
+    launcher.write_state(cfg, rid, status="running", experiment=proxy.id, submitted_at=_t.time() - 10 * 3600, last_epoch=10)
+    assert driver.carry_over_reason(cfg, proxy).startswith("projected 40.0 h")   # 10 h for 10 of 40 epochs
+    launcher.write_state(cfg, rid, last_epoch=30)                                  # 13.3 h total: still > 8 h
+    assert driver.carry_over_reason(cfg, proxy) is not None
+    launcher.write_state(cfg, rid, submitted_at=_t.time() - 3 * 3600)              # 4 h total: the round waits
+    assert driver.carry_over_reason(cfg, proxy) is None
+    launcher.write_state(cfg, rid, status="finished")                              # ended: analyse, never carry
+    assert driver.carry_over_reason(cfg, proxy) is None
+    cfg.raw["loop"]["carry_over"]["enabled"] = False
+    assert driver.carry_over_reason(cfg, full) is None
+
+
+def test_round_moves_on_and_carried_experiment_is_analysed_later(cfg, monkeypatch):
+    import time as _t
+    from autoloop.harness import agent, subplex_analysis
+    _finished_round(cfg, monkeypatch)
+    full = _spec(cfg, "e001-baseline-pgopt-full")
+    st = driver.load_state(cfg)
+    st["rounds"]["1"]["experiments"].append(full.id)
+    driver.save_state(cfg, st)
+    for rid in full.run_ids():
+        launcher.write_state(cfg, rid, status="running", experiment=full.id, submitted_at=_t.time() - 3600, last_epoch=5)
+    monkeypatch.setattr(subplex_analysis, "run_analysis", lambda *a, **k: {"returncode": 0})
+    calls = []
+    monkeypatch.setattr(agent, "run_phase", lambda cfg_, phase, *a, **k: calls.append(phase) or {"returncode": 0})
+    monkeypatch.setattr(launcher, "submit", lambda *a, **k: [])
+    # step 1: e000 is analysed, e001 (full, still running) is carried, round 2 begins
+    assert driver.step(cfg, dry_runner()) == "round_done"
+    st = driver.load_state(cfg)
+    assert st["round"] == 2 and st["carried"] == [{"exp": full.id, "round": 1, "reason": "tier full"}]
+    assert calls == ["analyse-e000-baseline-pgopt-proxy"]
+    # round 2 is planned (already, for the test); the full run ends -> analysed now, under round 1
+    st["rounds"]["2"] = {"planned": True, "experiments": ["e000-baseline-pgopt-proxy"],
+                         "analysed": ["e000-baseline-pgopt-proxy"]}
+    driver.save_state(cfg, st)
+    for rid in full.run_ids():
+        launcher.write_state(cfg, rid, status="finished")
+        (cfg.agent_root / "models" / rid).mkdir(parents=True, exist_ok=True)
+    driver.step(cfg, dry_runner())
+    st = driver.load_state(cfg)
+    assert calls[-1] == f"analyse-{full.id}" and not st["carried"]
+    assert full.id in st["rounds"]["1"]["analysed"]

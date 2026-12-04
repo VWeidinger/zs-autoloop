@@ -158,8 +158,9 @@ it is a good early experiment, because it unlocks honest checkpoint selection.
 5. Add **gates**, your own early-abort predictions. Example: "by epoch 15, `job_ratio_mean` ≤ 1.1 × the reference at epoch 15". Missing a gate kills the run, so be honest but not reckless.
    - Gate metrics: `train_loss`, `val_q50`, `val_spearman`, `imdb_q50`, `job_light_ratio`, `job_ratio`, `job_complex_ratio`, `job_ratio_mean`, `job_selected_sum`, or any raw wandb key.
 6. **Tiers.**
-   - `proxy`: ≤ 40 epochs, 1 seed, about 2–4 h. Use it to rank ideas.
-   - `full`: ≤ 200 epochs, ≤ 2 seeds, about 9 h. Only promote a proxy that beat the baseline proxy, and set `parent: <proxy id>`.
+   - `proxy`: ≤ 40 epochs, 1 seed, measured 4.5–6.5 h (structural changes can be slower: child attention took 13 h). Use it to rank ideas.
+   - `full`: ≤ 200 epochs, ≤ 2 seeds, 9 h or more. Only promote a proxy that beat the baseline proxy, and set `parent: <proxy id>`. Promotion is your decision in a later PLAN: a new experiment id, `tier: full`, the proxy's code.
+   - **Carry-over:** a round does not wait for full runs, or for proxies whose epoch speed projects more than 8 h. They keep running and keep their GPU. The harness analyses them as soon as they end, in whatever round that is. Your PLAN prompt lists them under "Still running from earlier rounds": do not plan them again, and expect fewer free GPUs until they finish. So full runs and slow structural runs no longer hold up the loop.
 7. Commit the experiment folder on `main` ("e00X: hypothesis + spec").
 
 After a run, the harness writes `autoloop/experiments/<id>/result.json` and runs subplex steps 1–3 on it. The driver then asks you

@@ -14,6 +14,10 @@ Constraints for this round:
 Current runs:
 {{status}}
 
+Still running from earlier rounds (carried over: they keep their GPU slots and are analysed by the
+harness when they end; do not plan them again, and expect fewer free GPUs until they finish):
+{{carried}}
+
 Supervisor review (overrides your own plans):
 {{review}}
 

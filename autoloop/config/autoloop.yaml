@@ -83,6 +83,9 @@ loop:
   max_full_runs_per_round: 3
   poll_interval_s: 600
   stale_log_minutes: 60      # kill a run whose log has not changed for this long
+  # a round does not wait for full runs or for proxies projected (from their epoch speed) to need more than
+  # projected_hours: they keep running and are analysed when they end, the next round is planned meanwhile
+  carry_over: {enabled: true, tiers: [full], projected_hours: 8}
 
 agent:
   cli: codex                 # codex | claude
