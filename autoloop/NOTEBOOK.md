@@ -346,3 +346,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - `jit_paid_here` risk/effect stayed 0.03968/1.768x -> 0.03981/1.765x, missing <0.032/<1.55x.
 - The complex ~135-ms mass grew 3.9%->10.3%; JOB-cx JIT-decisive loss doubled 22.16->46.86 s.
 - Do not promote one-loop startup masking; require direct auxiliary-head quality plus standard-200k JIT slices.
+
+## 2026-12-04 Round 5 / e028 startup per loop
+- Inconclusive: score 1.804->1.704 (-5.6%), 4/2 vs ref; q50 1.278 passes 1.751.
+- Uniform raw-join JIT-decisive loss fell 177.71->142.12 s (-20.0%), but local cause missed.
+- Tiny-JIT estimate rose only 134.95->143.78 ms (222.79 actual); INL-context response moved +0.008 dex.
+- `jit_paid_here` risk/effect worsened 0.03968/1.768x -> 0.04078/1.800x.
+- AP pair loss fell 206.39->32.03 s, while JOB-cx loop loss rose 182.19->332.41 s.
+- Per-loop labels globally recalibrate scans rather than localise startup; do not promote without seed/mechanism replication.

@@ -124,3 +124,11 @@ tiny-JIT scan curve used for its 138/442-ms baseline. Join benchmark nodes to ra
 flags to `decisive_*.csv`, then annotate both standard and complex 200k and emit curves grouped by
 `jit_paid_here`, JIT present, operator and pg-cost band. This would make startup-localisation targets
 same-dataset and automatic rather than requiring a custom raw-plan join and a complex-workload proxy.
+
+## 2026-12-04 ANALYSE e028-startup-per-loop
+
+The shared startup head is trained but subplex and the training log expose no auxiliary prediction
+quality, so a failed transfer cannot be separated into "the head did not learn startup" versus "it
+learned startup but the shared encoder did not transfer it to total time." For auxiliary heads, export
+masked validation q-error/bias and annotated per-node auxiliary predictions, then join them to the same
+raw covariates and decisive subtrees used for the primary prediction.
