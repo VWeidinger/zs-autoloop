@@ -33,6 +33,9 @@ class PostgresZeroShotModel(nn.Module):
         )
         self.startup_auxiliary = model_config.startup_auxiliary
         self.startup_aux_loss_weight = model_config.startup_aux_loss_weight
+        self.emit_subplan_outputs = (
+            model_config.subplan_monotonicity_loss or model_config.subplan_estimation
+        )
 
         print(
             f"Subplan monotonicity loss: {model_config.subplan_monotonicity_loss} Subplan loss: {model_config.subplan_estimation} Return all node states: {return_all_node_states}",
@@ -88,10 +91,6 @@ class PostgresZeroShotModel(nn.Module):
         if self.encoder.return_all_node_states and (plan_dict is not None):
             hidden_states, all_node_states, g = self.get_representation(model_input)
 
-            # compute subplan predictions
-            subplan_graphs, subplan_predictions_tensor = compute_subplan_runtimes(
-                g, all_node_states, self.decoder.fcout, plan_dict
-            )
             startup_predictions = None
             if self.startup_auxiliary:
                 _, startup_predictions = compute_subplan_runtimes(
@@ -101,7 +100,13 @@ class PostgresZeroShotModel(nn.Module):
 
             plan_predictions = F.softplus(self.decoder.fcout(hidden_states))
 
-            subplan_predictions_tensor = F.softplus(subplan_predictions_tensor)
+            subplan_graphs = None
+            subplan_predictions_tensor = None
+            if self.emit_subplan_outputs:
+                subplan_graphs, subplan_predictions_tensor = compute_subplan_runtimes(
+                    g, all_node_states, self.decoder.fcout, plan_dict
+                )
+                subplan_predictions_tensor = F.softplus(subplan_predictions_tensor)
 
             return ModelOutput(
                 plan_predictions=plan_predictions,
