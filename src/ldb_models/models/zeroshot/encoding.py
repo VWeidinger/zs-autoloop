@@ -226,6 +226,34 @@ def parse_predicates(
     :param predicate_col_features:
     :return:
     """
+    if (
+        predicate_set_encoding
+        and filter["operator"] not in {str(op) for op in list(Operator)}
+    ):
+        for child in filter.get("children", []):
+            parse_predicates(
+                run_file_column_features,
+                feature_statistics,
+                child,
+                filter_to_plan_edges,
+                column_to_filter_edges,
+                plan_featurization,
+                predicate_col_features,
+                predicate_depths,
+                intra_predicate_edges,
+                logical_preds,
+                column_features,
+                column_idx,
+                run_file_id,
+                plan_node_id=plan_node_id,
+                depth=depth,
+                is_join=is_join,
+                inline_col_feats=inline_col_feats,
+                predicate_set_encoding=True,
+                set_plan_node_id=set_plan_node_id,
+            )
+        return
+
     filter_node_id = len(predicate_depths)
     predicate_depths.append(depth)
 

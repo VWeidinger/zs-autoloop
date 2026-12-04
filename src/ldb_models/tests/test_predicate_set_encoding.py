@@ -45,6 +45,6 @@ def test_set_encoding_connects_atomic_predicates_directly_to_plan():
         predicate_set_encoding=True,
         set_plan_node_id=7,
     )
-    assert filter_to_plan == [(1, 7), (2, 7)]
+    assert filter_to_plan == [(0, 7), (1, 7)]
     assert intra == []
-    assert logical == [True, False, False]
+    assert logical == [False, False]
