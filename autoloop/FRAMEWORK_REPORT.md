@@ -37,6 +37,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e022-child-attention | 0 | 2 | 17 | 0 | 17 |
 | plan-r5 | 6 | 0 | 4 | 1 | 15 |
 | analyse-e031-predicate-set | 3 | 7 | 6 | 0 | 7 |
+| analyse-e030-card-dropout | 2 | 6 | 8 | 0 | 4 |
 
 ## Experiments
 
@@ -346,9 +347,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 Index Scans stay near 136 ms over 0.003--9,749 / 0.024--34,368 ms on JOB/JOB-complex and long scans are 4.4x/4.8x low. Pure card-free training worsened loop regret to 255.29/244.67 s, showing that complete invariance is not the answer.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Card-free exact-input runtime spread rose 2.51x -> 8.11x and omitted `est_card` retains partial R2 0.380. E000 input-gap model q50 2.256 versus oracle 1.100 shows room to learn a fallback from unchanged statistics. The missing-feature scan calls hash spill derivable and JIT a regime marker; neither supplies a replacement cardinality input.
 - **change:** On `agent/e030-card-dropout`, independently replace scaled `est_card` and `est_children_card` with their RobustScaler centre on 20% of training rows only. Inference always receives untouched PG estimates. This is a moderate robustness regulariser between baseline and the refuted card-free endpoint, not a second estimator.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.8694892619385015
+- **verdict:** **Refuted.** The seed-9 proxy worsened score 1.808 -> 1.869 (+3.4%) and won/lost 3/4 benchmarks against the reference. Long Index-Scan response improved, but the intended robust statistics fallback did not: exact-input model q50 crossed the refutation line and JOB loop-vs-Hash loss exceeded 150 s. IMDB-200k q50 was 1.304 and passes the 1.751 guard. | predicted quantity | before | after | predictio ...
+- **what only subplex showed:** The score alone says only that e030 is 3.4% worse. Subplex separated a real positive shape change (long Index-Scan slopes and biases) from failure of the proposed cause: the unchanged oracle and 5.644 model q50 locate the regression in model use, while decisive pairs show that improved average scan response did not stabilize the costly loop-vs-Hash tails. The feature-gap scan also showed increased ...
 
 ### e031-predicate-set
 
