@@ -35,6 +35,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e023-card-free | 5 | 6 | 6 | 0 | 10 |
 | analyse-e024-trim-db-outliers | 4 | 2 | 7 | 9 | 6 |
 | analyse-e022-child-attention | 0 | 2 | 17 | 0 | 17 |
+| plan-r5 | 6 | 0 | 4 | 1 | 15 |
 
 ## Experiments
 
@@ -287,4 +288,84 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **score:** 1.830893198320668
 - **verdict:** **Refuted as a plan-selection improvement, with the local data mechanism supported.** Removing the two offset outliers reduced the preregistered database conflict and improved both long-Index-Scan bias bands, but AP+PO-index decisive regret crossed the refutation threshold and the score worsened 1.804 -> 1.831 (+1.5%, within seed noise) versus e000. Against the fixed reference, e024 won 2 and lost ...
 - **what only subplex showed:** The score alone would classify the 1.5% regression as noise. Subplex showed the useful distinction: the data intervention succeeded, sampled support was preserved, and the targeted scan bias improved, while the costly decisive tails and learned input response worsened. It therefore refutes database deletion as a selection fix without refuting cross-database conflict as a measured training-data pro ...
+
+### e025-operator-sum-repl
+
+- **targeted (step 1):** where selection fails (subplex step 1) Reference AP loses 138.06 s on Index-Scan-vs-Seq-Scan with 0% >10x card error. E021 cut this to 10.74 s and AP wrong picks 95 -> 53, but JOB-complex loop-vs-Hash regret rose 224.94 -> 235.92 s. Its 1.619 score is 10.3% below e000 and therefore requires seed 10.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E021 replaced AP's 756-ms plateau over 86--24,644 ms with slope 0.937; the 741-ms mass fell 71.1% -> 4.7%. Complex curve L1 worsened 0.147 -> 0.303 dex, so replication must preserve the AP shape change without treating one seed's margins as a result.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Positive node costs moved Seq-Scan table elasticity 0.0002 -> 0.534 (truth 0.587) and complex strong inversions 4.6% -> 0. E021's input-gap q50/q90 improved 2.256/3,624.5 -> 2.127/242.8 with the oracle fixed at 1.100/10.185, while JIT runtime-at-risk stayed 0.1550 -> 0.1545. Thus the proposed cause is use of existing inputs, not a missing feature ...
+- **change:** Exact seed-10 replication of e021 on `agent/e025-operator-sum-repl`: decode every physical node through one positive head and sum contributions by root. No recipe or data change is introduced.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e026-child-attention-repl
+
+- **targeted (step 1):** where selection fails (subplex step 1) PO-index loses 47.40 s on Merge-vs-Hash with only 4.7% >10x card error. E022 cut this to 27.00 s and the ratio 1.367 -> 1.284, but wrong pair count rose 19 -> 24; its 1.615 score is 10.5% below e000 and requires seed 10.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E022 changed the PO-index low-runtime slope from approximately zero to 0.40, but the first segment extended 733 -> 3,640 ms, residual rose 0.125 -> 0.392 dex, and a new 4,467-ms mass appeared. The tail correction rather than global calibration is the replication target.
+- **cause (step 3):** why: which input or training cause (subplex step 3) The nearest emitted causal measure changed Hash-Join propagated-card elasticity 0.199 -> 0.465 against 0.160 truth. E022 input-gap model q50/q90 is 7.065/1,180.8 versus oracle 1.100/10.185; missing-feature groups still carry 22.9% of runtime and JIT remains a regime marker. Attention changed existing child-message use, but calibration and seed st ...
+- **change:** Exact seed-10 replication of e022 on `agent/e026-child-attention-repl`: parent-conditioned convex attention replaces sum aggregation only on intra-plan child edges.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e027-startup-mask
+
+- **targeted (step 1):** where selection fails (subplex step 1) AP and PO-index model-bias pairs lose 138.06/47.40 s despite only 0/4.7% >10x decisive-card error. The startup experiment will additionally slice wrong picks by whether the decisive subtree contains the node paying JIT, and test whether their lost seconds fall relative to e000.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 compresses scan predictions near 138 ms across several runtime decades. Separately, step 6 finds 8,878 tiny-cost scan/Hash nodes taking at least 100 ms, all in JIT+optimize queries, with median actual time 442 ms. A total-time loss does not localise this startup work.
+- **cause (step 3):** why: which input or training cause (subplex step 3) E000 `feature_gap.txt` ranks `jit_present`/`jit_total_ms` first at runtime-at-risk 0.1550/0.1013; local `jit_paid_here` is derivable but still carries 0.0397 and a 1.77x error effect. In `input_gap.txt`, identical decoded inputs still differ with JIT total/functions (runtime shares 0.817/0.800). This is a modelling/localisation gap, not permissio ...
+- **change:** On `agent/e027-startup-mask`, add a shared-encoder per-node auxiliary head for cumulative `act_startup_time`; its prediction never selects plans. Mask by root `aug_exec_ok` and keep only nodes with `act_loops <= 1`. This loop-total treatment avoids multiplying 0.001-ms rounding error and avoids pretending repeated inner rescans have identical startup cost. Weight log-Huber startup loss by 0.1. Tra ...
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e028-startup-per-loop
+
+- **targeted (step 1):** where selection fails (subplex step 1) AP/PO-index lose 138.06/47.40 s on model-bias pairs. As in e027, the run will measure wrong-pick lost seconds whose decisive subtree contains the JIT-paying node; this variant asks whether including moderately repeated nodes transfers better to join alternatives.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) The baseline scan plateau is near 138 ms while 8,878 tiny-cost JIT scan/Hash nodes have median 442-ms runtime. Inner index scans are additionally context-blind: at matched estimates they run +0.18 dex slower under INL on standard 200k, with loops/JIT explaining much of the span.
+- **cause (step 3):** why: which input or training cause (subplex step 3) `feature_gap.txt` gives JIT presence/total runtime-at-risk 0.1550/0.1013 and local `jit_paid_here` 0.0397; `input_gap.txt` shows the JIT difference remains inside exact model inputs. PostgreSQL prints startup per loop, and multiplying its 0.001-ms rounding by thousands of loops is noisy, but discarding all rescans (e027) may omit useful context.
+- **change:** Use the same shared startup head as e027, but predict `act_startup_time_per_loop` and include nodes only through 100 actual loops. This avoids loop multiplication and masks the extreme many-loop rounding regime; it knowingly averages away an expensive first loop, the contrast being tested. Selection still uses only total-time prediction and execution fields are targets only.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e029-operator-experts
+
+- **targeted (step 1):** where selection fails (subplex step 1) PO-index has 64 wrong picks and loses 47.40 s on Merge-vs-Hash with only 4.7% >10x decisive-card error. PO loses another 46.2 s on Index-Nested-Loop versus Merge/Hash. These are operator-specific model biases rather than the wrong-card regime dominating JOB.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) PO-index is flat near 762 ms through 733 ms, with 25.0% of predictions at 741 ms. The shared plan node encoder compresses physically different joins before the readout can rank their tails.
+- **cause (step 3):** why: which input or training cause (subplex step 3) The counterfactual operator relabel effect is 0.034/-0.002 dex where truth moves -0.336 dex. E000 input-gap q50/q90 is 2.256/3,624.5 versus oracle 1.100/10.185, so identical available inputs have large model-use headroom. `feature_gap.txt` instead ranks JIT as a regime marker; no missing raw field explains the PO join-pair target.
+- **change:** Behind `operator_experts` on `agent/e029-operator-experts`, retain the shared plan-node MLP and add a separately learned residual MLP for each physical `op_name`. Residual heads start at zero, so the default model and initial representation are unchanged; operator-specific gradients need not compromise in one shared encoder.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e030-card-dropout
+
+- **targeted (step 1):** where selection fails (subplex step 1) JOB/JOB-complex lose 119.19/224.94 s on loop-vs-Hash, and 75.6/90.5% of decisive nodes have >10x card error. True cards cut those losses to 20.49/21.51 s, so the estimates contain essential ranking signal but their rare errors dominate the tail.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000 Index Scans stay near 136 ms over 0.003--9,749 / 0.024--34,368 ms on JOB/JOB-complex and long scans are 4.4x/4.8x low. Pure card-free training worsened loop regret to 255.29/244.67 s, showing that complete invariance is not the answer.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Card-free exact-input runtime spread rose 2.51x -> 8.11x and omitted `est_card` retains partial R2 0.380. E000 input-gap model q50 2.256 versus oracle 1.100 shows room to learn a fallback from unchanged statistics. The missing-feature scan calls hash spill derivable and JIT a regime marker; neither supplies a replacement cardinality input.
+- **change:** On `agent/e030-card-dropout`, independently replace scaled `est_card` and `est_children_card` with their RobustScaler centre on 20% of training rows only. Inference always receives untouched PG estimates. This is a moderate robustness regulariser between baseline and the refuted card-free endpoint, not a second estimator.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e031-predicate-set
+
+- **targeted (step 1):** where selection fails (subplex step 1) JOB/JOB-complex loop-vs-Hash losses are 119.19/224.94 s with 75.6/90.5% >10x card error. True cards remove most of this regret, but a deployable model must extract fallback selectivity evidence from filter operators and column statistics already present at the decisive scans.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) JOB/JOB-complex Index Scans are nearly flat near 136 ms across five to six runtime decades and long scans are 4.4x/4.8x low. Card-free training with the current predicate tree loses six of seven benchmarks, so this run tests representation rather than deleting PG cards.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Step 7 finds only 1.7% labelled T2-d4 twins while unlabelled-only twins cover 37.7% and 73.8% of SSE. Card-free exact-input spread is 8.11x and omitted card partial R2 is 0.380, evidence that the current encoding did not turn column statistics into selectivity. E000 input-gap q50 2.256 versus oracle 1.100 shows model-use headroom; feature-gap JIT ...
+- **change:** Behind `predicate_set_encoding` on `agent/e031-predicate-set`, omit logical AND/OR tree nodes and pool each atomic predicate state directly into its plan node. Each item retains its operator plus inlined column statistics; cards remain present. This tests whether tree message passing hides the available selectivity evidence.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e032-monotone-card
+
+- **targeted (step 1):** where selection fails (subplex step 1) JOB/JOB-complex lose 119.19/224.94 s on loop-vs-Hash and 75.6/90.5% of decisive nodes have >10x card error. True cards cut those losses to 20.49/21.51 s, while pure card removal raises them to 255.29/244.67 s: cards must remain, but their response needs an architectural constraint.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) Lookup Index Scans stay flat near 136 ms across five decades on JOB and six on JOB-complex; long scans are 4.4x/4.8x low. Input scaling and more root data did not reliably restore slope.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Lookup Index/Index-Only est-card elasticity is 0.054/0.021 versus 0.432/0.390 truth. The input-gap oracle q50 1.100 versus model 2.256 says the information is substantially usable; the feature-gap scan calls spills derivable and JIT a separate regime. Card-free's 8.11x exact-input spread confirms that throwing away the input is not viable.
+- **change:** On `agent/e032-monotone-card`, zero card fields only in the unconstrained base encoder and route all `est_card`/`est_children_card` dependence through a positive per-operator head summed over plan nodes. Softplus-constrained slopes guarantee a non-negative local derivative while retaining cards; default behavior is unchanged when the flag is off.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
 
