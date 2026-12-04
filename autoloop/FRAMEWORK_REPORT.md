@@ -34,6 +34,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e021-operator-sum | 2 | 3 | 16 | 0 | 9 |
 | analyse-e023-card-free | 5 | 6 | 6 | 0 | 10 |
 | analyse-e024-trim-db-outliers | 4 | 2 | 7 | 9 | 6 |
+| analyse-e022-child-attention | 0 | 2 | 17 | 0 | 17 |
 
 ## Experiments
 
@@ -263,9 +264,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) PO-index is flat near 762 ms through 733 ms, with slope approximately zero over 3.8 runtime decades. The join alternatives are therefore compressed before their physical differences can affect ranking.
 - **cause (step 3):** why: which input or training cause (subplex step 3) On Hash Join, table count moves the estimate +0.14 dex/SD while truth moves -0.28; children-card response is only 0.03 versus 0.21 true. The current magnitude-growing child sum is a direct structural candidate for the wrong plan-size response.
 - **change:** For intra-plan edges only, preserve each physical child and learn a parent-conditioned softmax attention over children. The convex aggregation is permutation-invariant and cannot grow merely from child count. All other message passes and the default sum/pad path remain unchanged.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.614931421557564
+- **verdict:** **Inconclusive.** The seed-9 proxy improved score 1.808 -> 1.615 (-10.7%) and won/lost 4/1 benchmarks against the reference, while the targeted PO-index Merge-vs-Hash regret passed at 47.40 -> 27.00 s. However, the preregistered Hash Join table-count response has no per-run after-value, and the PO-index curve only passed the slope half of its target. This is therefore not causal confirmation and n ...
+- **what only subplex showed:** The score alone labels attention a strong success. Subplex showed a narrower result: two PO-index statements dominate the runtime gain, Merge-vs-Hash mistakes increased 19 -> 24 even as their regret fell, the old plateau became a broad slope-compressed segment with a new high mass point, and the closest child-input elasticity overshot rather than calibrated. Those findings turn a 10.7% score gain  ...
 
 ### e023-card-free
 
