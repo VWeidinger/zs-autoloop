@@ -41,6 +41,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e032-monotone-card | 3 | 3 | 8 | 0 | 6 |
 | analyse-e025-operator-sum-repl | 1 | 1 | 9 | 0 | 5 |
 | analyse-e027-startup-mask | 5 | 9 | 7 | 0 | 16 |
+| analyse-e028-startup-per-loop | 22 | 11 | 5 | 0 | 17 |
 
 ## Experiments
 
@@ -330,9 +331,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) The baseline scan plateau is near 138 ms while 8,878 tiny-cost JIT scan/Hash nodes have median 442-ms runtime. Inner index scans are additionally context-blind: at matched estimates they run +0.18 dex slower under INL on standard 200k, with loops/JIT explaining much of the span.
 - **cause (step 3):** why: which input or training cause (subplex step 3) `feature_gap.txt` gives JIT presence/total runtime-at-risk 0.1550/0.1013 and local `jit_paid_here` 0.0397; `input_gap.txt` shows the JIT difference remains inside exact model inputs. PostgreSQL prints startup per loop, and multiplying its 0.001-ms rounding by thousands of loops is noisy, but discarding all rescans (e027) may omit useful context.
 - **change:** Use the same shared startup head as e027, but predict `act_startup_time_per_loop` and include nodes only through 100 actual loops. This avoids loop multiplication and masks the extreme many-loop rounding regime; it knowingly averages away an expensive first loop, the contrast being tested. Selection still uses only total-time prediction and execution fields are targets only.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.7036462224096833
+- **verdict:** **Inconclusive.** The seed-9 proxy scored 1.704 versus 1.804 for e000 and 1.808 for the fixed reference, with 4 better / 1 same / 2 worse benchmarks against the reference. The JIT-decisive regret slice improved, but the predicted mechanism did not: the matched tiny-JIT estimate reached only 143.78 ms, the INL-context response moved by only 0.008 dex, and `jit_paid_here` risk/effect slightly worsen ...
+- **what only subplex showed:** The score alone suggests a just-over-noise 5.6% gain. Subplex showed that the gain came with a specific AP/JOB-complex trade-off and did not follow the registered causal chain: local JIT risk worsened, the tiny-scan response moved only 8.83 ms, and the new long-Index-Scan plateau exposed a global side effect of the auxiliary task. It also showed the input oracle remained fixed while model q50 wors ...
 
 ### e029-operator-experts
 
