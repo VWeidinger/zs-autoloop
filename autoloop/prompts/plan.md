@@ -35,7 +35,8 @@ Do this:
    information per GPU hour. Prefer proxies; promote to `full` only with evidence.
    Explore: at least 3 runs per round are bold (a structural model change, a new training-data selection,
    or a new input design), judged by whether they move the diagnosed subplex number. Pure flag flips are
-   only for replications. Take the time to implement and smoke-test real code; the phase limit is generous.
+   only for replications. The phase limit is a ceiling, not a target: spend only what the implementation and a short
+   CPU smoke test need, and keep tool output small.
 3. For each experiment:
    - write hypothesis.md from the template, with all sections, including a predicted framework change
      for each step;

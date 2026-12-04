@@ -69,9 +69,8 @@ round 5.
   card-free model. They are judged by whether they move the diagnosed subplex number, not only by the score.
   A bold idea may take two rounds: implement and smoke-test it in one, tune it in the next.
 - No more experiments that only flip existing flags, except replications and the true-card upper bound.
-- Your PLAN phase may now use up to $35 and 120 minutes. Use that for real implementation and careful CPU smoke
-  tests; there is no need to finish quickly. Keeping tool output small still matters: that is about
-  efficiency, not effort.
+- PLAN may use up to $35 and 120 minutes when a structural change needs it. That is a ceiling, not a target:
+  do not spend tokens without need, and keep tool output small.
 
 ### Round 4: the 8 runs (8 GPUs may now run at the same time)
 - 3 replications: e011, e007 and e013 on seed 10.
