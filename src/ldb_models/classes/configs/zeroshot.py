@@ -96,6 +96,9 @@ class ZeroShotModelConfig(ModelConfig):
     use_log_input_card: bool = False
     subplan_estimation: bool = False  # perform subplan loss - i.e. compute the subplan runtimes and add a loss term for them
     subplans_reg_loss: bool = False  # Only compute a regression loss on the subplans
+    # Training-only dropout of scaled PostgreSQL cardinality inputs. Zero is the
+    # RobustScaler centre; inference always receives the untouched estimates.
+    card_feature_dropout: float = 0.0
 
     online_hard_example_mining: bool = False
 
@@ -105,6 +108,10 @@ class ZeroShotModelConfig(ModelConfig):
     stable_dropout: bool = True
 
     def __attrs_post_init__(self):
+        if self.card_feature_dropout > 0:
+            node_type_kwargs = dict(self.node_type_kwargs)
+            node_type_kwargs["card_feature_dropout"] = self.card_feature_dropout
+            object.__setattr__(self, "node_type_kwargs", node_type_kwargs)
         if self.stable:
             # Apply stable defaults without overriding explicitly provided kwargs
             # (e.g., values passed via manual config parsing / CLI overrides).

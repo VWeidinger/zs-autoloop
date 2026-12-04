@@ -24,12 +24,17 @@ class NodeTypeEncoder(FcOutModel):
         apply_dcn: bool = False,
         apply_layer_norm_before_dcn: bool = False,
         num_dcn_layers: int = 1,
+        card_feature_dropout: float = 0.0,
         **kwargs,
     ):
         self.apply_optimized_nte = apply_optimized_nte
         self.apply_dcn = apply_dcn  # apply deep cross network to the input features
         self.apply_layer_norm_before_dcn = apply_layer_norm_before_dcn
         self.num_dcn_layers = num_dcn_layers
+        self.card_feature_dropout = card_feature_dropout
+        self.card_feature_input_idxs = [
+            i for i, feature in enumerate(features) if "card" in feature
+        ]
 
         for f in features:
             if f not in feature_statistics:
@@ -103,6 +108,18 @@ class NodeTypeEncoder(FcOutModel):
         assert input.shape[1] == self.input_feature_idx, (
             f"{input.shape} != {self.input_feature_idx} / features: {self.features}"
         )
+
+        if (
+            self.training
+            and self.card_feature_dropout > 0
+            and self.card_feature_input_idxs
+        ):
+            input = input.clone()
+            for feature_idx in self.card_feature_input_idxs:
+                keep = torch.rand(
+                    input.shape[0], device=input.device
+                ) >= self.card_feature_dropout
+                input[:, feature_idx] = input[:, feature_idx] * keep.to(input.dtype)
 
         # Prepare masks for numeric and categorical features
         numeric_idxs = [
