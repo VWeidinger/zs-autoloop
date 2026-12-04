@@ -39,6 +39,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e031-predicate-set | 3 | 7 | 6 | 0 | 7 |
 | analyse-e030-card-dropout | 2 | 6 | 8 | 0 | 4 |
 | analyse-e032-monotone-card | 3 | 3 | 8 | 0 | 6 |
+| analyse-e025-operator-sum-repl | 1 | 1 | 9 | 0 | 5 |
 
 ## Experiments
 
@@ -298,9 +299,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E021 replaced AP's 756-ms plateau over 86--24,644 ms with slope 0.937; the 741-ms mass fell 71.1% -> 4.7%. Complex curve L1 worsened 0.147 -> 0.303 dex, so replication must preserve the AP shape change without treating one seed's margins as a result.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Positive node costs moved Seq-Scan table elasticity 0.0002 -> 0.534 (truth 0.587) and complex strong inversions 4.6% -> 0. E021's input-gap q50/q90 improved 2.256/3,624.5 -> 2.127/242.8 with the oracle fixed at 1.100/10.185, while JIT runtime-at-risk stayed 0.1550 -> 0.1545. Thus the proposed cause is use of existing inputs, not a missing feature ...
 - **change:** Exact seed-10 replication of e021 on `agent/e025-operator-sum-repl`: decode every physical node through one positive head and sum contributions by root. No recipe or data change is introduced.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.6679193238715126
+- **verdict:** Confirmed for the main AP mechanism across seed 10: the score was 1.668 versus 1.619 on seed 9 and 1.808 for the baseline, with 4 better / 2 same / 1 worse benchmarks against the reference. The preregistered AP loss, floor, slope and Seq-Scan elasticity targets all passed. However, lookup Index-Scan elasticity reversed sign, so the readout's lookup response is not seed-stable. IMDB-200k q50 was 1. ...
+- **what only subplex showed:** The score alone would show a second improvement but not what replicated. Subplex showed that the stable result is specifically the AP structural chain: 71.1% floor mass -> 4.3%, slope 0.001 -> 0.87, Seq elasticity 0.0002 -> 0.329, and Index-vs-Seq loss 138.06 -> 20.82 s. It also exposed a seed-dependent lookup sign reversal and located the residual losses in different decisive pairs, preventing th ...
 
 ### e026-child-attention-repl
 
