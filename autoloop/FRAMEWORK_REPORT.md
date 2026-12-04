@@ -42,6 +42,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e025-operator-sum-repl | 1 | 1 | 9 | 0 | 5 |
 | analyse-e027-startup-mask | 5 | 9 | 7 | 0 | 16 |
 | analyse-e028-startup-per-loop | 22 | 11 | 5 | 0 | 17 |
+| analyse-e029-operator-experts | 2 | 1 | 8 | 0 | 6 |
 
 ## Experiments
 
@@ -341,9 +342,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) PO-index is flat near 762 ms through 733 ms, with 25.0% of predictions at 741 ms. The shared plan node encoder compresses physically different joins before the readout can rank their tails.
 - **cause (step 3):** why: which input or training cause (subplex step 3) The counterfactual operator relabel effect is 0.034/-0.002 dex where truth moves -0.336 dex. E000 input-gap q50/q90 is 2.256/3,624.5 versus oracle 1.100/10.185, so identical available inputs have large model-use headroom. `feature_gap.txt` instead ranks JIT as a regime marker; no missing raw field explains the PO join-pair target.
 - **change:** Behind `operator_experts` on `agent/e029-operator-experts`, retain the shared plan-node MLP and add a separately learned residual MLP for each physical `op_name`. Residual heads start at zero, so the default model and initial representation are unchanged; operator-specific gradients need not compromise in one shared encoder.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.8177519960334898
+- **verdict:** **Refuted.** The seed-9 proxy scored 1.818 versus 1.808 for the reference (+0.6%, within noise) and won/lost 2/4 benchmarks, with PO-index counted as same. The experts removed the registered PO-index plateau, but Merge-vs-Hash loss increased and the exact-input model q50 crossed its refutation threshold. IMDB-200k q50 was 1.243 and passes the 1.751 guard. | predicted quantity | before | after | pr ...
+- **what only subplex showed:** The score alone makes e029 look like a baseline-equivalent failure. Subplex showed a sharper result: the structural intervention succeeded at eliminating the common floor and increasing operator sensitivity, yet that sensitivity was miscalibrated and actively worsened the named Merge-vs-Hash tail. Step 1 separated that failure from a real PO Index-Nested-Loop gain, and step 3 located the broader r ...
 
 ### e030-card-dropout
 
