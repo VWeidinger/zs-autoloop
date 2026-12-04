@@ -330,3 +330,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - JOB-cx Index Scans stayed flat (~136->51.5 ms); long bias worsened 4.80x->11.16x and mass rose 35.6%->65.8%.
 - Exact-input model q50 worsened 2.256->3.776 with oracle fixed at 1.100: monotonicity did not calibrate card use.
 - AP/AP-agg/PO/PO-idx improved 25.8/27.9/12.7/14.7%; replicate only as an operator-bias/AP/PO candidate, not a card fix.
+
+## 2026-12-04 Round 5 / e025 operator-sum replication
+- Confirmed AP mechanism: score 1.619 seed 9 / 1.668 seed 10 vs 1.808 ref; seed 10 is 4/2/1, q50 1.213 passes 1.751.
+- AP Index-vs-Seq loss was 138.06 ref / 10.74 s9 / 20.82 s10; floor mass 71.1%->4.3% and slope 0.001->0.87.
+- Seq table elasticity replicated at 0.329 vs 0.0002 ref and 0.534 s9 (truth 0.587), confirming existing-input use.
+- Lookup Index elasticity was unstable: 0.046 ref -> 0.915 s9 -> -0.138 s10 (truth 0.160).
+- JOB-cx stayed worse at 7.368 and PO-idx Merge-vs-Hash loss rose to 52.56 s; positive sums need operator calibration.
+- Retain operator sum as a structural base, but constrain/decompose lookup contributions before combining it.

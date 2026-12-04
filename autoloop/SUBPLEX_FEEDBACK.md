@@ -107,3 +107,11 @@ counterfactuals verify whole-model monotonicity and elasticity, but cannot ident
 AP/PO rank margins while the registered JOB scan curve worsened. Add an external-model component-ablation
 hook that emits each additive prediction term and recomputes selected-vs-optimal margins with base, operator
 bias, and card slope removed in turn, aggregated by benchmark and decisive operator pair.
+
+## 2026-12-04 ANALYSE e025-operator-sum-repl
+
+Operator sum replicated the AP floor and slope fix, but lookup Index-Scan table-size elasticity changed from
++0.915 on seed 9 to -0.138 on seed 10. Whole-model counterfactuals cannot identify which positive node
+contribution causes that reversal. For additive readouts, export each node's contribution and aggregate it by
+operator/context, then recompute selected-vs-optimal margins after ablating each contribution group. This would
+separate unstable lookup decoding from stable standalone scan contributions.
