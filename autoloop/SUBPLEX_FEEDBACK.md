@@ -132,3 +132,11 @@ quality, so a failed transfer cannot be separated into "the head did not learn s
 learned startup but the shared encoder did not transfer it to total time." For auxiliary heads, export
 masked validation q-error/bias and annotated per-node auxiliary predictions, then join them to the same
 raw covariates and decisive subtrees used for the primary prediction.
+
+## 2026-12-04 ANALYSE e029-operator-experts
+
+Whole-model relabel counterfactuals show that operator sensitivity increased, but cannot expose or
+ablate the new per-operator residual vectors at selected/optimal decisive nodes. Add a checkpoint hook
+that exports base and expert residual representations, disables one expert at a time, and recomputes
+rank margins aggregated by benchmark and decisive operator pair. This would identify which expert
+caused the PO Index-Nested-Loop gain, PO-index Merge-vs-Hash regression, and AP direction reversal.

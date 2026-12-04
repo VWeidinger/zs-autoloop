@@ -354,3 +354,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - `jit_paid_here` risk/effect worsened 0.03968/1.768x -> 0.04078/1.800x.
 - AP pair loss fell 206.39->32.03 s, while JOB-cx loop loss rose 182.19->332.41 s.
 - Per-loop labels globally recalibrate scans rather than localise startup; do not promote without seed/mechanism replication.
+
+## 2026-12-04 Round 5 / e029 operator experts
+- Refuted: score 1.808->1.818, 2/4; q50 1.243 passes 1.751.
+- PO-idx floor moved as predicted: slope ~0->0.26 and dominant mass 25.0%->4.5%.
+- Merge-vs-Hash loss worsened 47.40->54.60 s; PO-idx ratio stayed same at 1.367->1.351.
+- Relabel effects grew 0.034/-0.002->0.063/-0.064 dex but missed >0.10; exact-input q50 refuted at 2.256->3.054.
+- PO INL-vs-Merge/Hash loss fell 46.24->3.10 s, showing useful but uncalibrated expert separation.
+- Do not replicate standalone experts; constrain relative operator scale/context before reuse.
