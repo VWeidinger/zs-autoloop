@@ -96,6 +96,7 @@ class ZeroShotModelConfig(ModelConfig):
     use_log_input_card: bool = False
     subplan_estimation: bool = False  # perform subplan loss - i.e. compute the subplan runtimes and add a loss term for them
     subplans_reg_loss: bool = False  # Only compute a regression loss on the subplans
+    operator_experts: bool = False  # operator-specific residual networks after the shared plan encoder
 
     online_hard_example_mining: bool = False
 
@@ -105,6 +106,10 @@ class ZeroShotModelConfig(ModelConfig):
     stable_dropout: bool = True
 
     def __attrs_post_init__(self):
+        if self.operator_experts:
+            node_type_kwargs = dict(self.node_type_kwargs)
+            node_type_kwargs["operator_experts"] = True
+            object.__setattr__(self, "node_type_kwargs", node_type_kwargs)
         if self.stable:
             # Apply stable defaults without overriding explicitly provided kwargs
             # (e.g., values passed via manual config parsing / CLI overrides).

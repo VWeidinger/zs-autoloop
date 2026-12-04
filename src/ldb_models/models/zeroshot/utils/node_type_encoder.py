@@ -24,12 +24,14 @@ class NodeTypeEncoder(FcOutModel):
         apply_dcn: bool = False,
         apply_layer_norm_before_dcn: bool = False,
         num_dcn_layers: int = 1,
+        operator_experts: bool = False,
         **kwargs,
     ):
         self.apply_optimized_nte = apply_optimized_nte
         self.apply_dcn = apply_dcn  # apply deep cross network to the input features
         self.apply_layer_norm_before_dcn = apply_layer_norm_before_dcn
         self.num_dcn_layers = num_dcn_layers
+        self.operator_experts = operator_experts and "op_name" in features
 
         for f in features:
             if f not in feature_statistics:
@@ -87,6 +89,20 @@ class NodeTypeEncoder(FcOutModel):
                 self.dcn_layer_norm = nn.LayerNorm(self.input_dim)
 
         self.embeddings = nn.ModuleDict(embeddings)
+        if self.operator_experts:
+            self.operator_feature_idx = features.index("op_name")
+            self.operator_residuals = nn.ModuleList()
+            output_dim = kwargs["output_dim"]
+            num_operators = feature_statistics["op_name"]["no_vals"]
+            for _ in range(num_operators):
+                residual = nn.Sequential(
+                    nn.Linear(output_dim, output_dim),
+                    nn.LeakyReLU(),
+                    nn.Linear(output_dim, output_dim),
+                )
+                nn.init.zeros_(residual[-1].weight)
+                nn.init.zeros_(residual[-1].bias)
+                self.operator_residuals.append(residual)
 
     def forward(self, input):
         if self.no_input_required:
@@ -157,7 +173,18 @@ class NodeTypeEncoder(FcOutModel):
             # Apply the deep cross network
             input_enc = self.dcn(input_enc)
 
-        return self.fcout(input_enc)
+        encoded = self.fcout(input_enc)
+        if not self.operator_experts:
+            return encoded
+
+        operator_ids = input[:, self.operator_feature_idx].long()
+        output = encoded.clone()
+        for operator_id in torch.unique(operator_ids).tolist():
+            mask = operator_ids == operator_id
+            output[mask] = encoded[mask] + self.operator_residuals[operator_id](
+                encoded[mask]
+            )
+        return output
 
 
 class DCNLayer(nn.Module):
