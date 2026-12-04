@@ -36,6 +36,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e024-trim-db-outliers | 4 | 2 | 7 | 9 | 6 |
 | analyse-e022-child-attention | 0 | 2 | 17 | 0 | 17 |
 | plan-r5 | 6 | 0 | 4 | 1 | 15 |
+| analyse-e031-predicate-set | 3 | 7 | 6 | 0 | 7 |
 
 ## Experiments
 
@@ -355,9 +356,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) JOB/JOB-complex Index Scans are nearly flat near 136 ms across five to six runtime decades and long scans are 4.4x/4.8x low. Card-free training with the current predicate tree loses six of seven benchmarks, so this run tests representation rather than deleting PG cards.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Step 7 finds only 1.7% labelled T2-d4 twins while unlabelled-only twins cover 37.7% and 73.8% of SSE. Card-free exact-input spread is 8.11x and omitted card partial R2 is 0.380, evidence that the current encoding did not turn column statistics into selectivity. E000 input-gap q50 2.256 versus oracle 1.100 shows model-use headroom; feature-gap JIT ...
 - **change:** Behind `predicate_set_encoding` on `agent/e031-predicate-set`, omit logical AND/OR tree nodes and pool each atomic predicate state directly into its plan node. Each item retains its operator plus inlined column statistics; cards remain present. This tests whether tree message passing hides the available selectivity evidence.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.7004549891354914
+- **verdict:** **Inconclusive.** The seed-9 proxy improved score 1.808 -> 1.700 (-6.0%) and won/lost 4/3 benchmarks against the reference, but the predicted wrong-card lookup mechanism did not improve: JOB-complex loop-vs-Hash regret crossed the refutation line, both long-Index-Scan bias targets missed, and lookup est-card elasticity moved away from truth. IMDB-200k q50 improved 1.251 -> 1.226 and passes the 1.7 ...
+- **what only subplex showed:** The score alone shows a >5% gain and four benchmark wins. Subplex showed why that is not a confirmed result: the gain is an AP plateau correction, while the preregistered JOB/JOB-complex mechanism has unchanged filter-statistic response, weaker causal lookup elasticity, worse long-scan bias, and a refuted JOB-complex regret. The framework also localized the asymmetry to costly statement flips rath ...
 
 ### e032-monotone-card
 
