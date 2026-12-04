@@ -41,6 +41,9 @@ def postgres_plan_collator(
     sumo_loop_multiply_est_error: bool = False,
     sumo_loop_loss_on_scaled: bool = False,
     scaler_type: str = "robust",
+    startup_auxiliary: bool = False,
+    startup_aux_per_loop: bool = False,
+    startup_aux_max_loops: int = 1,
 ):
     """
     Combines physical plans into a large graph that can be fed into ML models.
@@ -79,6 +82,8 @@ def postgres_plan_collator(
     subplan_labels = []
     subplan_card_labels = []
     subplan_est_card_labels = []
+    startup_labels = []
+    startup_masks = []
     loop_multiplier_map = (
         [],
         [],
@@ -223,6 +228,34 @@ def postgres_plan_collator(
             sumo_loop_loss_on_scaled=sumo_loop_loss_on_scaled,
             loop_multiplier_map=plan_loop_multiplier_map,
         )
+
+        if startup_auxiliary:
+            exec_ok = bool(p["plan_parameters"].get("aug_exec_ok", False))
+
+            def collect_startup(node, skip_root_aggregate=False):
+                params = node["plan_parameters"]
+                if skip_root_aggregate and "Aggregate" in params["op_name"]:
+                    assert len(node["children"]) == 1
+                    collect_startup(node["children"][0], False)
+                    return
+                loops = float(params.get("act_loops", 0.0))
+                target_key = (
+                    "act_startup_time_per_loop"
+                    if startup_aux_per_loop
+                    else "act_startup_time"
+                )
+                valid = (
+                    exec_ok
+                    and target_key in params
+                    and loops > 0
+                    and loops <= startup_aux_max_loops
+                )
+                startup_labels.append(float(params.get(target_key, 0.0)))
+                startup_masks.append(1.0 if valid else 0.0)
+                for child in node["children"]:
+                    collect_startup(child, False)
+
+            collect_startup(p, skip_top_aggregation)
 
         # SUMO-LOOP: Merge plan-level loop_multiplier_map into batch map.
         # Node IDs from plan_to_graph are already batch-global (recorded using the shared
@@ -429,6 +462,8 @@ def postgres_plan_collator(
     subplan_labels = postprocess_labels(subplan_labels)
     subplan_card_labels = np.array(subplan_card_labels, dtype=np.float32)
     subplan_est_card_labels = np.array(subplan_est_card_labels, dtype=np.float32)
+    startup_labels = postprocess_labels(startup_labels)
+    startup_masks = np.array(startup_masks, dtype=np.float32)
     if log_transform_card_labels:
         subplan_card_labels = np.log1p(subplan_card_labels)
         subplan_est_card_labels = np.log1p(subplan_est_card_labels)
@@ -448,6 +483,10 @@ def postgres_plan_collator(
         query_stats_dict["subplan_est_card_labels"] = subplan_est_card_labels
     if subplan_estimation:
         query_stats_dict["subplan_labels"] = subplan_labels
+    if startup_auxiliary:
+        assert len(startup_labels) == len(plan_features)
+        query_stats_dict["startup_labels"] = startup_labels
+        query_stats_dict["startup_masks"] = startup_masks
     if sumo_loop:
         query_stats_dict["loop_multiplier_map"] = loop_multiplier_map
 

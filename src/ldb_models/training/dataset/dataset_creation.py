@@ -930,6 +930,15 @@ def create_zeroshot_dataloader(
             hasattr(model_config, "use_log_input_card")
             and model_config.use_log_input_card
         )
+        collator_args["startup_auxiliary"] = getattr(
+            model_config, "startup_auxiliary", False
+        )
+        collator_args["startup_aux_per_loop"] = getattr(
+            model_config, "startup_aux_per_loop", False
+        )
+        collator_args["startup_aux_max_loops"] = getattr(
+            model_config, "startup_aux_max_loops", 1
+        )
         # SUMO-LOOP: Pass loop-aware prediction flag if available
         collator_args["sumo_loop"] = (
             hasattr(model_config, "sumo_loop") and model_config.sumo_loop

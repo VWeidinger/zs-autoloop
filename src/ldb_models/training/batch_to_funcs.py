@@ -99,6 +99,11 @@ def zs_batch_to(batch, device, label_norm):
             device=device,
             dtype=torch.float,
         )
+    for key in ("startup_labels", "startup_masks"):
+        if key in query_stats:
+            query_stats[key] = torch.as_tensor(
+                query_stats[key].reshape(-1), device=device, dtype=torch.float
+            )
     features = recursive_to(features, device)
     label_tensor = recursive_to(label_tensor, device)
     # recursive_to(graph, device)
