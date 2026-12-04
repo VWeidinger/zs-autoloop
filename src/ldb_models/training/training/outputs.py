@@ -15,6 +15,7 @@ class ModelOutput:
     subplan_lengths: Optional[torch.Tensor] = None
     # for cardinality estimation
     subplan_card_predictions: Optional[torch.Tensor] = None
+    startup_predictions: Optional[torch.Tensor] = None
 
 
 @dataclass
@@ -26,6 +27,7 @@ class LossOutput:
     subplan_loss: Optional[torch.Tensor] = None
     card_loss: Optional[torch.Tensor] = None
     monotonicity_loss: Optional[torch.Tensor] = None
+    startup_loss: Optional[torch.Tensor] = None
     # For ranking/relevancy models that supervise auxiliary per-plan scores.
     relevancy_scores_preds: Optional[torch.Tensor] = None
     relevancy_scores_labels: Optional[torch.Tensor] = None

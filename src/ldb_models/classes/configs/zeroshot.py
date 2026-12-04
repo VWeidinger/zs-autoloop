@@ -97,6 +97,13 @@ class ZeroShotModelConfig(ModelConfig):
     subplan_estimation: bool = False  # perform subplan loss - i.e. compute the subplan runtimes and add a loss term for them
     subplans_reg_loss: bool = False  # Only compute a regression loss on the subplans
 
+    # Auxiliary supervision for cumulative per-node startup time. This never becomes an
+    # input and its prediction is not used for plan selection.
+    startup_auxiliary: bool = False
+    startup_aux_per_loop: bool = False
+    startup_aux_max_loops: int = 1
+    startup_aux_loss_weight: float = 0.1
+
     online_hard_example_mining: bool = False
 
     stable: bool = False
