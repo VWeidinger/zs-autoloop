@@ -1,0 +1,193 @@
+{
+ "query_set": "/mnt/labstore/vweidinger/agent_zs-autoloop/evaluation/e000-baseline-pgopt-proxy-s9",
+ "rows": {
+  "PostgreSQL": {
+   "source": "PostgreSQL: lowest pg_cost per query",
+   "benchmarks": {
+    "join_order": {
+     "ratio": 1.0134068264593485,
+     "total_selected_runtime": 980.513767,
+     "total_optimal_runtime": 967.5420980000001,
+     "num_queries": 68
+    },
+    "job_w_optimal_w_idxs": {
+     "ratio": 1.9654162891996125,
+     "total_selected_runtime": 305.33432700000003,
+     "total_optimal_runtime": 155.353514,
+     "num_queries": 108
+    },
+    "job_complex_w_optimal_w_idxs": {
+     "ratio": 10.43937494275206,
+     "total_selected_runtime": 565.5244710000002,
+     "total_optimal_runtime": 54.17225400000001,
+     "num_queries": 30
+    },
+    "access_path_selection": {
+     "ratio": 1.0936273363007176,
+     "total_selected_runtime": 310.544276,
+     "total_optimal_runtime": 283.95804100000004,
+     "num_queries": 222
+    },
+    "access_path_selection_with_aggregate": {
+     "ratio": 1.0728739251609445,
+     "total_selected_runtime": 357.361813,
+     "total_optimal_runtime": 333.08835700000003,
+     "num_queries": 225
+    },
+    "physical_operator": {
+     "ratio": 1.0290995710000639,
+     "total_selected_runtime": 319.61414599999995,
+     "total_optimal_runtime": 310.5765029999999,
+     "num_queries": 100
+    },
+    "physical_operator_w_idx": {
+     "ratio": 1.147171542637766,
+     "total_selected_runtime": 280.82259999999997,
+     "total_optimal_runtime": 244.79564699999997,
+     "num_queries": 100
+    }
+   }
+  },
+  "SUMO ref (PPV50-JIT, hint-idx data, 20 ep)": {
+   "source": "/mnt/labstore/vweidinger/agent_zs-autoloop/subplex/_reference/ref-sumo-ppv50-jit/annotate_subplans/ref-sumo-ppv50-jit/benchmarks",
+   "benchmarks": {
+    "join_order": {
+     "ratio": 1.2007687039163848,
+     "total_selected_runtime": 1161.794271,
+     "total_optimal_runtime": 967.5420980000001,
+     "num_queries": 68
+    },
+    "job_w_optimal_w_idxs": {
+     "ratio": 1.8156007401287357,
+     "total_selected_runtime": 282.0599549999999,
+     "total_optimal_runtime": 155.353514,
+     "num_queries": 108
+    },
+    "job_complex_w_optimal_w_idxs": {
+     "ratio": 5.032342276177025,
+     "total_selected_runtime": 272.613324,
+     "total_optimal_runtime": 54.17225400000001,
+     "num_queries": 30
+    },
+    "access_path_selection": {
+     "ratio": 1.080357861744792,
+     "total_selected_runtime": 306.776302,
+     "total_optimal_runtime": 283.95804100000004,
+     "num_queries": 222
+    },
+    "access_path_selection_with_aggregate": {
+     "ratio": 1.0816411064166975,
+     "total_selected_runtime": 360.282059,
+     "total_optimal_runtime": 333.08835700000003,
+     "num_queries": 225
+    },
+    "physical_operator": {
+     "ratio": 1.0281333420770733,
+     "total_selected_runtime": 319.31405800000005,
+     "total_optimal_runtime": 310.5765029999999,
+     "num_queries": 100
+    },
+    "physical_operator_w_idx": {
+     "ratio": 1.1584167548534883,
+     "total_selected_runtime": 283.575379,
+     "total_optimal_runtime": 244.79564699999997,
+     "num_queries": 100
+    }
+   }
+  },
+  "Zero-Shot ref PPV50-JIT (200 ep)": {
+   "source": "/mnt/labstore/vweidinger/agent_zs-autoloop/subplex/_reference/ref-zs-ppv50-jit/annotate_subplans/ref-zs-ppv50-jit/benchmarks",
+   "benchmarks": {
+    "join_order": {
+     "ratio": 1.0527880317616936,
+     "total_selected_runtime": 1018.6167409999998,
+     "total_optimal_runtime": 967.5420980000001,
+     "num_queries": 68
+    },
+    "job_w_optimal_w_idxs": {
+     "ratio": 1.9309020393320486,
+     "total_selected_runtime": 299.97241699999995,
+     "total_optimal_runtime": 155.353514,
+     "num_queries": 108
+    },
+    "job_complex_w_optimal_w_idxs": {
+     "ratio": 6.822249356654051,
+     "total_selected_runtime": 369.5766249999999,
+     "total_optimal_runtime": 54.17225400000001,
+     "num_queries": 30
+    },
+    "access_path_selection": {
+     "ratio": 1.2668201637579264,
+     "total_selected_runtime": 359.723772,
+     "total_optimal_runtime": 283.95804100000004,
+     "num_queries": 222
+    },
+    "access_path_selection_with_aggregate": {
+     "ratio": 1.254548894364386,
+     "total_selected_runtime": 417.87563,
+     "total_optimal_runtime": 333.08835700000003,
+     "num_queries": 225
+    },
+    "physical_operator": {
+     "ratio": 1.140836707147804,
+     "total_selected_runtime": 354.317075,
+     "total_optimal_runtime": 310.5765029999999,
+     "num_queries": 100
+    },
+    "physical_operator_w_idx": {
+     "ratio": 1.345868531722707,
+     "total_selected_runtime": 329.46275800000006,
+     "total_optimal_runtime": 244.79564699999997,
+     "num_queries": 100
+    }
+   }
+  },
+  "Zero-Shot ref pg_opt (pp3, 150 ep)": {
+   "source": "/mnt/labstore/vweidinger/agent_zs-autoloop/subplex/_reference/ref-zs-pg_opt/annotate_subplans/ref-zs-pg_opt/benchmarks",
+   "benchmarks": {
+    "join_order": {
+     "ratio": 1.0765736427935766,
+     "total_selected_runtime": 1041.6303209999999,
+     "total_optimal_runtime": 967.5420980000001,
+     "num_queries": 68
+    },
+    "job_w_optimal_w_idxs": {
+     "ratio": 2.3534879487824143,
+     "total_selected_runtime": 365.62262300000003,
+     "total_optimal_runtime": 155.353514,
+     "num_queries": 108
+    },
+    "job_complex_w_optimal_w_idxs": {
+     "ratio": 6.931173917924846,
+     "total_selected_runtime": 375.477314,
+     "total_optimal_runtime": 54.17225400000001,
+     "num_queries": 30
+    },
+    "access_path_selection": {
+     "ratio": 1.5069490002574009,
+     "total_selected_runtime": 427.9102860000001,
+     "total_optimal_runtime": 283.95804100000004,
+     "num_queries": 222
+    },
+    "access_path_selection_with_aggregate": {
+     "ratio": 1.4730075479642177,
+     "total_selected_runtime": 490.64166400000005,
+     "total_optimal_runtime": 333.08835700000003,
+     "num_queries": 225
+    },
+    "physical_operator": {
+     "ratio": 1.1858071729270523,
+     "total_selected_runtime": 368.28384500000004,
+     "total_optimal_runtime": 310.5765029999999,
+     "num_queries": 100
+    },
+    "physical_operator_w_idx": {
+     "ratio": 1.3667631843143029,
+     "total_selected_runtime": 334.577678,
+     "total_optimal_runtime": 244.79564699999997,
+     "num_queries": 100
+    }
+   }
+  }
+ }
+}

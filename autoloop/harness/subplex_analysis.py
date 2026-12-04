@@ -80,6 +80,10 @@ def run_analysis(cfg: Config, spec: Spec, seed: int, gpu: str, dry_run: bool = F
             err = model_code_error(root, command.run_dir(cfg, rid) / "code")
             if err:
                 res["model_code_error"] = err
+            elif spec.model_type.startswith("pm-zs_sumo"):
+                # SUMO comparison runs: their score comes from the harness either way; a subplex gap for
+                # this family must not halt the loop
+                res["unsupported"] = f"subplex failed on the SUMO run (exit {code}); see {root / 'analysis.log'}"
     return res
 
 

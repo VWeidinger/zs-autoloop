@@ -1,0 +1,18 @@
+# Human-written comparison run: SUMO (sum of operators) with exactly the e000 recipe (same training data,
+# parsed_plans3, 40 epochs, seed 9, reproducible message passing), so SUMO and our Zero-Shot runs compare fairly.
+id: e033-sumo-baseline-proxy
+tier: proxy
+hypothesis: >-
+  Comparison baseline: SUMO (zeroshot encoder with per-operator outputs and subplan supervision, loop-aware
+  PostgresEstWithNumLoops featurisation) trained with the e000 recipe. Tells whether SUMO beats our best
+  Zero-Shot variants under identical data and budget (the SUMO reference row was trained differently).
+branch: main
+model_type: pm-zs_sumo-include_pg_opt_workloads-reproducible_message_passing-epochs40
+statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.json
+plans_dir: runs/parsed_plans3
+workload_names: [workload_200k_s1]
+seeds: [9]
+version: 5
+gates:
+  - {epoch: 3, metric: train_loss, op: "<=", value: 1.0e+6}
+status: ready

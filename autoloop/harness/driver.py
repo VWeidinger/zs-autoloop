@@ -312,8 +312,14 @@ def step(cfg: Config, run: Runner, dry_run: bool = False, history=watcher.wandb_
     if not rnd["planned"]:
         rf = cfg.autoloop_dir / "REVIEW.md"
         review = rf.read_text() if rf.exists() else "(no review yet)"
+        # specs the supervisor queued (status ready, not yet in any round) take their runs from this round's cap
+        done_so_far = [e for r in st["rounds"].values() for e in r["experiments"]] + [c["exp"] for c in st.get("carried", [])]
+        queued = ready_specs(cfg, exclude=done_so_far)
+        queued_runs = sum(len(s.seeds) for s in queued)
+        queued_text = "\n".join(f"- {s.id} ({len(s.seeds)} run(s), {s.tier}): {s.hypothesis[:160]}" for s in queued) or "(none)"
         prompt = agent.render_prompt(
-            "plan", round=st["round"], max_runs=cfg["loop"]["max_runs_per_round"],
+            "plan", round=st["round"], max_runs=max(cfg["loop"]["max_runs_per_round"] - queued_runs, 0),
+            queued=queued_text,
             max_full=cfg["loop"]["max_full_runs_per_round"], next_id=f"e{next_experiment_number(cfg):03d}",
             status=_status_text(cfg), budget_left=_budget_left(cfg), review=review,
             subplex_root=cfg.agent_root / "subplex", carried=_carried_text(cfg, st))

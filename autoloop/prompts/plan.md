@@ -11,6 +11,10 @@ Constraints for this round:
 - the next free experiment id is {{next_id}} (count up from there: e00X-short-name)
 - budget left for you (LLM cost): {{budget_left}}
 
+Already queued by the supervisor for this round (they run anyway and are already subtracted from your run
+limit above; do not create them again, but use their results when they arrive):
+{{queued}}
+
 Current runs:
 {{status}}
 

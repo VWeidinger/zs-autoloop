@@ -53,6 +53,18 @@ differences under about 5% in score as noise until a second seed agrees.
 
 ## 3. Reference numbers
 
+**The bar (2026-12-04): PostgreSQL and SUMO, not e000.** LEADERBOARD.md carries fixed rows on exactly the harness's
+query set (`autoloop/baselines/comparison.json`):
+- PostgreSQL's own picks: score 1.616, JOB score 4.53, 3120 s picked.
+- SUMO reference (PPV50-JIT, hint-idx data, 20 epochs): score 1.476, JOB score 3.02, 2986 s.
+
+Our best runs so far are at about 1.55 / JOB score 3.2-3.5 / 2980 s. Besides the score, the leaderboard shows:
+- JOB score (geo-mean of JOB and JOB-complex, where the hard picks are);
+- picked seconds and "vs PG" (summed runtime of the picked plans);
+- "beats PG" (benchmarks better than PostgreSQL by > 2 %).
+
+A fair SUMO run with the e000 recipe is queued as e033-sumo-baseline-proxy.
+
 **Per benchmark (ratio = selected / optimal).** These come from subplex, on the full candidate sets.
 parsed_plans3 and parsed_plans50 use the same candidates here, so all rows compare directly. File:
 `autoloop/baselines/reference_eval.json`.

@@ -268,7 +268,7 @@ def test_leaderboard_shows_every_benchmark(cfg, tmp_path):
            "imdb_200k_median_qerror": 1.3}
     evaluate.write_result(cfg, exp, {"e000-baseline-pgopt-proxy-s9": run}, evaluate.load_reference(cfg))
     board = evaluate.leaderboard(cfg)
-    assert "| reference |" in board and "JOB-light" in board and "AP-agg" in board
+    assert "| reference (this harness) |" in board and "JOB-light" in board and "AP-agg" in board
     assert "1.000 ↓" in board and "3.000 ↑" in board and "1/1" in board
 
 
