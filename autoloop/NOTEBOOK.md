@@ -322,3 +322,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Lookup card elasticity stayed 0.054->0.052 vs 0.432 truth; the named node-level cause did not improve.
 - Exact-input model q50 worsened 2.256->5.644 with oracle fixed at 1.100, locating failure in model use.
 - Do not replicate/combine dropout; future card robustness needs explicit wrong-card calibration or ranking supervision.
+
+## 2026-12-04 Round 5 / e032 monotone card
+- Inconclusive: score 1.808->1.618, 5/2; q50 1.586 passes 1.751, but the registered curve refuted the mechanism.
+- Lookup Index/IOS card elasticity rose 0.054/0.021->0.113/0.121; x10 root-card violations fell to 0 for both.
+- JOB/JOB-cx loop-vs-Hash loss moved 119.19/224.94->122.11/173.87 s: JOB missed, cx passed through tail flips.
+- JOB-cx Index Scans stayed flat (~136->51.5 ms); long bias worsened 4.80x->11.16x and mass rose 35.6%->65.8%.
+- Exact-input model q50 worsened 2.256->3.776 with oracle fixed at 1.100: monotonicity did not calibrate card use.
+- AP/AP-agg/PO/PO-idx improved 25.8/27.9/12.7/14.7%; replicate only as an operator-bias/AP/PO candidate, not a card fix.

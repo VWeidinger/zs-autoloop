@@ -99,3 +99,11 @@ decoded-input signature and counterfactuals do not represent predicate graph top
 topology-aware intervention that holds atomic predicate operators/statistics fixed while comparing tree
 and set aggregation, and report prediction plus selected-vs-optimal margin deltas at decisive scan nodes.
 This would distinguish direct use of the new routing from correlated AP curve changes across checkpoints.
+
+## 2026-12-04 ANALYSE e032-monotone-card
+
+The new readout adds a base decoder to summed per-operator bias and positive card-slope terms. Existing
+counterfactuals verify whole-model monotonicity and elasticity, but cannot identify which component changed
+AP/PO rank margins while the registered JOB scan curve worsened. Add an external-model component-ablation
+hook that emits each additive prediction term and recomputes selected-vs-optimal margins with base, operator
+bias, and card slope removed in turn, aggregated by benchmark and decisive operator pair.
