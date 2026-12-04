@@ -115,3 +115,12 @@ Operator sum replicated the AP floor and slope fix, but lookup Index-Scan table-
 contribution causes that reversal. For additive readouts, export each node's contribution and aggregate it by
 operator/context, then recompute selected-vs-optimal margins after ablating each contribution group. This would
 separate unstable lookup decoding from stable standalone scan contributions.
+
+## 2026-12-04 ANALYSE e027-startup-mask
+
+The startup hypothesis required two JIT-conditioned after-values that the normal pipeline does not emit:
+lost seconds where a decisive benchmark subtree contains the `jit_paid_here` leaf, and the standard-200k
+tiny-JIT scan curve used for its 138/442-ms baseline. Join benchmark nodes to raw plans and add covariate
+flags to `decisive_*.csv`, then annotate both standard and complex 200k and emit curves grouped by
+`jit_paid_here`, JIT present, operator and pg-cost band. This would make startup-localisation targets
+same-dataset and automatic rather than requiring a custom raw-plan join and a complex-workload proxy.

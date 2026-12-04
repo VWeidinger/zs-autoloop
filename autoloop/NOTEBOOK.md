@@ -338,3 +338,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Lookup Index elasticity was unstable: 0.046 ref -> 0.915 s9 -> -0.138 s10 (truth 0.160).
 - JOB-cx stayed worse at 7.368 and PO-idx Merge-vs-Hash loss rose to 52.56 s; positive sums need operator calibration.
 - Retain operator sum as a structural base, but constrain/decompose lookup contributions before combining it.
+
+## 2026-12-04 Round 5 / e027 startup mask
+- Refuted: score 1.804 e000->1.848 (+2.4%), 3/3 vs ref; q50 1.271 passes 1.751.
+- JIT-paying decisive-subtree loss rose 185.65->194.92 s (+5.0%), versus the predicted >15% decrease.
+- Matched tiny-JIT scan estimate stayed 134.95->135.43 ms (222.79 actual), below the 140-ms refutation line.
+- `jit_paid_here` risk/effect stayed 0.03968/1.768x -> 0.03981/1.765x, missing <0.032/<1.55x.
+- The complex ~135-ms mass grew 3.9%->10.3%; JOB-cx JIT-decisive loss doubled 22.16->46.86 s.
+- Do not promote one-loop startup masking; require direct auxiliary-head quality plus standard-200k JIT slices.
