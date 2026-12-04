@@ -1,0 +1,20 @@
+id: e027-startup-mask
+tier: proxy
+parent: null
+hypothesis: >-
+  Single-loop total-startup supervision should localise JIT/build startup work in the shared encoder
+  without trusting rounded many-loop startup labels.
+branch: agent/e027-startup-mask
+model_type: pm-zeroshot-include_pg_opt_workloads-startup_auxiliary-startup_aux_max_loops1-startup_aux_loss_weight0.1-reproducible_message_passing-epochs40
+statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.json
+plans_dir: /mnt/labstore/vweidinger/subplex/learned_db/runs/parsed_plans3_aug
+workload_names: [workload_200k_s1]
+train_workloads: []
+seeds: [9]
+version: 5
+extra_args: []
+gates:
+  - {epoch: 3, metric: train_loss, op: "<=", value: 1.0e+6}
+  - {epoch: 20, metric: val_q50, op: "<=", value: 5.0}
+  - {epoch: 20, metric: job_ratio_mean, op: "<=", ref: zs-pg_opt_pp3, factor: 1.80}
+status: ready
