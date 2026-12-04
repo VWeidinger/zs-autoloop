@@ -96,6 +96,7 @@ class ZeroShotModelConfig(ModelConfig):
     use_log_input_card: bool = False
     subplan_estimation: bool = False  # perform subplan loss - i.e. compute the subplan runtimes and add a loss term for them
     subplans_reg_loss: bool = False  # Only compute a regression loss on the subplans
+    monotone_card_readout: bool = False  # route cardinality dependence through a positive per-node head
 
     online_hard_example_mining: bool = False
 

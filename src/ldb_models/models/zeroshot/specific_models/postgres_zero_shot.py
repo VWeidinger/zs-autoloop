@@ -4,6 +4,7 @@ from ldb_models.models.zeroshot.subplan_runtime_helper import (
     compute_subplan_runtimes,
     extract_smaller_larger_preds_tensor_for_subplan_graphs,
 )
+from ldb_models.models.zeroshot.monotone_card_head import MonotoneCardHead
 from ldb_models.models.zeroshot.utils.fc_out_model import FcOutModel
 from ldb_models.models.zeroshot.zero_shot_model import ZeroShotModelEncoder
 from torch import nn
@@ -25,6 +26,12 @@ class PostgresZeroShotModel(nn.Module):
         self.label_norm = None
         self.device = model_config.device
         self.hidden_dim = model_config.hidden_dim
+        self.monotone_card_readout = model_config.monotone_card_readout
+        self.plan_features = list(model_config.featurization.PLAN_FEATURES)
+        self.card_feature_idxs = [
+            i for i, name in enumerate(self.plan_features) if "card" in name
+        ]
+        self.op_feature_idx = self.plan_features.index("op_name")
 
         return_all_node_states = (
             model_config.subplan_monotonicity_loss or model_config.subplan_estimation
@@ -47,6 +54,11 @@ class PostgresZeroShotModel(nn.Module):
             final_out_layer=True,
             **model_config.final_mlp_kwargs,
         )
+        if self.monotone_card_readout:
+            self.monotone_card_head = MonotoneCardHead(
+                feature_statistics["op_name"]["no_vals"],
+                len(self.card_feature_idxs),
+            )
 
         # if model_config.loss_class_name is not None:
         self.loss_fxn = create_loss(
@@ -74,6 +86,19 @@ class PostgresZeroShotModel(nn.Module):
             self.subplan_monotonicity_loss = None
 
     def forward(self, model_input, plan_dict=None, **kwargs) -> ModelOutput:
+        if self.monotone_card_readout:
+            graph, features = model_input
+            base_features = {
+                node_type: values.clone() if node_type.startswith("plan") else values
+                for node_type, values in features.items()
+            }
+            for node_type, values in base_features.items():
+                if node_type.startswith("plan") and values.shape[0] > 0:
+                    values[:, self.card_feature_idxs] = 0
+            hidden_states = self.get_representation((graph, base_features), subplan=False)
+            base_prediction = F.softplus(self.decoder.fcout(hidden_states))
+            card_prediction = self._sum_monotone_card_contributions(graph, features)
+            return ModelOutput(plan_predictions=base_prediction + card_prediction)
         if self.encoder.return_all_node_states and (plan_dict is not None):
             hidden_states, all_node_states, g = self.get_representation(model_input)
 
@@ -97,6 +122,42 @@ class PostgresZeroShotModel(nn.Module):
             plan_predictions = F.softplus(self.decoder.fcout(hidden_states))
             # compute predictions
             return ModelOutput(plan_predictions=plan_predictions)
+
+    def _sum_monotone_card_contributions(self, graph, features):
+        assignments = self._plan_root_assignments(graph, features)
+        total = features["plan0"].new_zeros((features["plan0"].shape[0], 1))
+        for node_type, values in features.items():
+            if not node_type.startswith("plan") or values.shape[0] == 0:
+                continue
+            cards = values[:, self.card_feature_idxs]
+            operator_ids = values[:, self.op_feature_idx].long()
+            contribution = self.monotone_card_head(cards, operator_ids)
+            total.index_add_(0, assignments[node_type], contribution)
+        return total
+
+    @staticmethod
+    def _plan_root_assignments(graph, features):
+        device = features["plan0"].device
+        assignments = {
+            node_type: torch.full(
+                (values.shape[0],), -1, dtype=torch.long, device=device
+            )
+            for node_type, values in features.items()
+            if node_type.startswith("plan")
+        }
+        assignments["plan0"] = torch.arange(features["plan0"].shape[0], device=device)
+        edge_types = sorted(
+            (etype for etype in graph.canonical_etypes if etype[1] == "intra_plan"),
+            key=lambda etype: int(etype[2].removeprefix("plan")),
+        )
+        for src_type, _, dst_type in edge_types:
+            src_ids, dst_ids = graph.edges(etype=(src_type, "intra_plan", dst_type))
+            assignments[src_type][src_ids.to(device)] = assignments[dst_type][
+                dst_ids.to(device)
+            ]
+        if any((values < 0).any() for values in assignments.values()):
+            raise ValueError("monotone card node without a plan0 root")
+        return assignments
 
     def get_representation(self, model_input, subplan=True, **kwargs):
         g, features = model_input
