@@ -131,3 +131,71 @@ plans". Use them in Step 3 of every hypothesis and analysis. Known so far:
 - Replicate (seed 10) only the round-4 results that beat e000 by > 5 % (section 1).
 - The rest: bold runs (section 5), each grounded in step 3 evidence, now including `feature_gap.txt` and
   `input_gap.txt`.
+
+## 2026-12-05 - evidence for round 6 (measured by the supervisor; check and use it)
+
+### A. Rules
+- **Build on plain Zero-Shot (`pm-zeroshot-*`) only.** SUMO is the bar, not the base. Rebuilding SUMO ideas inside
+  the Zero-Shot code is allowed: per-operator outputs, subplan supervision, a cardinality head. Building on
+  `pm-zs_sumo` models or their code is not. e033 (SUMO with the e000 recipe) is a queued comparison run only.
+- **The bar:** PostgreSQL (score 1.616, JOB score 4.53) and the SUMO reference (1.476, JOB score 3.02); see
+  LEADERBOARD.md. A result counts with 2 seeds and above the seed noise (5-10 %).
+
+### B. Why JOB / JOB-complex fail: what the training data never shows
+Measured on the parsed plans (join nodes, deduplicated):
+
+| | train workload_200k_s1 | train many-joins hints | JOB-light | JOB | JOB-complex |
+|---|---|---|---|---|---|
+| tables per plan (median / max) | 3-4 / 5 | 11 / 16 (labelled: up to 8) | 5 / 5 | 11 / 17 | 15 / 16 |
+| join on a non-key column at the node | 15 % | 18 % | 14 % | 29 % | 41 % |
+| >= 1 non-key join below the node | 24 % | 28 % | 41 % | 77 % | 88 % |
+| LIKE filter below the node | **0 %** | 44 % | 0 % | 61 % | 69 % |
+| join card error > 10x | 15 % | 8 % | 28 % | 29 % | 36 % |
+
+- **The standard training set (`workload_200k_s1`, also `_full_hints_idx`) has no LIKE and no IN predicate at all.**
+  JOB and JOB-complex are full of them (JOB-complex: 12.8k LIKE, 14.4k IN). The model has never been trained
+  on these filter encodings. Files that do contain them: `complex_workload_200k_s1` (never used so far!),
+  `full_qo_complex_workload_200k_s1` (e007/e018) and `complex_workload_many_joins_hints`.
+- **JOB-complex was built to break estimators:** 30 hand-written queries with joins on non-PK/FK columns, joins on
+  string columns and complex filter predicates (Wehrstein et al., AIDB 2025). Our numbers confirm it: 41 % of
+  its join nodes join on a non-key column, and 88 % have one below.
+- **Plan size:** JOB plans have 11-17 tables, and the training plans at most 5. The only JOB-sized training data
+  is `complex_workload_many_joins_hints` (baseball, credit, financial, geneea, tournament; about 7.6k
+  plans with runtime labels, the rest timeouts). It has never been used.
+- **Mixing in the index-hint data is not the lever:** Zero-Shot trained on `full_hints_idx` (pm-zeroshot-hi)
+  scores 1.794, the same as pg_opt (1.808). It brings more index scans, merge joins and sorts (closer to JOB's
+  operator mix) but no LIKE/IN and no bigger joins. SUMO's lead over Zero-Shot is therefore most likely
+  architecture (per-operator outputs and subplan supervision), which e033 will check under equal data.
+
+### C. Is the cardinality error predictable across databases? (supervisor test, CPU)
+A gradient-boosted model trained only on the training databases' join nodes predicts log(act/est) from
+plan-time features: tables below, non-key and string joins (here and below), LIKE/IN below, estimated
+selectivity, child estimates, operator.
+- On IMDB the predicted error correlates with the true one: Spearman 0.40-0.48, and 0.43-0.56 when the many-joins
+  data is added.
+- With many-joins it corrects JOB-light on 72 % of the join nodes (> 10x errors 28 % -> 21 %) and JOB on 58 %
+  (29 % -> 23 %). JOB-complex barely improves.
+- The strongest signal is the number of **non-key joins below a node**: in training, > 10x errors occur on 40 % of
+  the nodes with one, against 7 % without.
+
+So the model *can* learn when PostgreSQL's estimate is unreliable, if it gets these signals and labels.
+
+### D. What to try in round 6 (Zero-Shot only; each needs a subplex prediction as usual)
+1. **Training data with JOB's predicate types:** add `complex_workload_200k_s1` (LIKE/IN, single plan per query)
+   to `workload_200k_s1`, and separately `complex_workload_many_joins_hints` (JOB-sized). One factor per run.
+2. **Card-reliability features per node** (plan-time, from the statistics already in the files):
+   - non-key joins here and below (a join column is a key when n_distinct = -1);
+   - string joins;
+   - number of LIKE / IN predicates below;
+   - number of joins below;
+   - estimated join selectivity.
+3. **Cardinality head:** an auxiliary per-node output predicting log(act_card / est_card), supervised with the
+   act_card labels that every training node already has. Its prediction or hidden state feeds the parent.
+   This is the E2E-Cost / QueryFormer multi-task idea, and TiCard's log correction; SUMO's code has a similar
+   `cardinality_estimation` option, which you may rebuild in Zero-Shot but not use directly.
+4. **True-card track:** the best base on true cardinalities, to measure the model part apart from the
+   cardinality part (e020: JOB 1.33, JOB-complex 1.87 remain with true cards).
+5. **Not recommended: `sample_vec`** (1000-row sample bitmaps in augmented_plans3). On filtered base-table scans,
+   PostgreSQL's estimate is better than the sample estimate on 80-98 % of the scans. 75-77 % of the JOB and
+   JOB-complex scans have zero sample hits, because their filters are too selective. The cardinality problem is
+   at joins, not at scans.
