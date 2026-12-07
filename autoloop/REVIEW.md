@@ -148,8 +148,9 @@ All 19 training databases, plans with a measured runtime, every logical join (qu
 | | workload_200k_s1 | complex_workload_200k_s1 | many_joins_hints | full_qo_complex | JOB | JOB-complex |
 |---|---|---|---|---|---|---|
 | labelled plans (queries) | 886k | 177k | 7.7k (5 dbs) | 49k (721) | 21k (113) | 5.9k (30) |
-| tables per plan, median / max | 3 / 6 | 3 / 6 | 6 / 8 | 5 / 6 | 11 / 17 | 15 / 16 |
-| plans with LIKE / IN | 0 % / 0 % | 43 % / 29 % | 56 % / 34 % | 58 % / 34 % | 84 % / 77 % | 100 % / 90 % |
+| tables per query, median / max | 3 / 6 | 3 / 6 | 6 / 8 | 3 / 6 | 8 / 17 | 9 / 16 |
+| queries with LIKE or IN | none | yes | yes | yes | most | nearly all |
+| queries with a strict `>` | none | none | none | none | 50 % | 50 % |
 | > 10x, all joins | 17 % | 16 % | 6 % | 10 % | 54 % | 62 % |
 | > 10x, 2 tables | 9 % | 8 % | 1 % | 5 % | 15 % | 16 % |
 | > 10x, 5 tables | 38 % | 37 % | 12 % | 22 % | 58 % | 64 % |
@@ -159,11 +160,18 @@ All 19 training databases, plans with a measured runtime, every logical join (qu
 - LIKE and IN never occur in `workload_200k_s1` or `_full_hints_idx`, so their one-hot operator inputs are untrained
   there. That is a real gap, but not shown to be the lever: e007/e018 trained with LIKE/IN (full_qo_complex) and
   stayed at 6.65 / 8.04 on JOB-complex (e000: 6.47).
+- **`>` and `<` occur in no training workload** (only `>=` and `<=`), but `>` is in 78 % of the JOB-light and 50 % of the
+  JOB and JOB-complex queries. Their one-hot inputs are untrained. Cheap fix behind a flag: encode `>` as `>=` and `<`
+  as `<=`.
 - The training errors come from few databases: basketball 73 %, tpc_h 54 %, genome 39 % of the 2-5-table joins are
   > 10x off in the complex workload; nine databases are at 3 % or less.
 - many_joins_hints adds plan size, not cardinality error (6 %).
-- Non-key joins go with large errors in training (8 % without, 40 % with one, 72 % with two), much less so in
-  JOB-complex (36 %, 40 %, 48 %; 2-5 tables).
+- **Two-table joins are misjudged for another reason than non-key joins.** In JOB and JOB-complex 25 % of the key joins
+  are off by > 10x, but only 2-3 % of the non-key joins. The filter on the small table picks an unusually frequent
+  value: `keyword = 'character-name-in-title'` joined to movie_keyword is estimated at 34 rows and has 41,879.
+  Zero-Shot sees neither the literal nor its frequency. Larger joins add the non-key fan-out on top.
+- Source: subplex `results/training_coverage/README.md`. You can run `subplex.step7.workload_coverage` yourself (CPU; set
+  SUBPLEX_TMP_DIR to your area) to check any training mix against the benchmarks.
 
 ### C. Is the cardinality error predictable across databases? (supervisor test, CPU)
 Gradient boosting on plan-time features, trained on 200k + complex, never on IMDB:
@@ -176,7 +184,8 @@ The 2026-12-05 statements "JOB-complex barely improves", "corrects 72 % of the J
 improves the transfer" came from a biased node sample and do not hold.
 
 ### D. What to try in round 6 (Zero-Shot only; each needs a subplex prediction as usual)
-1. **`workload_200k_s1` + `complex_workload_200k_s1`** (+20 % plans, LIKE/IN, similar error rate). One factor. After it,
+1. **`workload_200k_s1` + `complex_workload_200k_s1`**: already queued by the supervisor as e034 (PostgreSQL cards) and e035
+   (true cards), together with e000 and e020 a 2x2. Do not plan them again. After it,
    the IMDB complex subplans that subplex uses are closer to the training distribution: say so when comparing curves.
    `many_joins_hints` is a separate, smaller test of plan size.
 2. **Card-reliability features per node:** tables and joins below first, then non-key joins and LIKE/IN below.
