@@ -402,3 +402,7 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - PO wrong picks fell 49 -> 20, but JOB-cx NL-vs-Hash regret rose 97.20 -> 179.02 s.
 - Architecture/subplan supervision is insufficient under e000 data; the strong SUMO reference needs its data/features/protocol.
 - Counterfactual loading and input-gap extraction failed; step 3 could not isolate architecture from loops, shuffle or warmup.
+
+## Harness problem
+- e034 subplex `step3-input-gap:subplex_complex_workload_200k_s1` failed, so the decoded-input control and complete causal analysis are unavailable.
+- Error in `stages_status.json`: `KeyError: 'feature_statistics'` from `subplex/model_input/families.py` during `extract_model_input`; no workaround was attempted.
