@@ -204,14 +204,17 @@ class QError(Metric):
         self.percentile = percentile
         self.min_val = min_val
 
-    def evaluate_metric(self, labels=None, preds=None, probs=None):
+    def per_row(self, labels, preds):
         # if not np.all(labels >= self.min_val):
         #    print("WARNING: some labels are smaller than min_val")
         preds = np.clip(preds, self.min_val, np.inf)
         labels = np.clip(labels, self.min_val, np.inf)
 
         q_errors = np.maximum(labels / preds, preds / labels)
-        q_errors = np.nan_to_num(q_errors, nan=np.inf)
+        return np.nan_to_num(q_errors, nan=np.inf)
+
+    def evaluate_metric(self, labels=None, preds=None, probs=None):
+        q_errors = self.per_row(labels, preds)
         median_q = np.percentile(q_errors, self.percentile)
         return median_q
 

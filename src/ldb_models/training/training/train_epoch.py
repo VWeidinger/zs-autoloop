@@ -79,7 +79,7 @@ def train_epoch(
 
         # collect stats
         err = (output.plan_predictions - labels).detach().cpu().numpy().reshape(-1)
-        errs = np.concatenate((errs, err))
+        errs.append(err)
 
         epoch_metrics.append("loss", loss_output.loss.item())
 
@@ -130,6 +130,8 @@ def train_epoch(
         # step profiler
         if profiler is not None:
             profiler.step()
+
+    errs = np.concatenate(errs, dtype=np.float64) if errs else np.array([])
 
     # Update epoch statistics
     epoch_stats.update(
