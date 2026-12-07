@@ -19,6 +19,8 @@ in {{subplex_root}}/<run_id>/, described in brief section 9:
 - step 3, against the model's real input: tmp/step5/<run_id>/subplex_complex_workload_200k_s1/input_gap.txt
   (input limit vs model limit per input resolution; keys that vary among identical inputs; response to the
   statistics the model receives)
+- step 3, filter predicates: tmp/step7/filter_check/filter_check.txt (what a LIKE, IN or comparison costs per row,
+  measured against the model; error by filter operator and column type on the same tables)
 - stages_status.json says which of these step 3 stages ran or failed (a failure in the run's own model code
   is a finding: report it)
 The reference models are in {{subplex_root}}/_reference/. The parent run, if any, is in its own folder.

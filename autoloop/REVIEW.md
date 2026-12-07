@@ -158,11 +158,11 @@ All 19 training databases, plans with a measured runtime, every logical join (qu
 | > 10x, 9+ tables | none | none | none | none | 89 % | 95 % |
 
 - LIKE and IN never occur in `workload_200k_s1` or `_full_hints_idx`, so their one-hot operator inputs are untrained
-  there. That is a real gap, but not shown to be the lever: e007/e018 trained with LIKE/IN (full_qo_complex) and
+  there. subplex `filter_check`: a LIKE costs 30 ns per row; e000 and e020 assume 4-6 ns, e007 and e018 (trained with
+  LIKE) 19 and 32 ns. It is hardly a lever for selection, since all plans of a query share the filter: replacing every
+  unseen operator by a known one moves e000 from 1.804 to 1.779 and e020 from 1.249 to 1.250. Also e007/e018 trained with LIKE/IN (full_qo_complex) and
   stayed at 6.65 / 8.04 on JOB-complex (e000: 6.47).
-- **`>` and `<` occur in no training workload** (only `>=` and `<=`), but `>` is in 78 % of the JOB-light and 50 % of the
-  JOB and JOB-complex queries. Their one-hot inputs are untrained. Cheap fix behind a flag: encode `>` as `>=` and `<`
-  as `<=`.
+- Strict `>` and `<` are missing in the training plans too, but harmless: ldb_models encodes them as `>=` and `<=`.
 - The training errors come from few databases: basketball 73 %, tpc_h 54 %, genome 39 % of the 2-5-table joins are
   > 10x off in the complex workload; nine databases are at 3 % or less.
 - many_joins_hints adds plan size, not cardinality error (6 %).
@@ -192,9 +192,14 @@ improves the transfer" came from a biased node sample and do not hold.
 3. **Cardinality head:** auxiliary per-node output log(act_card / est_card), supervised with act_card, feeding the
    parent. Judge it by the order within a query (see C), not only by the q-error. Rebuilding SUMO's
    `cardinality_estimation` idea in Zero-Shot is allowed, using SUMO code is not.
-4. **True-card track:** the best base on true cardinalities, to measure the model part apart from the
+4. **Column statistics on a log scale** (bold, promising): `n_distinct` is scaled linearly (scale 243), so IMDB's join
+   columns enter with up to 4,200 units. Clipping it at inference, cardinalities unchanged, moves e000's JOB predictions
+   by a factor of 3.8 (JOB-complex 4.5); the real runtime hardly depends on it (step 6 elasticity about 0.01 on Seq
+   Scans). Clipping is no fix (JOB 2.06 -> 2.93, JOB-complex 6.47 -> 3.87). Train with log-scaled `n_distinct` (sign
+   kept, behind a flag) and check that this sensitivity is gone.
+5. **True-card track:** the best base on true cardinalities, to measure the model part apart from the
    cardinality part (e020: JOB 1.33, JOB-complex 1.87 remain with true cards).
-5. **Not recommended: `sample_vec`** (1000-row sample bitmaps in augmented_plans3). On filtered base-table scans,
+6. **Not recommended: `sample_vec`** (1000-row sample bitmaps in augmented_plans3). On filtered base-table scans,
    PostgreSQL's estimate is better than the sample estimate on 80-98 % of the scans. 75-77 % of the JOB and
    JOB-complex scans have zero sample hits, because their filters are too selective. The cardinality problem is
    at joins, not at scans.

@@ -9,6 +9,7 @@ Output: <agent_root>/subplex/<run_id>/
     tmp/step4/<run_id>/<dataset>/...           step 2 error curve (curve.*); on the subplan datasets also the
                                                step 3 missing-feature scan (feature_gap.*), shape.*, watchlist.*
     tmp/step5/<run_id>/<dataset>/input_gap.*   step 3 gap against the model's decoded real input
+    tmp/step7/filter_check/filter_check.txt    step 3 filter predicates: cost per row, error by operator and type
     tmp/step6/counterfactual/<run_id>/...      step 3 counterfactual elasticities
     stages_status.json                         which optional step 3 stages ran / failed (and why)
 """
@@ -54,6 +55,7 @@ def analysis_command(cfg: Config, spec: Spec, seed: int, stages: Optional[List[s
         stages = ["annotate-benchmarks", "annotate-subplans", "report", "step4"] + (["step3"] if s.get("step3") else [])
         # step 3, input side: never fail the analysis; outcome per stage in <out-root>/stages_status.json
         stages += (["step3-gap"] if s.get("step3_gap") else []) + (["step3-input-gap"] if s.get("step3_input_gap") else [])
+        stages += ["step3-filters"] if s.get("step3_filters") else []
     cmd += ["--stages", *stages]
     return cmd
 
