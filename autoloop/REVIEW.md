@@ -239,3 +239,11 @@ results bitwise identical to e000 (`/mnt/labstore/vweidinger/profile_zs/REPORT.m
 - If a change touches data loading, samplers, collators or `validate.py`, run `src/ldb_models/tests/test_training_speedups.py`.
   Workers now live for the whole run: a change to the dataset between epochs does not reach them.
 - The time saved is for the rounds to finish earlier, not for longer runs or more runs per round.
+
+### G. Zero-Shot never reshuffles its training data (2026-12-07)
+`shuffle_train_data` is False for Zero-Shot and True for SUMO. The 152,000 training plans are mixed once (every batch holds
+all 19 databases), then every epoch repeats the same batches in the same order. SUMO also warms up for 5 epochs, so e033
+trains 45 epochs: it differs from e000 in these two points as well, say so when comparing them.
+Cheap experiment without code changes: the e000 recipe, or the true-card one, with `-shuffle_train_data` in the model type
+(`pm-zeroshot-include_pg_opt_workloads-reproducible_message_passing-shuffle_train_data-epochs40`). Whether it helps is
+open; expect an effect on the variance and the tails rather than on the median.
