@@ -48,6 +48,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e037-true-card-index-cond | 0 | 0 | 1 | 0 | 4 |
 | analyse-e036-true-card-repl | 0 | 0 | 1 | 0 | 4 |
 | analyse-e033-sumo-baseline-proxy | 3 | 5 | 3 | 1 | 6 |
+| analyse-e034-complex-data | 0 | 0 | 1 | 1 | 4 |
 
 ## Experiments
 
@@ -397,7 +398,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** Compare the step 2 curves with e000 and e020. The IMDB complex subplans that subplex uses are closer to this run's training distribution, so judge the curves on the benchmark subplans first.
 - **cause (step 3):** subplex workload_coverage: workload_200k_s1 has no LIKE, IN or IS NULL filter at all; complex_workload_200k_s1 has them (LIKE 24 %, IN 29 % of the queries) at about the same join cardinality error (16 % off by more than 10x).
 - **change:** Training data only: complex_workload_200k_s1 of the 19 training databases is added to the e000 recipe.
-- **score:** -
+- **score:** 2.0872620369199444
 - **verdict:** -
 - **what only subplex showed:** -
 
