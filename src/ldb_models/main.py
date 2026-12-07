@@ -1,6 +1,7 @@
 import argparse
 import copy
 import functools
+import gc
 import os
 
 os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
@@ -468,15 +469,23 @@ def use_model(
         f"Initializing model {config.name.NAME} with seed {config.seed} and version {config.version} and load datasets",
         flush=True,
     )
-    model, train_loader, val_loader, test_loaders, feature_stats = init_model(
-        config=config,
-        statistics_file=statistics_file,
-        column_statistics=column_statistics,
-        workload_runs=wl_runs,
-        word_embeddings=word_embeddings,
-        quick_run=quick_run,
-        assemble_data_up_front=assemble_data_up_front,
-    )
+    # Loading creates ~10^8 plan objects and no garbage cycles worth collecting: the cyclic GC
+    # would only re-scan them again and again (~2 min). Freezing them afterwards keeps later
+    # collections, also those in the forked dataloader workers, away from them.
+    gc.disable()
+    try:
+        model, train_loader, val_loader, test_loaders, feature_stats = init_model(
+            config=config,
+            statistics_file=statistics_file,
+            column_statistics=column_statistics,
+            workload_runs=wl_runs,
+            word_embeddings=word_embeddings,
+            quick_run=quick_run,
+            assemble_data_up_front=assemble_data_up_front,
+        )
+    finally:
+        gc.enable()
+    gc.freeze()
 
     # the loaders are built, so the train/val split is fixed: store it next to the
     # checkpoint and reference it from the training info (provenance.py)
@@ -782,6 +791,10 @@ def use_model(
 
 
 if __name__ == "__main__":
+    # A batch is ~120 small tensors. The default strategy passes each one to the main process
+    # as a file descriptor over a socket, which took a quarter of every epoch.
+    torch.multiprocessing.set_sharing_strategy("file_system")
+
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--mode", choices=["train", "predict", "explain", "retrain"], required=True

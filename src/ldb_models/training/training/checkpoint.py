@@ -40,12 +40,15 @@ def save_csv(csv_rows, target_csv_path):
             if key not in csv_rows[0].keys():
                 csv_rows[0][key] = None
     print(f"Saving CSV to {target_csv_path} with {len(csv_rows)} rows")
-    with open(target_csv_path, "w", newline="") as f:
+    # write a temp file and rename it: a killed run never leaves a truncated csv
+    temp_csv_path = f"{target_csv_path}.tmp"
+    with open(temp_csv_path, "w", newline="") as f:
         w = csv.DictWriter(f, csv_rows[0].keys())
         for i, row in enumerate(csv_rows):
             if i == 0:
                 w.writeheader()
             w.writerow(row)
+    os.replace(temp_csv_path, target_csv_path)
     try:
         os.chmod(target_csv_path, 0o777)
     except Exception:

@@ -3,7 +3,7 @@ from typing import Dict, Iterator, List, Tuple
 
 import numpy as np
 import torch
-from torch.utils.data import Sampler
+from torch.utils.data import RandomSampler, Sampler
 
 
 def compute_query_min_max_tensors(
@@ -278,3 +278,31 @@ class AllPlansForQuerySampler(Sampler[List[int]]):
 
     def __len__(self) -> int:
         return len(self.query_batches)
+
+
+class SeededEpochSampler(RandomSampler):
+    """Shuffles the training plans in an order that depends only on the seed and the epoch.
+
+    The order used to come from one generator shared by the train, validation and test
+    loaders. Every pass over any of them drew one number from it, so evaluating more or
+    fewer test sets changed the training order of all later epochs. This sampler has its own
+    generator and always makes the draws of the standard setup (one pass over the validation
+    set and eight test sets per epoch). The order is therefore independent of the
+    evaluation, and the same as in runs trained with that setup before this change.
+    """
+
+    EVAL_PASSES_PER_EPOCH = 9
+
+    def __init__(self, data_source, seed: int):
+        generator = torch.Generator()
+        generator.manual_seed(seed)
+        super().__init__(data_source, generator=generator)
+        self._started = False
+
+    def __iter__(self):
+        # one draw per loader pass: the evaluation after the previous epoch, then training
+        draws = 1 + (self.EVAL_PASSES_PER_EPOCH if self._started else 0)
+        self._started = True
+        for _ in range(draws):
+            torch.empty((), dtype=torch.int64).random_(generator=self.generator)
+        yield from super().__iter__()

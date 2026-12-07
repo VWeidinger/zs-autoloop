@@ -40,6 +40,7 @@ def validate_model(
     model_config: ModelConfig = None,
     quick_run: bool = False,
     wandb_plots_dict: Dict = None,
+    save_predictions: bool = True,
 ) -> Tuple[bool, Dict]:
     model.eval()
 
@@ -329,7 +330,7 @@ def validate_model(
                 for d, pred in zip(predictions, bounded_preds):
                     d["bounded_pred"] = pred
 
-            if not quick_run:  # do not store artifacts in quick run
+            if save_predictions and not quick_run:  # no artifacts in quick run
                 save_csv(
                     predictions, target_csv_path=str(target_path) + "_test_pred.csv"
                 )
@@ -349,16 +350,13 @@ def to_rows(data: dict) -> list:
 
     num_rows = list(lengths.values())[0] if lengths else 0
 
-    rows = []
     keys = list(data.keys())
-    for i in range(num_rows):
-        entry = {k: data[k][i] for k in keys}
-        if "label" in entry and "prediction" in entry:
-            entry["qerror"] = QError().evaluate_metric(
-                entry["label"], entry["prediction"]
-            )
-
-        rows.append(entry)
+    rows = [{k: data[k][i] for k in keys} for i in range(num_rows)]
+    if rows and "label" in data and "prediction" in data:
+        qerrors = QError().per_row(np.asarray(data["label"]), np.asarray(data["prediction"]))
+        qerrors[np.isinf(qerrors)] = np.nan  # NaN prediction or label
+        for entry, qerror in zip(rows, qerrors):
+            entry["qerror"] = qerror
     return rows
 
 

@@ -15,6 +15,10 @@ def cpu():
     return sum(v), idle
 
 
+def mem_avail():
+    return next(int(x.split()[1]) for x in open("/proc/meminfo") if x.startswith("MemAvailable")) / 2**20
+
+
 def tree_ticks():
     kids = {}
     stats = {}
@@ -41,7 +45,7 @@ def tree_ticks():
 
 
 with open(out, "w") as f:
-    f.write("t,node_busy_pct,tree_cores,main_cores,n_procs\n")
+    f.write("t,node_busy_pct,tree_cores,main_cores,n_procs,mem_avail_gb\n")
     a0, i0 = cpu()
     t0, m0, _ = tree_ticks()
     tw = time.time()
@@ -53,6 +57,6 @@ with open(out, "w") as f:
         dt = now - tw
         busy = 100.0 * (1 - (i1 - i0) / max(1, a1 - a0))
         # tree ticks can go down when worker processes exit; clamp
-        f.write(f"{now:.1f},{busy:.1f},{max(0, t1 - t0) / HZ / dt:.2f},{max(0, m1 - m0) / HZ / dt:.2f},{n}\n")
+        f.write(f"{now:.1f},{busy:.1f},{max(0, t1 - t0) / HZ / dt:.2f},{max(0, m1 - m0) / HZ / dt:.2f},{n},{mem_avail():.1f}\n")
         f.flush()
         a0, i0, t0, m0, tw = a1, i1, t1, m1, now

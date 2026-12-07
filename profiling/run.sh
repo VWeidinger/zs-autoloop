@@ -4,12 +4,13 @@ set -euo pipefail
 RUN=$1; EPOCHS=$2; shift 2
 BASE=/mnt/labstore/vweidinger/profile_zs
 OUT=$BASE/runs/$RUN
-CODE=$BASE/code/src/ldb_models
+CODEDIR=${CODEDIR:-$BASE/code}
+CODE=$CODEDIR/src/ldb_models
 PY=/mnt/labstore/vweidinger/agent_zs-autoloop/venvs/3fedfb092158/bin/python
 P3=/mnt/labstore/SIGs/ML/learned_db/runs/parsed_plans3
 mkdir -p "$OUT"
 export PROF_OUT=$OUT PROF_SRC=$CODE
-export PYTHONPATH=$BASE/code/src PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH=$CODEDIR/src PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1
 export CUDA_VISIBLE_DEVICES=${GPU:?set GPU}
 unset WANDB_API_KEY WANDB_ENTITY WANDB_PROJECT WANDB_RUN_GROUP
 export WANDB_MODE=offline WANDB_DIR=$OUT WANDB_SILENT=true
@@ -28,7 +29,7 @@ CMD=("$PY" -X importtime "$BASE/tools/prof_wrap.py" --mode train
   --device cuda:0 --model_dir "$OUT/models" --target_dir "$OUT/evaluation"
   --statistics_file /mnt/labstore/SIGs/ML/learned_db/feature_statistics/parsed_plans3_feature_statistics_v20260309.json
   --seed 9 --version 5 --workload_runs $TRAIN --test_workload_runs $TEST --qo_eval_after_each_epoch "$@")
-{ echo "host=$(hostname) gpu=$GPU start=$(date -Is)"; cd $BASE/code && git log --oneline -1 && git status --short | head; } > "$OUT/setup.txt"
+{ echo "host=$(hostname) gpu=$GPU start=$(date -Is)"; cd $CODEDIR && git log --oneline -1 && git status --short | head; } > "$OUT/setup.txt"
 printf '%q ' "${CMD[@]}" >> "$OUT/setup.txt"; echo >> "$OUT/setup.txt"
 nvidia-smi dmon -i "$GPU" -s um -d 1 -o T > "$OUT/dmon.txt" 2>&1 &
 DMON=$!

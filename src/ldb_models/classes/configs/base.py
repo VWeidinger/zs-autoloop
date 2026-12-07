@@ -116,6 +116,8 @@ class DataLoaderOptions:
     stratify_per_wl_file: bool = False
     prefetch_factor: int = 2
     persistent_workers: bool = True
+    # workers of each validation / test loader (at most the model's num_workers)
+    eval_num_workers: int = 8
     drop_last: bool = False
 
 
