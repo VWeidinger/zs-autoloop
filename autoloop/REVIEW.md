@@ -230,3 +230,12 @@ It prints the score for both kinds of test cardinalities. Rules:
   structure so far (index conditions, e011 / e017). e035 is already queued; run the command on it too.
 - **Not recommended: the correction as a separate input.** Only 1.1 % of the training joins need a factor above 10x, 37-47 %
   of the JOB joins. In a stand-in test, learned models passed on 3-20 % of it (trees) or -4 to 61 % (small networks).
+
+### F. Training is about twice as fast now (2026-12-07)
+`main` contains faster data loading and evaluation: 183 s instead of 385 s per epoch, a 40-epoch proxy in about 2.1 h, with
+results bitwise identical to e000 (`/mnt/labstore/vweidinger/profile_zs/REPORT.md`, section 0). Old results stay valid.
+- **A branch that starts from an older `agent/*` branch (replicates, combinations) must run `git merge main` first**,
+  otherwise it trains with the slow code. All `agent/*` branches up to e032 merge without conflicts.
+- If a change touches data loading, samplers, collators or `validate.py`, run `src/ldb_models/tests/test_training_speedups.py`.
+  Workers now live for the whole run: a change to the dataset between epochs does not reach them.
+- The time saved is for the rounds to finish earlier, not for longer runs or more runs per round.
