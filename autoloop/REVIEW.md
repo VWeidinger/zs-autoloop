@@ -197,9 +197,36 @@ improves the transfer" came from a biased node sample and do not hold.
    by a factor of 3.8 (JOB-complex 4.5); the real runtime hardly depends on it (step 6 elasticity about 0.01 on Seq
    Scans). Clipping is no fix (JOB 2.06 -> 2.93, JOB-complex 6.47 -> 3.87). Train with log-scaled `n_distinct` (sign
    kept, behind a flag) and check that this sensitivity is gone.
-5. **True-card track:** the best base on true cardinalities, to measure the model part apart from the
-   cardinality part (e020: JOB 1.33, JOB-complex 1.87 remain with true cards).
+5. **True-card track:** now the main recommendation, see section E.
 6. **Not recommended: `sample_vec`** (1000-row sample bitmaps in augmented_plans3). On filtered base-table scans,
    PostgreSQL's estimate is better than the sample estimate on 80-98 % of the scans. 75-77 % of the JOB and
    JOB-complex scans have zero sample hits, because their filters are too selective. The cardinality problem is
    at joins, not at scans.
+
+### E. Train on true cardinalities, test with estimated ones (2026-12-07, the strongest lead so far)
+e020 was trained on true cardinalities. Its leaderboard row (1.249) also *tests* with them and is only an upper bound.
+The supervisor tested the same checkpoint with cardinalities that exist before execution (one seed each):
+
+| trained on | test cardinalities | score | JOB score | JOB | JOB-complex |
+|---|---|---|---|---|---|
+| PostgreSQL's (e000) | PostgreSQL's | 1.804 | 3.66 | 2.06 | 6.47 |
+| true (e020) | PostgreSQL's | 1.603 | 3.93 | 2.12 | 7.26 |
+| PostgreSQL's (e000) | + most common values | 1.667 | 2.77 | 2.09 | 3.68 |
+| true (e020) | + most common values | **1.443** | **2.72** | 1.57 | 4.70 |
+
+"+ most common values": the filter of a small key table (at most 300,000 rows) is evaluated before planning, the keys are
+looked up in the at most 100 values ANALYZE keeps (30,000-row sample), and every join above is corrected.
+Command, about 10 min on CPU, for every run trained with `act_card` features:
+
+    cd ~/subplex && export SUBPLEX_TMP_DIR=/mnt/labstore/vweidinger/agent_zs-autoloop/subplex/<run_id>/tmp
+    uv run --frozen --offline python -m subplex.step7.card_injection --run <run_id>
+
+It prints the score for both kinds of test cardinalities. Rules:
+- **Two tracks.** "PostgreSQL's cards" is the fair comparison with SUMO and PostgreSQL. "+ most common values" uses extra
+  statistics and is reported separately as such. Never compare a score with true test cardinalities with either.
+- This is the only IMDB data allowed at test time: column statistics and key-table lookups, as `card_injection` does it.
+  Training and checkpoint selection stay free of IMDB.
+- **Round 6:** replicate e020 with seed 10 (is 1.603 / 1.443 stable?), and combine true-card training with the best
+  structure so far (index conditions, e011 / e017). e035 is already queued; run the command on it too.
+- **Not recommended: the correction as a separate input.** Only 1.1 % of the training joins need a factor above 10x, 37-47 %
+  of the JOB joins. In a stand-in test, learned models passed on 3-20 % of it (trees) or -4 to 61 % (small networks).
