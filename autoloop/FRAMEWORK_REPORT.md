@@ -47,6 +47,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | plan-r6 | 1 | 2 | 3 | 0 | 5 |
 | analyse-e037-true-card-index-cond | 0 | 0 | 1 | 0 | 4 |
 | analyse-e036-true-card-repl | 0 | 0 | 1 | 0 | 4 |
+| analyse-e033-sumo-baseline-proxy | 3 | 5 | 3 | 1 | 6 |
 
 ## Experiments
 
@@ -386,9 +387,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** SUMO predicts every operator and sums them, with subplan supervision, so its step 2 curves should show less of the Zero-Shot floor and flat Index-Scan band. Compare tmp/step4 curves with e000 on the same subsets.
 - **cause (step 3):** The difference between SUMO and Zero-Shot is architecture and supervision (per-operator outputs, subplan loss, loop-aware featurisation), not input data: both see PostgreSQL estimates and the same training files.
 - **change:** None to the code: SUMO baseline config (pm-zs_sumo, SUMOBaselineModelConfig: subplan_weight 5, PostgresEstWithNumLoops) with the e000 recipe: workload_200k_s1 of the 19 training databases, parsed_plans3, 40 epochs, seed 9, reproducible message passing.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.7896927144915455
+- **verdict:** **Refuted.** With the e000 training files, SUMO scored 1.790 (4 better / 3 worse than the fixed Zero-Shot reference), only 0.8% better than e000's 1.804 and 21.3% worse than the 1.476 SUMO reference. Its JOB score was 4.062, worse than e000's 3.655 and far from the predicted ~3.0/SUMO-reference 3.023. The partial removal of the Zero-Shot floor did not fix the predicted flat lookup-scan behaviour o ...
+- **what only subplex showed:** The score alone says only that e033 ties e000 within noise. Subplex showed why: the predicted floor mechanism moved, yet the decisive lookup-scan plateau did not and its costly bias worsened; it also separated a real PO benefit from new JOB scan and PO-index Merge-vs-Hash tails. That makes the near-tied score a refutation rather than evidence that SUMO's structure reproduced the reference advantag ...
 
 ### e034-complex-data
 
