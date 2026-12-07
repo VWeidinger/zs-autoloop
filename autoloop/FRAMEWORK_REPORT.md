@@ -45,6 +45,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e029-operator-experts | 2 | 1 | 8 | 0 | 6 |
 | analyse-e026-child-attention-repl | 2 | 1 | 8 | 0 | 5 |
 | plan-r6 | 1 | 2 | 3 | 0 | 5 |
+| analyse-e037-true-card-index-cond | 0 | 0 | 1 | 0 | 4 |
 
 ## Experiments
 
@@ -424,7 +425,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E020 changes the JOB-complex Index-Scan curve from e000's flat ~137 ms to slope 0.247, leaving only 1.22x long-scan underprediction. Index-condition alone does not fix the hard-join curve: e017 stays flat near 113--139 ms and its JOB-complex loop-vs-Hash tails remain costly. The combination should keep e020's cardinality response while preser ...
 - **cause (step 3):** why: which input or training cause (subplex step 3) True-card labels address training-time cardinality noise; `is_index_cond` supplies the missing predicate role that distinguishes an index lookup condition from an ordinary residual filter. E017's exact-input model q50 is 2.009 versus 2.256 for the baseline, while e020's is 3.194, so the combined input has room to improve how true-card training us ...
 - **change:** Add `PostgresTrueCardWithIsIndexCond`, a one-factor subclass of `PostgresTrueCardDetail` whose only change is `FILTER_FEATURES = [operator, is_index_cond]`, on plain Zero-Shot branch `agent/e037-true-card-index-cond`. This rebuilds no SUMO code. The model is trained on true cards and will be analysed on true, PostgreSQL, and MCV-corrected test-card tracks separately.
-- **score:** -
+- **score:** 1.2675252329125084
 - **verdict:** -
 - **what only subplex showed:** -
 
