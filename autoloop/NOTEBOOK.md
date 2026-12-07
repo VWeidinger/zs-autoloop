@@ -370,3 +370,18 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Propagated-card causal elasticity replicated at 0.446 vs 0.465 s9 and 0.199 ref, but over-reacts to 0.160 truth.
 - AP Index-vs-Seq loss stayed improved at 55.47 s vs 62.84 s9 / 138.06 ref; JOB-light gained a 171.21-s loop-vs-Hash tail.
 - Do not promote attention for PO-index; retain AP as the only seed-stable lead and require calibrated child contributions.
+
+## 2026-12-07 Round 6 diagnosis
+- JOB/JOB-cx loop-vs-Hash loses 119.19/224.94 s and 75.6/90.5% of decisive nodes have >10x card error; e020 true cards cut the loss to 20.49/21.51 s and wrong picks to 46/6.
+- E020 tested with deployable PostgreSQL cards scores 1.603 (JOB 2.12/7.26), while MCV-corrected cards score 1.443 (1.57/4.70); this train-true/test-estimated result needs a seed-10 replication.
+- AP is a separate 0%-wrong-card model-bias failure: Index-vs-Seq loss is 138.06 s ref / 206.39 s e000 but 39.53/39.25 s in e011/e017, so index-condition role is seed-stable despite flat JOB Index-Scan curves.
+- Step 2 remains compressed on hard joins: e020 JOB-cx Index Scans rise with slope 0.25, while e017 is flat near 113--139 ms; combine true-card supervision with index-condition role and require both mechanisms.
+- Step 3 exposes two distribution risks: training has no 9+-table queries versus 89/95% >10x-error JOB/JOB-cx joins, and linearly scaled n_distinct reaches 4,200 units and moves predictions 3.8/4.5x although true Seq-Scan elasticity is ~0.01.
+
+## 2026-12-07 Round 6 plan
+- Five proxy runs, zero full: queued e033 SUMO comparison and e034/e035 complex-data 2x2 cells, plus e036/e037; no run capacity remains.
+- E036 replicates e020 on seed 10 and preregisters deployable PostgreSQL-card score <1.72 and MCV score <1.55, not the true-test-card score alone.
+- E037 adds index-condition role to true-card Zero-Shot; require JOB/JOB-cx loop regret <70/<90 s and AP Index-vs-Seq loss <45 s.
+- Bold quota is e034/e035 data design plus e037 input design; e036 is the supervisor-required replication and e033 remains a comparison, not a base.
+- Both branches merge current main; e037's focused tests and both one-epoch CPU smokes passed; both ready specs validate.
+- Analyse all true-card-trained runs on three separate tracks: true test cards, PostgreSQL test cards, and MCV-corrected cards; never compare the oracle track with PG/SUMO.

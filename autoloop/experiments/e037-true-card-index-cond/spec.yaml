@@ -1,0 +1,20 @@
+id: e037-true-card-index-cond
+tier: proxy
+parent: e020-true-card-upper
+hypothesis: >-
+  True-card supervision fixes wrong-card JOB tails while index-condition role independently fixes 0%-wrong-card
+  AP tails; their combination should preserve both framework mechanisms in plain Zero-Shot.
+branch: agent/e037-true-card-index-cond
+model_type: pm-zeroshot-PostgresTrueCardWithIsIndexCond-include_pg_opt_workloads-reproducible_message_passing-epochs40
+statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.json
+plans_dir: runs/parsed_plans3
+workload_names: [workload_200k_s1]
+train_workloads: []
+seeds: [9]
+version: 5
+extra_args: []
+gates:
+  - {epoch: 3, metric: train_loss, op: "<=", value: 1.0e+6}
+  - {epoch: 20, metric: val_q50, op: "<=", value: 3.0}
+  - {epoch: 20, metric: job_ratio_mean, op: "<=", ref: zs-pg_opt_pp3, factor: 1.25}
+status: ready
