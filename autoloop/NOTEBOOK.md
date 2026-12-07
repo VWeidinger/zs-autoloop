@@ -362,3 +362,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Relabel effects grew 0.034/-0.002->0.063/-0.064 dex but missed >0.10; exact-input q50 refuted at 2.256->3.054.
 - PO INL-vs-Merge/Hash loss fell 46.24->3.10 s, showing useful but uncalibrated expert separation.
 - Do not replicate standalone experts; constrain relative operator scale/context before reuse.
+
+## 2026-12-07 Round 5 / e026 child-attention replication
+- Refuted PO-index replication: score 1.615 s9 / 1.802 s10 vs 1.808 ref; s10 is 2/3, q50 1.285 passes 1.751.
+- Merge-vs-Hash loss was 47.40 ref / 27.00 s9 / 45.63 s10; the two costly seed-9 corrections vanished.
+- PO-index low-runtime slope was ~0 ref / 0.40 s9 / -0.01 s10, while dominant mass stayed reduced at 4.5% vs 25.0% ref.
+- Propagated-card causal elasticity replicated at 0.446 vs 0.465 s9 and 0.199 ref, but over-reacts to 0.160 truth.
+- AP Index-vs-Seq loss stayed improved at 55.47 s vs 62.84 s9 / 138.06 ref; JOB-light gained a 171.21-s loop-vs-Hash tail.
+- Do not promote attention for PO-index; retain AP as the only seed-stable lead and require calibrated child contributions.
