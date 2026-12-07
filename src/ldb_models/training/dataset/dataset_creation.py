@@ -1,6 +1,7 @@
 import concurrent.futures
 import functools
 import math
+import pickle
 import random
 from dataclasses import dataclass
 from json import JSONDecodeError
@@ -802,15 +803,22 @@ def derive_label_normalizer(loss_class_name, y) -> Pipeline:
     return pipeline
 
 
+def _collate_copy(batch: List, collate_fn):
+    """Collate a copy of the plans. Collators may change plans in place (e.g. remove the root
+    aggregate), and a persistent worker sees the same plan objects again in the next epoch."""
+    return collate_fn(pickle.loads(pickle.dumps(batch, pickle.HIGHEST_PROTOCOL)))
+
+
 def _worker_args(
     n_batches: int, num_workers: int, persistent: bool, max_workers: Optional[int] = None
 ) -> Dict:
-    """Worker settings of one loader. Forking workers from the process that holds all plans
-    takes seconds, so a loader with a few batches collates them in the main process."""
+    """Worker settings of one loader. Forking a worker from the process that holds all plans
+    takes ~0.3 s, so a loader with a few batches gets one. Not zero: collating caches
+    statistics per process, and these must not leak from one workload file to the next."""
     if max_workers is not None:
         num_workers = min(num_workers, max_workers)
     if n_batches <= 4:
-        num_workers = 0
+        num_workers = min(num_workers, 1)
     return dict(
         num_workers=num_workers, persistent_workers=persistent and num_workers > 0
     )
@@ -926,6 +934,16 @@ def create_zeroshot_dataloader(
         and bool(workload_runs.train_workload_runs)
         and not getattr(model_config, "online_hard_example_mining", False)
     )
+
+    def make_loader(dataset, loader_args: Dict) -> DataLoader:
+        if loader_args["persistent_workers"] and loader_args.get("collate_fn"):
+            loader_args = dict(
+                loader_args,
+                collate_fn=functools.partial(
+                    _collate_copy, collate_fn=loader_args["collate_fn"]
+                ),
+            )
+        return DataLoader(dataset, **loader_args)
 
     def n_batches(dataset) -> int:
         if assemble_graphs_up_front:
@@ -1107,7 +1125,7 @@ def create_zeroshot_dataloader(
                 train_dataset, seed=int(base_seed)
             )
 
-        train_loader: DataLoader = DataLoader(train_dataset, **train_loader_args)
+        train_loader: DataLoader = make_loader(train_dataset, train_loader_args)
 
         # Configure and create the Validation DataLoader
         val_loader = None
@@ -1123,7 +1141,7 @@ def create_zeroshot_dataloader(
                 valid_loader_args["collate_fn"] = valid_collate_fn
 
             valid_loader_args.update(eval_worker_args(val_dataset))
-            val_loader = DataLoader(val_dataset, **valid_loader_args)
+            val_loader = make_loader(val_dataset, valid_loader_args)
 
         # Update OHEM dataset if necessary with the correct loader args
         if (
@@ -1221,7 +1239,7 @@ def create_zeroshot_dataloader(
             # print(f"Test DataLoader args: {test_loader_args}")
 
             test_loader_args.update(eval_worker_args(test_dataset))
-            test_loader = DataLoader(test_dataset, **test_loader_args)
+            test_loader = make_loader(test_dataset, test_loader_args)
             test_loaders.append(test_loader)
 
             # update ohem dataset if necessary - this is done post creation of the dataset! (this is a bit hacky, information was at init time not available)

@@ -402,6 +402,17 @@ if os.environ.get("PROF_GC_FREEZE") == "1":
         return w
     patch(dc, "create_zeroshot_dataloader", _wrap_freeze)
 
+if os.environ.get("PROF_NOFILL") == "1":
+    torch.utils.deterministic.fill_uninitialized_memory = False
+if os.environ.get("PROF_NOASSERT") == "1":
+    from ldb_models.models.zeroshot.zero_shot_model import ZeroShotModelEncoder
+    _enc_fwd = ZeroShotModelEncoder.forward
+
+    def _enc_forward(self, *a, **k):
+        self.run_with_assertions = False
+        return _enc_fwd(self, *a, **k)
+
+    ZeroShotModelEncoder.forward = _enc_forward
 if os.environ.get("PROF_SHARING"):
     import torch.multiprocessing as _tmp  # noqa: E402
     _tmp.set_sharing_strategy(os.environ["PROF_SHARING"])

@@ -1,12 +1,18 @@
 """The training speed-ups must not change results: same training order, same q-errors."""
 
 import csv
+from pathlib import Path
 
+import attrs
 import numpy as np
 import pytest
 import torch
 from torch.utils.data import DataLoader
 
+from ldb_models.classes import DataLoaderOptions
+from ldb_models.classes.model_config_helper import get_model_config
+from ldb_models.classes.workload_runs import WorkloadRuns
+from ldb_models.training.dataset.dataset_creation import create_zeroshot_dataloader
 from ldb_models.training.dataset.query_batch_sampler import SeededEpochSampler
 from ldb_models.training.training.checkpoint import save_csv
 from ldb_models.training.training.metrics import QError
@@ -76,3 +82,46 @@ def test_save_csv_keeps_old_file_when_interrupted(tmp_path):
         save_csv([dict(a=2), dict(a=Boom())], str(path))
     assert list(csv.DictReader(open(path))) == [{"a": "1"}]
     assert list(tmp_path.glob("*_test_pred.csv")) == [path]
+
+
+P3 = Path("/mnt/labstore/SIGs/ML/learned_db/runs/parsed_plans3/imdb_scaled1")
+STATS = Path(
+    "/mnt/labstore/SIGs/ML/learned_db/feature_statistics/parsed_plans3_feature_statistics_v20260309.json"
+)
+
+
+def _bytes(batch):
+    _, features, labels, _ = batch
+    return [(k, features[k].numpy().tobytes()) for k in sorted(features)] + [
+        np.asarray(labels).tobytes()
+    ]
+
+
+@pytest.mark.skipif(not P3.exists() or not STATS.exists(), reason="labstore not mounted")
+@pytest.mark.parametrize(
+    "flag", [None, "prohibit_aggregation_node_at_root", "enforce_aggregation_node_at_root"]
+)
+def test_persistent_workers_see_unchanged_plans(flag):
+    """The collator changes plans in place in the aggregation modes; every epoch must still
+    get the same batches."""
+    config = get_model_config(
+        "pm-zeroshot-reproducible_message_passing",
+        dict(device="cpu", seed=SEED, version=0, num_workers=2, cap_training_samples=None),
+    )
+    if flag is not None:
+        config = attrs.evolve(config, **{flag: True})
+    _, _, train, val, tests, _ = create_zeroshot_dataloader(
+        WorkloadRuns(
+            train_workload_runs=[P3 / "physical_operator.json"],
+            test_workload_runs=[P3 / "access_path_selection.json"],
+        ),
+        STATS,
+        config,
+        DataLoaderOptions(shuffle=True),
+    )
+    assert train.persistent_workers and val.persistent_workers and tests[0].num_workers == 1
+    for loader in (val, tests[0]):
+        first = [_bytes(b) for b in loader]
+        assert first and [_bytes(b) for b in loader] == first
+    n = [sum(len(b[2]) for b in train) for _ in range(3)]
+    assert n == [len(train.dataset)] * 3
