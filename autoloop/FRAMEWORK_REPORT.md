@@ -43,6 +43,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e027-startup-mask | 5 | 9 | 7 | 0 | 16 |
 | analyse-e028-startup-per-loop | 22 | 11 | 5 | 0 | 17 |
 | analyse-e029-operator-experts | 2 | 1 | 8 | 0 | 6 |
+| analyse-e026-child-attention-repl | 2 | 1 | 8 | 0 | 5 |
 
 ## Experiments
 
@@ -312,9 +313,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E022 changed the PO-index low-runtime slope from approximately zero to 0.40, but the first segment extended 733 -> 3,640 ms, residual rose 0.125 -> 0.392 dex, and a new 4,467-ms mass appeared. The tail correction rather than global calibration is the replication target.
 - **cause (step 3):** why: which input or training cause (subplex step 3) The nearest emitted causal measure changed Hash-Join propagated-card elasticity 0.199 -> 0.465 against 0.160 truth. E022 input-gap model q50/q90 is 7.065/1,180.8 versus oracle 1.100/10.185; missing-feature groups still carry 22.9% of runtime and JIT remains a regime marker. Attention changed existing child-message use, but calibration and seed st ...
 - **change:** Exact seed-10 replication of e022 on `agent/e026-child-attention-repl`: parent-conditioned convex attention replaces sum aggregation only on intra-plan child edges.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.8022110083696152
+- **verdict:** **Refuted as a PO-index replication.** Seed 10 scored 1.802 versus 1.615 for e022 seed 9 and 1.808 for the reference, with 2 better / 2 same / 3 worse benchmarks against the reference. The propagated-card causal proxy and removal of the dominant mass replicated, but the targeted Merge-vs-Hash regret and nonzero low-runtime slope did not. IMDB-200k q50 was 1.285, below the 1.751 guard. | preregiste ...
+- **what only subplex showed:** The score alone would make e026 look like a neutral replication. Subplex showed that the intended PO-index mechanism failed in a specific way: propagated-card sensitivity replicated but stayed over-calibrated, the dominant mass stayed removed, the low-runtime slope returned to zero, and the two tail corrections responsible for e022's gain vanished. It also separated the stable AP tail benefit from ...
 
 ### e027-startup-mask
 
@@ -375,4 +376,34 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **score:** 1.618276396252626
 - **verdict:** **Inconclusive.** The seed-9 proxy improved score 1.808 -> 1.618 (-10.5%) and won/lost 5/2 benchmarks against the reference. The constraint enforced non-negative card response and partly raised lookup-card elasticity, but the registered JOB-complex Index-Scan curve crossed both refutation lines and JOB loop-vs-Hash loss missed its target. IMDB-200k q50 was 1.586 and passes the 1.751 guard. | predi ...
 - **what only subplex showed:** The score alone would rank e032 alongside the strongest structural proxies. Subplex showed that the hard monotonic guarantee really held and one elasticity entered its target, while also showing that the benchmark curve became flatter, its long bias more than doubled, and the JOB-complex gain came from a few favorable flips. It separated an architectural invariant from useful runtime calibration a ...
+
+### e033-sumo-baseline-proxy
+
+- **targeted (step 1):** Where selection fails is known from e000 and the reference rows on the leaderboard: JOB and JOB-complex (loop-vs-Hash decisive nodes, > 10x cardinality errors in 75-90 % of the picks) and AP Index-vs-Seq. The SUMO reference (PPV50-JIT, hint-idx data) scores 1.476 / JOB score 3.02, better than every Zero-Shot run so far.
+- **behaviour (step 2):** SUMO predicts every operator and sums them, with subplan supervision, so its step 2 curves should show less of the Zero-Shot floor and flat Index-Scan band. Compare tmp/step4 curves with e000 on the same subsets.
+- **cause (step 3):** The difference between SUMO and Zero-Shot is architecture and supervision (per-operator outputs, subplan loss, loop-aware featurisation), not input data: both see PostgreSQL estimates and the same training files.
+- **change:** None to the code: SUMO baseline config (pm-zs_sumo, SUMOBaselineModelConfig: subplan_weight 5, PostgresEstWithNumLoops) with the e000 recipe: workload_200k_s1 of the 19 training databases, parsed_plans3, 40 epochs, seed 9, reproducible message passing.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e034-complex-data
+
+- **targeted (step 1):** JOB and JOB-complex carry most of the avoidable loss. e000 (PostgreSQL cardinalities) is at 2.06 / 6.47, e020 (true cardinalities) at 1.33 / 1.87, both trained on workload_200k_s1 only.
+- **behaviour (step 2):** Compare the step 2 curves with e000 and e020. The IMDB complex subplans that subplex uses are closer to this run's training distribution, so judge the curves on the benchmark subplans first.
+- **cause (step 3):** subplex workload_coverage: workload_200k_s1 has no LIKE, IN or IS NULL filter at all; complex_workload_200k_s1 has them (LIKE 24 %, IN 29 % of the queries) at about the same join cardinality error (16 % off by more than 10x).
+- **change:** Training data only: complex_workload_200k_s1 of the 19 training databases is added to the e000 recipe.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e035-complex-data-true-card
+
+- **targeted (step 1):** JOB and JOB-complex carry most of the avoidable loss. e000 (PostgreSQL cardinalities) is at 2.06 / 6.47, e020 (true cardinalities) at 1.33 / 1.87, both trained on workload_200k_s1 only.
+- **behaviour (step 2):** Compare the step 2 curves with e000 and e020. The IMDB complex subplans that subplex uses are closer to this run's training distribution, so judge the curves on the benchmark subplans first.
+- **cause (step 3):** subplex workload_coverage: workload_200k_s1 has no LIKE, IN or IS NULL filter at all; complex_workload_200k_s1 has them (LIKE 24 %, IN 29 % of the queries) at about the same join cardinality error (16 % off by more than 10x).
+- **change:** Training data only: complex_workload_200k_s1 of the 19 training databases is added to the e020 recipe (true cardinalities in training and test; diagnostic, not a candidate).
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
 
