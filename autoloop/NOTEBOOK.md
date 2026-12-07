@@ -406,3 +406,7 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 ## Harness problem
 - e034 subplex `step3-input-gap:subplex_complex_workload_200k_s1` failed, so the decoded-input control and complete causal analysis are unavailable.
 - Error in `stages_status.json`: `KeyError: 'feature_statistics'` from `subplex/model_input/families.py` during `extract_model_input`; no workaround was attempted.
+
+## Harness problem
+- e035 subplex `step3-input-gap:subplex_complex_workload_200k_s1` failed, so the required decoded-input control and complete causal analysis are unavailable.
+- Error in `stages_status.json`: `KeyError: 'feature_statistics'` from `subplex/model_input/families.py` during `extract_model_input`; no workaround was attempted.
