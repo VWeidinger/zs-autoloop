@@ -410,3 +410,7 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 ## Harness problem
 - e035 subplex `step3-input-gap:subplex_complex_workload_200k_s1` failed, so the required decoded-input control and complete causal analysis are unavailable.
 - Error in `stages_status.json`: `KeyError: 'feature_statistics'` from `subplex/model_input/families.py` during `extract_model_input`; no workaround was attempted.
+
+## Harness problem
+- Round 7 PLAN recheck: e034--e037 still have failed `step3-input-gap:subplex_complex_workload_200k_s1` stages and no `input_gap.txt`.
+- Command: inspected each run's `stages_status.json`; all report `KeyError: 'feature_statistics'` in `subplex/model_input/families.py`. Per policy, no diagnosis or experiments were planned.
