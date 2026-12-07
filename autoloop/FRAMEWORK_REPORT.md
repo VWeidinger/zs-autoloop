@@ -50,6 +50,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e033-sumo-baseline-proxy | 3 | 5 | 3 | 1 | 6 |
 | analyse-e034-complex-data | 0 | 0 | 1 | 1 | 4 |
 | analyse-e035-complex-data-true-card | 0 | 0 | 1 | 0 | 4 |
+| plan-r7 | 0 | 0 | 1 | 0 | 3 |
 
 ## Experiments
 
