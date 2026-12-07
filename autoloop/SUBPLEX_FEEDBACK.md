@@ -140,3 +140,13 @@ ablate the new per-operator residual vectors at selected/optimal decisive nodes.
 that exports base and expert residual representations, disables one expert at a time, and recomputes
 rank margins aggregated by benchmark and decisive operator pair. This would identify which expert
 caused the PO Index-Nested-Loop gain, PO-index Merge-vs-Hash regression, and AP direction reversal.
+
+## 2026-12-07 ANALYSE e033-sumo-baseline-proxy
+
+SUMO annotation and steps 1-2 succeeded, but counterfactual loading reported that zero of 166 checkpoint
+tensors fit the reconstructed architecture, while decoded-input extraction failed because run metadata
+lacked `feature_statistics`. Add an integration fixture for a current `pm-zs_sumo` external checkpoint that
+runs annotation, counterfactual and input-gap end to end; persist the resolved feature-statistics path and
+the full SUMO config in the run manifest rather than reconstructing them from the model string. Also make
+the external-model return code/stage summary non-success when required step-3 sub-stages fail, since this run
+returned subplex code 0 despite both causal-input stages being unavailable.

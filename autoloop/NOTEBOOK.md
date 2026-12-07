@@ -393,3 +393,12 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 ## Harness problem
 - e036 subplex `step3-input-gap:subplex_complex_workload_200k_s1` failed, so the required decoded-input control and complete causal analysis are unavailable.
 - Error in `stages_status.json`: `KeyError: 'feature_statistics'` from `subplex/model_input/families.py` during `extract_model_input`; no workaround was attempted.
+
+## 2026-12-07 Round 6 / e033 SUMO baseline
+- Refuted: score 1.790 vs 1.804 e000 / 1.476 SUMO ref; JOB score 4.062 vs 3.655 / 3.023; q50 1.491 passes 1.751.
+- AP/AP-agg improved only 1.728/1.642 -> 1.689/1.623; JOB/JOB-cx worsened 2.065/6.469 -> 2.483/6.645.
+- Complex range use rose 30% -> 50% and the 98.82-ms floor vanished, but L1 worsened 0.219 -> 0.322 dex.
+- JOB/JOB-cx Index Scans stayed flat over 6+ decades; long bias worsened 4.4x/4.8x -> 5.6x/8.6x.
+- PO wrong picks fell 49 -> 20, but JOB-cx NL-vs-Hash regret rose 97.20 -> 179.02 s.
+- Architecture/subplan supervision is insufficient under e000 data; the strong SUMO reference needs its data/features/protocol.
+- Counterfactual loading and input-gap extraction failed; step 3 could not isolate architecture from loops, shuffle or warmup.
