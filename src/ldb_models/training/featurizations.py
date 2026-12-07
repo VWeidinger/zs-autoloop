@@ -291,6 +291,12 @@ class PostgresTrueCardDetail(Featurization):
     }
 
 
+class PostgresTrueCardWithIsIndexCond(PostgresTrueCardDetail):
+    """True-card training features plus the plan-time index-condition role."""
+
+    FILTER_FEATURES = ["operator", "is_index_cond"]
+
+
 class PostgresTrueCardMedium(Featurization):
     PLAN_FEATURES = ["act_card", "est_width", "op_name", "act_children_card"]
     FILTER_FEATURES = [
