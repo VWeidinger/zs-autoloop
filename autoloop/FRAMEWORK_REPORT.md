@@ -46,6 +46,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e026-child-attention-repl | 2 | 1 | 8 | 0 | 5 |
 | plan-r6 | 1 | 2 | 3 | 0 | 5 |
 | analyse-e037-true-card-index-cond | 0 | 0 | 1 | 0 | 4 |
+| analyse-e036-true-card-repl | 0 | 0 | 1 | 0 | 4 |
 
 ## Experiments
 
@@ -415,7 +416,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000's JOB/JOB-complex Index Scans are flat near 137 ms. E020 changes JOB Index Scans to slope 0.74 after 160 ms and reduces their long-scan bias from 4.4x to 1.55x under. JOB-complex remains harder: the Index-Scan curve has slope 0.247 and 1.22x long-scan underprediction (`e020-true-card-upper-s9/tmp/step4/.../curve.csv`). The seed-10 model  ...
 - **cause (step 3):** why: which input or training cause (subplex step 3) True-card supervision removes training-time PostgreSQL cardinality noise. The decisive-node concentration is much stronger than the population-wide card effect, explaining why it changes selection. The supervisor's deployable intervention then shows a separate training effect: even after restoring PostgreSQL test cards, e020 scores 1.603 versus e ...
 - **change:** Repeat the exact e020 plain-Zero-Shot recipe with seed 10 on branch `agent/e036-true-card-repl`, after merging current `main` so it uses the bitwise-equivalent faster loader. Train with `PostgresTrueCardDetail`. During analysis, report three tracks separately: true test cards (diagnostic), PostgreSQL test cards (fair SUMO/PG comparison), and MCV-corrected test cards (extra-statistics track).
-- **score:** -
+- **score:** 1.2919950009521308
 - **verdict:** -
 - **what only subplex showed:** -
 
