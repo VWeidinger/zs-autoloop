@@ -1,0 +1,15 @@
+import time, torch, os
+x = torch.zeros(1024, device="cuda:0")
+for _ in range(1000): x.add_(1)
+torch.cuda.synchronize()
+for n_threads in (None, 1):
+    if n_threads: torch.set_num_threads(n_threads)
+    t = time.perf_counter()
+    for _ in range(20000): x.add_(1)
+    torch.cuda.synchronize()
+    print(f"threads={torch.get_num_threads()}: {(time.perf_counter()-t)/20000*1e6:.1f} us per x.add_(1) launch", flush=True)
+y = torch.zeros(1024)
+t = time.perf_counter()
+for _ in range(20000): y.add_(1)
+print(f"cpu tensor add_: {(time.perf_counter()-t)/20000*1e6:.1f} us", flush=True)
+print("CUDA_LAUNCH_BLOCKING", os.environ.get("CUDA_LAUNCH_BLOCKING"), "governor", open("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor").read().strip() if os.path.exists("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor") else "n/a")

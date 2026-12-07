@@ -1,0 +1,15 @@
+# Human-written comparison run (2x2: PostgreSQL / true cardinalities x 200k / 200k + complex).
+id: e034-complex-data
+tier: proxy
+hypothesis: >-
+  Adding complex_workload_200k_s1 (LIKE, IN, IS NULL filters; +20 % plans) to the e000 recipe shows what the missing filter operators cost with PostgreSQL's cardinalities.
+branch: main
+model_type: pm-zeroshot-include_pg_opt_workloads-include_complex_workloads-reproducible_message_passing-epochs40
+statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.json
+plans_dir: runs/parsed_plans3
+workload_names: [workload_200k_s1, complex_workload_200k_s1]
+seeds: [9]
+version: 5
+gates:
+  - {epoch: 3, metric: train_loss, op: "<=", value: 1.0e+6}
+status: ready

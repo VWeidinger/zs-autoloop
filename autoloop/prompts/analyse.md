@@ -11,7 +11,18 @@ The harness has already run all three subplex steps on every run of this experim
 in {{subplex_root}}/<run_id>/, described in brief section 9:
 - step 1: report/summary.json, decisive_<b>.csv, flips_<b>.csv, compare_*.csv
 - step 2: tmp/step4/<run_id>/subplex_<benchmark>/ and the complex-workload curve
-- step 3: tmp/step6/counterfactual/<run_id>/<dataset>/
+- step 3, inputs the model uses: tmp/step6/counterfactual/<run_id>/<dataset>/ (elasticities)
+- step 3, inputs the model never sees: tmp/step4/<run_id>/subplex_complex_workload_200k_s1/feature_gap.txt
+  (raw EXPLAIN ANALYZE keys the parser drops: hash spills, sort to disk, peak memory, startup, JIT, ...;
+  verdicts "missing input" / "derivable" (a modelling gap) / "regime marker" / "no effect"), plus shape.txt
+  and watchlist.txt
+- step 3, against the model's real input: tmp/step5/<run_id>/subplex_complex_workload_200k_s1/input_gap.txt
+  (input limit vs model limit per input resolution; keys that vary among identical inputs; response to the
+  statistics the model receives)
+- step 3, filter predicates: tmp/step7/filter_check/filter_check.txt (what a LIKE, IN or comparison costs per row,
+  measured against the model; error by filter operator and column type on the same tables)
+- stages_status.json says which of these step 3 stages ran or failed (a failure in the run's own model code
+  is a finding: report it)
 The reference models are in {{subplex_root}}/_reference/. The parent run, if any, is in its own folder.
 
 Do this:

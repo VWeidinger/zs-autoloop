@@ -1,0 +1,32 @@
+{
+ "runs": {
+  "e005-loop-feature-s9": {
+   "status": "killed",
+   "kill_reason": "gate job_ratio_mean <= 2.656 at epoch 20 missed (value 3.541)",
+   "score": null,
+   "subplex": {
+    "returncode": 0,
+    "summary": "/mnt/labstore/vweidinger/agent_zs-autoloop/subplex/e005-loop-feature-s9/report/summary.json",
+    "log": "/mnt/labstore/vweidinger/agent_zs-autoloop/subplex/e005-loop-feature-s9/analysis.log"
+   }
+  }
+ },
+ "score_mean_over_seeds": null,
+ "ratio_mean_over_seeds": {},
+ "reference": {
+  "name": "pm-zeroshot-pg_opt (pp3)",
+  "ratio": {
+   "access_path_selection": 1.5067,
+   "access_path_selection_with_aggregate": 1.4728,
+   "physical_operator": 1.1858,
+   "physical_operator_w_idx": 1.3668,
+   "join_order": 1.0766,
+   "job_w_optimal_w_idxs": 2.3526,
+   "job_complex_w_optimal_w_idxs": 6.928
+  },
+  "imdb_200k_median_qerror": 1.251
+ },
+ "guard_ok": {
+  "e005-loop-feature-s9": null
+ }
+}

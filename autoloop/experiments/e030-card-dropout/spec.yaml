@@ -1,0 +1,20 @@
+id: e030-card-dropout
+tier: proxy
+parent: null
+hypothesis: >-
+  Moderate training-only cardinality dropout should preserve PG's useful signal while teaching a
+  statistics-based fallback for the >10x-error decisive tails.
+branch: agent/e030-card-dropout
+model_type: pm-zeroshot-include_pg_opt_workloads-card_feature_dropout0.2-reproducible_message_passing-epochs40
+statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.json
+plans_dir: runs/parsed_plans3
+workload_names: [workload_200k_s1]
+train_workloads: []
+seeds: [9]
+version: 5
+extra_args: []
+gates:
+  - {epoch: 3, metric: train_loss, op: "<=", value: 1.0e+6}
+  - {epoch: 20, metric: val_q50, op: "<=", value: 5.0}
+  - {epoch: 20, metric: job_ratio_mean, op: "<=", ref: zs-pg_opt_pp3, factor: 1.60}
+status: ready

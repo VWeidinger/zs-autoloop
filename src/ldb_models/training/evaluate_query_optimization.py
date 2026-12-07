@@ -599,29 +599,21 @@ def evaluate_access_path_selection(
         ]
         y_winner = [sel_winners[sel] for sel in x_sel]
 
-        plt.close()
-        plt.plot(x_sel, y_seq, label="SeqScan")
-        plt.plot(x_idx_sel, y_idx, label="IndexScan")
+        # one plot per column takes too much storage to log it per epoch
+        if not is_per_epoch:
+            plt.close()
+            plt.plot(x_sel, y_seq, label="SeqScan")
+            plt.plot(x_idx_sel, y_idx, label="IndexScan")
 
-        # add x for each winner
-        plt.scatter(x_sel, y_winner, color="red", marker="x")
-        plt.xlabel("Selectivity")
-        plt.ylabel("Runtime (s)")
-        plt.legend()
-        plt.title(f"{table_name}.{col_name}")
-        plt.show()
+            # add x for each winner
+            plt.scatter(x_sel, y_winner, color="red", marker="x")
+            plt.xlabel("Selectivity")
+            plt.ylabel("Runtime (s)")
+            plt.legend()
+            plt.title(f"{table_name}.{col_name}")
+            plt.show()
 
-        if wandb_run:
-            # log to wandb
-            if is_per_epoch:
-                # do not log per epoch - takes too much storage
-                pass
-                # wandb_run.log(
-                #     {f"{prefix}/col_plots/{table_name}.{col_name}": wandb.Image(plt, file_type="jpg")},
-                #     step=epoch,
-                #     commit=False,
-                # )
-            else:
+            if wandb_run:
                 _log_without_step_increment(
                     wandb_run,
                     {f"{prefix}/col_plots/{table_name}.{col_name}": wandb.Image(plt)},

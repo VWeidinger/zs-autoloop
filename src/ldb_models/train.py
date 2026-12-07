@@ -57,8 +57,6 @@ def train_model(
         epoch_stats.update(epoch=epoch + epoch_offset, train_w_rank=train_w_rank_model)
         epoch_start_time: float = time.perf_counter()
 
-        wandb_plots_dict = dict() if wandb_run is not None else None
-
         any_best_metric = False
         train_epoch(
             epoch_stats=epoch_stats,
@@ -86,7 +84,6 @@ def train_model(
             prediction_bounder=prediction_bounder,
             log_prefix="epoch_val",
             model_config=config,
-            wandb_plots_dict=wandb_plots_dict,
         )
         any_best_metric = any_best_metric or new_best_metric_seen
 
@@ -109,6 +106,9 @@ def train_model(
             load_best_checkpoint=False,
             log_prefix="epoch_test",
             is_per_epoch=True,
+            # If the run dies, the prediction files on disk are those of the best epoch so far,
+            # the same model the final test would have used.
+            save_predictions=any_best_metric,
         )
 
         # See if we can already stop the training
@@ -155,7 +155,6 @@ def train_model(
 
         if wandb_run:
             wandb_run.log(epoch_stats, step=epoch)
-            # wandb_run.log(wandb_plots_dict, step=epoch) # do not log plots per epoch
 
         if (
             hasattr(config, "online_hard_example_mining")

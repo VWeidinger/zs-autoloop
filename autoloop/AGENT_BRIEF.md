@@ -53,6 +53,18 @@ differences under about 5% in score as noise until a second seed agrees.
 
 ## 3. Reference numbers
 
+**The bar (2026-12-04): PostgreSQL and SUMO, not e000.** LEADERBOARD.md carries fixed rows on exactly the harness's
+query set (`autoloop/baselines/comparison.json`):
+- PostgreSQL's own picks: score 1.616, JOB score 4.53, 3120 s picked.
+- SUMO reference (PPV50-JIT, hint-idx data, 20 epochs): score 1.476, JOB score 3.02, 2986 s.
+
+Our best runs so far are at about 1.55 / JOB score 3.2-3.5 / 2980 s. Besides the score, the leaderboard shows:
+- JOB score (geo-mean of JOB and JOB-complex, where the hard picks are);
+- picked seconds and "vs PG" (summed runtime of the picked plans);
+- "beats PG" (benchmarks better than PostgreSQL by > 2 %).
+
+A fair SUMO run with the e000 recipe is queued as e033-sumo-baseline-proxy.
+
 **Per benchmark (ratio = selected / optimal).** These come from subplex, on the full candidate sets.
 parsed_plans3 and parsed_plans50 use the same candidates here, so all rows compare directly. File:
 `autoloop/baselines/reference_eval.json`.
@@ -129,6 +141,7 @@ plus imdb):
 | `physical_operator(_w_idx)` | PO benchmark | tpc_h (+ imdb = test) |
 
 - `parsed_plans_stratified3`, `augmented_plans3` and `json*` variants exist too.
+- `/mnt/labstore/vweidinger/subplex/learned_db/runs/parsed_plans3_aug/` and `parsed_plans50_aug/`: copies of the training workloads (`workload_200k_s1`, complex, full_qo complex) with extra per-node fields from the raw plans (startup cost and time, join type, hash batches, sort method, memory, cache counters). Same plans and labels. Field list and the loop convention are in the `README.md` there.
 - `/mnt/labstore/vweidinger/subplex/learned_db/runs/parsed_plans50/` has the same with JIT fields. These need `parsed_plans_version=50` / `use_jit_features`; this branch already contains the JIT featurization.
 - In a spec, list workload *names* (`workload_names`) plus a `plans_dir`. The harness expands them over all non-IMDB databases.
 
@@ -151,14 +164,15 @@ it is a good early experiment, because it unlocks honest checkpoint selection.
 ## 8. How to run an experiment
 
 1. **Diagnose, then target.** Choose ONE failure mode from the subplex diagnosis (section 9). Write `autoloop/experiments/<id>/hypothesis.md` from `autoloop/experiments/_template/hypothesis.md`, with the three framework steps, the change, and the predicted framework change.
-2. Implement the change in a git worktree: `git worktree add worktrees/<id> -b agent/<id> main`. Commit it there. Keep changes small and behind config flags so the baseline is unaffected.
+2. Implement the change in a git worktree: `git worktree add worktrees/<id> -b agent/<id> main`. Commit it there. Keep every change behind a config flag so the baseline is unaffected. Changes may be large (new layers, message passing, encodings, readouts, data selection) when the diagnosis calls for it, as long as the model stays in a family subplex can analyse.
 3. Smoke-test on CPU in the worktree. Use a tiny `--cap_training_samples`, 1 epoch, ≤ 10 min, and write into `/mnt/labstore/vweidinger/agent_zs-autoloop/scratch/`.
 4. Write `autoloop/experiments/<id>/spec.yaml` from `autoloop/experiments/_template/spec.yaml`, with `branch: agent/<id>` and `status: ready`. Run `python -m autoloop.harness validate autoloop/experiments/<id>/spec.yaml`.
 5. Add **gates**, your own early-abort predictions. Example: "by epoch 15, `job_ratio_mean` ≤ 1.1 × the reference at epoch 15". Missing a gate kills the run, so be honest but not reckless.
    - Gate metrics: `train_loss`, `val_q50`, `val_spearman`, `imdb_q50`, `job_light_ratio`, `job_ratio`, `job_complex_ratio`, `job_ratio_mean`, `job_selected_sum`, or any raw wandb key.
 6. **Tiers.**
-   - `proxy`: ≤ 40 epochs, 1 seed, about 2–4 h. Use it to rank ideas.
-   - `full`: ≤ 200 epochs, ≤ 2 seeds, about 9 h. Only promote a proxy that beat the baseline proxy, and set `parent: <proxy id>`.
+   - `proxy`: ≤ 40 epochs, 1 seed, measured 4.5–6.5 h with the old data loading, about 2–3 h since the 2026-12-07 speed-ups on `main` (structural changes can be slower: child attention took 13 h). Use it to rank ideas.
+   - `full`: ≤ 200 epochs, ≤ 2 seeds, 9 h or more. Only promote a proxy that beat the baseline proxy, and set `parent: <proxy id>`. Promotion is your decision in a later PLAN: a new experiment id, `tier: full`, the proxy's code.
+   - **Carry-over:** a round does not wait for full runs, or for proxies whose epoch speed projects more than 8 h. They keep running and keep their GPU. The harness analyses them as soon as they end, in whatever round that is. Your PLAN prompt lists them under "Still running from earlier rounds": do not plan them again, and expect fewer free GPUs until they finish. So full runs and slow structural runs no longer hold up the loop.
 7. Commit the experiment folder on `main` ("e00X: hypothesis + spec").
 
 After a run, the harness writes `autoloop/experiments/<id>/result.json` and runs subplex steps 1–3 on it. The driver then asks you
@@ -173,7 +187,7 @@ three steps. The code folder names do not match the step numbers; the mapping is
 |---|---|---|---|---|
 | **1 – where** | Which picks fail, per benchmark, and at which node of the plan is the pick decided wrongly? | `step1.benchmark_selection` | yes | `report/summary.json`, `decisive_<b>.csv`, `critical_<b>.csv`, `flips_<b>.csv`, `compare_<b>_worst<k>_*.csv` |
 | **2 – what** | How does the model behave on those subplans: which slices are under- or over-estimated, and by how much, along the runtime curve? | `step4` (curve, emm, recalibration, diagnose) | yes: curve for each benchmark's subplans and IMDB complex | `tmp/step4/<run>/subplex_<benchmark>/`, `tmp/step4/<run>/subplex_complex_workload_200k_s1/` |
-| **3 – why** | Which input or training cause drives it: elasticities to est_card / table size / operator, missing training support, feature scaling? | `step6.counterfactual` (also step5 input gap, step6 surrogate, step7 training evidence) | yes: counterfactual on IMDB complex | `tmp/step6/counterfactual/<run>/subplex_complex_workload_200k_s1/` |
+| **3 – why** | Which input or training cause drives it: elasticities to est_card / table size / operator, inputs the model never receives, missing training support, feature scaling? | `step6.counterfactual`, `step4.diagnose --gap` (missing features), `step5.input_gap` (real input); also step6 surrogate, step7 training evidence | yes: counterfactual, missing-feature scan and input gap on IMDB complex | `tmp/step6/counterfactual/<run>/subplex_complex_workload_200k_s1/`, `tmp/step4/<run>/subplex_complex_workload_200k_s1/feature_gap.txt`, `tmp/step5/<run>/subplex_complex_workload_200k_s1/input_gap.txt`, `stages_status.json` |
 
 `<run>` = `/mnt/labstore/vweidinger/agent_zs-autoloop/subplex/<run_id>/`. The same analysis exists for
 the reference models in `.../subplex/_reference/{ref-zs-pg_opt, ref-zs-ppv50-jit, ref-sumo-ppv50-jit}/`
@@ -187,6 +201,25 @@ the reference models in `.../subplex/_reference/{ref-zs-pg_opt, ref-zs-ppv50-jit
   - Access path: lost mainly on "Index Scan vs Seq Scan" (74 s). The Index Scan is under-estimated by 0.21 dex, with no cardinality error, so this is a model bias.
   - JOB and JOB-complex: "(Index) Nested Loop vs Hash Join". The selected side is under-estimated by up to 1.4 dex, with cardinality errors > 10× in 83–90% of the picks, so this is driven by cardinality estimates.
   - Physical operator with indexes: "Merge Join vs Hash Join".
+
+**Step 3, the inputs the model never sees.** The parsed plans keep only part of PostgreSQL's EXPLAIN
+ANALYZE output; the raw plan of every IMDB subplan is joined by `subplan_id` (unparsed map). Two scans run on
+every run:
+- `feature_gap.txt` (missing-feature scan): among nodes the model cannot tell apart (same operator, table,
+  index, subtree shape, est_card and pg_cost bin), which raw keys still separate the runtimes, and how much
+  error they explain (`runtime_at_risk`). Verdicts: **missing input** (the information is not in the model's
+  features: a new input is needed), **derivable** (it follows from features the model has, e.g. a hash spill
+  from est rows x width vs work_mem: the model failed to learn it, a modelling or training-support gap),
+  **regime marker** (marks a different regime such as JIT, rather than causing the error), **no effect**.
+  For the baseline e000 the top candidates are JIT (`jit_present`, `jit_total_ms`), `Parent Relationship`,
+  `hash_spill` / `hash_batches` (derivable) and `jit_paid_here`.
+- `input_gap.txt` (step5): the same question against the model's *decoded* input. The leave-one-out oracle per
+  input resolution says whether the input is the limit (oracle close to the model) or the model is (model
+  far above the oracle); "response" says whether the model over-reacts to or ignores statistics it receives.
+- Keys only known after execution (Hash Batches, Sort Space Type, Peak Memory Usage, Actual Startup Time,
+  rows removed, JIT timings) are labelled `runtime` and must never become model inputs. They are for
+  diagnosis, data selection and auxiliary targets. Keys known at planning time (Startup Cost, Join Type,
+  Inner Unique, aggregate Strategy, planned hash batches) may become inputs.
 
 **Step 3 on the training data (step 7)** goes from an IMDB failure back to the training set: are there labelled
 training examples like the failing subplans, do the training databases agree with IMDB, and is it noise.
@@ -203,6 +236,8 @@ export SUBPLEX_TMP_DIR=$R/tmp          # all subplex output stays in your area
 uv run --frozen python -m subplex.step4.emm      --model <run_id> --dataset subplex_job_w_optimal_w_idxs --subplans-dir $R/annotate_subplans
 uv run --frozen python -m subplex.step4.recalibration --run <run_id>=$R/annotate_subplans --dataset subplex_complex_workload_200k_s1
 uv run --frozen python -m subplex.step4.diagnose --model <run_id> --dataset subplex_complex_workload_200k_s1 --subplans-dir $R/annotate_subplans
+# step 3, missing features: the harness already ran it (feature_gap.txt). To re-run with other options:
+#   ... step4.diagnose --gap --unparsed-map-dir /mnt/labstore/vweidinger/subplex/learned_db/subplex/unparsed_map_jit ...
 # step 1 again, against another reference (no GPU)
 uv run --frozen python -m subplex.external_model --name <run_id> --architecture <model_type> \
     --model-dir /mnt/labstore/vweidinger/agent_zs-autoloop/models/<run_id> --out-root $R --stages report \

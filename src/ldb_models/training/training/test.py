@@ -38,6 +38,7 @@ def test_model(
     log_prefix: str = "test",
     is_per_epoch: bool = False,
     quick_run: bool = False,
+    save_predictions: bool = True,
 ):
     # initialize variables for aggregated reporting across all experiments
     job_total_selected_runtime = -1
@@ -74,7 +75,10 @@ def test_model(
             for test_path, test_loader in zip(test_csv_paths, test_loaders):
                 print(f"Starting validation for {test_path}")
                 test_stats = dict()
-                wandb_plots_dict = dict() if wandb_run is not None else None
+                # the q-error plots are only logged by the final test
+                wandb_plots_dict = (
+                    dict() if wandb_run is not None and not is_per_epoch else None
+                )
 
                 _, predictions_dict = validate_model(
                     val_loader=test_loader,
@@ -94,6 +98,7 @@ def test_model(
                     show_best_seen=False,  # do not show - it was computed during val i.e. not relevant
                     model_config=config,
                     quick_run=quick_run,
+                    save_predictions=save_predictions,
                 )
 
                 # extract filename from path

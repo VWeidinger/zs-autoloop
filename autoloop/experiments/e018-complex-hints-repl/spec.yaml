@@ -1,0 +1,20 @@
+id: e018-complex-hints-repl
+tier: proxy
+parent: e007-complex-hints
+hypothesis: >-
+  E007's 1.570 score came from AP/PO rather than its intended JOB-complex mechanism; seed 10 tests
+  whether those gains and the failed lookup response are reproducible.
+branch: agent/e018-complex-hints-repl
+model_type: pm-zeroshot-include_pg_opt_workloads-include_complex_ranking_workloads-reproducible_message_passing-epochs40
+statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.json
+plans_dir: runs/parsed_plans3
+workload_names: [workload_200k_s1, full_qo_complex_workload_200k_s1]
+train_workloads: []
+seeds: [10]
+version: 5
+extra_args: []
+gates:
+  - {epoch: 3, metric: train_loss, op: "<=", value: 1.0e+6}
+  - {epoch: 20, metric: val_q50, op: "<=", value: 3.0}
+  - {epoch: 20, metric: job_ratio_mean, op: "<=", ref: zs-pg_opt_pp3, factor: 1.40}
+status: ready

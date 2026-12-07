@@ -49,6 +49,17 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Gate JOB-mean 3.238>2.869 was right: scan-only labels fix standalone AP but worsen loop underestimation in complex contexts.
 - Next: do not promote scan hints alone; retain the supervision finding but require context-safe operator/subplan supervision.
 
+## 2026-12-02 Round 1 / e005 loop feature
+- Killed at ep20: JOB-mean 3.541 > 2.656; full-candidate JOB/JOB-cx worsened 2.354->3.391 / 6.931->8.565, so the gate was right.
+- Lookup loop elasticity became wrong-sign: Index Scan -0.508 vs +0.569 true; Index Only Scan -0.744 vs +0.615 true.
+- JOB/JOB-cx loop-vs-Hash loss rose 119.19->185.31 s / 224.94->290.69 s; Nested Loop underprediction rose 8.4x->11.8x.
+- Index Scan plateau stayed 0.024--34,368 ms; exposing raw `est_loops` did not teach loop cost under root-only QLoss.
+- AP/PO gains gave a nominal 1.724 score, but target failure refutes the idea; q50 1.281 passes the 1.751 guard.
+- Next: do not promote raw loops alone; pair loop structure only after supervision/scaling establishes positive elasticity.
+
+## Harness problem
+- `python -m autoloop.harness leaderboard` failed writing `autoloop/LEADERBOARD.md`: `PermissionError: [Errno 13] Permission denied`; no workaround was attempted.
+
 ## 2026-12-02 Round 1 / e000 baseline proxy
 - Score matched the reference, 1.808->1.804 (-0.2%), but cancelled 4 better / 3 worse benchmarks; q50 1.303 passes the 1.751 guard.
 - AP/AP-agg worsened 1.507/1.473->1.728/1.642; Index-vs-Seq regret rose 138.06/108.23->206.39/209.59 s.
@@ -71,3 +82,291 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - JOB-cx long-Index-Scan bias worsened 4.4x->5.2x under; input resolution alone did not teach correct magnitude/context.
 - PO/PO-idx gains yielded score 1.808->1.755 (-2.9%, below noise); q50 1.189 passes the 1.751 guard.
 - Refuted: do not promote log cards alone; add context-aware supervision before combining cardinality/loop features.
+
+## 2026-12-02 Round 2 diagnosis
+- JOB: 82/108 wrong; INL/NL-vs-Hash loses 69.67+49.52 s, 75.6% decisive nodes have >10x card error; e000 Index Scans stay flat ~136 ms across 0.003--9,749 ms and underpredict long scans 4.4x.
+- JOB-cx: 21 wrong; loop-vs-Hash loses 123.75+101.19 s, selected error -0.941 dex and 90.5% >10x card error; e000 long subplans are 5.4x under and Index Scans flat ~136 ms across 0.024--34,368 ms.
+- AP: 95 wrong and Index-vs-Seq loses 138.06 s with 0% >10x card error; scan hints cut this to 64.49 s, but raised JOB-cx loop-vs-Hash to 283.50 s, isolating missing context-safe supervision.
+- PO-idx: 64 wrong and Merge-vs-Hash loses 47.40 s with only 4.7% >10x card error; this is model bias, not cardinality error.
+- Causes: lookup est-card elasticity is 0.054/0.021 vs 0.432/0.390 true; pg-cost elasticity is 0 vs 0.497 (Index Scan) / 0.759 (INL); at T2-d4 only 1.7% have labelled twins while 37.7% have unlabelled-only twins carrying 73.8% SSE.
+- Output statistics are unstable (Index-Scan n_distinct elasticity -0.076 to +0.720 vs -0.044 true); raw loops and log cards failed to teach the right response, so round 2 tests supervision, ranking, and existing optimizer/index signals separately.
+
+## 2026-12-02 Round 2 plan
+- Six seed-9 proxies, zero full runs: no round-1 result earned promotion above the 5% noise/trade-off bar.
+- e006 adds full hinted roots for JOB loop context; target loop-vs-Hash regret 108.46 -> <85 s.
+- e007 adds complex-QO candidate roots for JOB-cx; target loop-vs-Hash regret 182.19 -> <140 s.
+- e008 adds within-SQL Lambda ranking to e006 data; target JOB wrong picks 90 -> <75 and regret <80 s.
+- e009 adds pg_cost only; target PO-idx top-two regret 28.17 -> <20 s and pg-cost elasticity >0.30/0.40.
+- e010 lowers confirmed subtree supervision from x10 to x1; target AP regret <120 s without JOB-cx regret >270 s.
+- e011 adds index-condition role only; target AP Index-vs-Seq regret 206.39 -> <140 s and lookup elasticity >0.15.
+
+## 2026-12-02 Round 2 / e009 pg cost
+- Killed at ep20: JOB-mean 3.288 > 2.975; full-candidate checkpoint mean 3.289 vs e000 3.231, so the gate was right.
+- Pg-cost elasticity stayed 0.000006/0.016 for Index Scan/INL vs truth 0.495/0.759; the model ignored the added input.
+- PO-idx slope fell 0.05->0.01; its 0.1--192 ms plateau remained and ratio worsened 1.222->1.325 vs e000.
+- Named Hash-INL + Merge-Hash loss fell 28.17->17.10 s, but new aggregate-root loss was 61.62 s; wrong picks fell 51->37.
+- Nominal score 1.593 (6/1 vs reference), q50 1.195 passes 1.751, but gains lacked the predicted cause and are inconclusive.
+- Do not promote pg_cost alone; require supervision or an auxiliary constraint that measurably makes the model use optimizer cost.
+
+## 2026-12-02 Round 2 / e010 subplan weight 1
+- Confirmed proxy: score 1.808->1.633 (-9.7%), 7/0 vs reference; q50 1.247 passes the 1.751 guard.
+- AP Index-vs-Seq regret fell 138.06->74.65 s; JOB-cx loop-vs-Hash fell 224.94->165.06 s.
+- JOB-cx floor mass fell 11.8% e000->2.7%; Seq-Scan size elasticity rose 0.381->0.588 (truth 0.587).
+- AP wrong picks rose 95->116 and JOB-cx curve residual worsened 0.258->0.518 dex: gains target costly tails, not global calibration.
+- Index/IOS size elasticity still over-reacts at 0.720/0.681 vs 0.355/0.282 true.
+- Next: replicate weight 1 before promotion or combination; require the decisive-regret gain to survive another seed.
+
+## 2026-12-02 Round 2 / e011 index condition
+- Nominal score improved 1.808->1.546 (-14.5%), 7/0; q50 1.268 passes the 1.751 guard.
+- AP Index-vs-Seq regret fell 206.39 e000 / 138.06 ref ->39.53 s; AP ratio 1.728->1.168.
+- The 4.4x long Index-Scan bias band disappeared, but its 0.003--9,749 ms plateau stayed ~136->134 ms and effect worsened 13.2x->16.8x.
+- Lookup Index/IOS est-card elasticity moved 0.054/0.021->0.085/0.012 vs 0.432/0.390 true, missing both causal targets.
+- Verdict: inconclusive; costly tails moved, but not through the named cardinality-response cause.
+- Step 3 needs a direct `is_index_cond` toggle; replicate before promotion or combination.
+
+## 2026-12-02 Round 2 / e007 complex hints
+- Nominal score improved 1.808->1.570 (-13.2%), 6/1; q50 1.196 passes the 1.751 guard.
+- Target JOB-cx loop-vs-Hash regret worsened 182.19->188.18 s and ratio 6.469->6.645 vs e000.
+- Long-subplan underprediction worsened 5.4x->5.8x, crossing the preset >5.5x refutation threshold.
+- Lookup Index/IOS est-card elasticity moved 0.054/0.021->0.130/0.001 vs 0.432/0.390 truth; both targets missed.
+- AP Index-vs-Seq regret collapsed 206.39->4.21 s; the score gain came from AP/PO, not the named JOB-cx cause.
+- Inconclusive: do not promote complex roots alone; root labels changed margins without teaching loop-tail response.
+
+## 2026-12-02 Round 2 / e006 hint context
+- Score improved 1.804->1.703 (-5.6%), 6/1 vs reference; q50 1.277 passes the 1.751 guard.
+- JOB loop-vs-Hash regret moved only 108.46->104.49 s (target <85); ratio worsened 2.065->2.288 vs e000.
+- Long Index-Scan underprediction moved 4.4x->3.9x (target <3x); the plateau rose ~136->345 ms.
+- Lookup Index-Scan est-card elasticity regressed 0.054->0.0069 vs 0.432 true, crossing the refutation threshold.
+- JOB-cx ratio/regret worsened 6.469->8.560 / 182.19->245.81 s; AP/PO gains caused the nominal score gain.
+- Inconclusive: complete hinted roots change margins but do not teach context-safe lookup/loop response; do not promote alone.
+
+## 2026-12-03 Round 2 / e008 rank hints
+- Refuted: score 1.808->1.818, 4/3 vs reference; same-data e006 scored 1.703.
+- JOB wrong picks improved 90->67, but total regret rose 165.42->369.98 s and ratio 2.065->3.382.
+- Versus e000, 43 JOB choices improved and 46 worsened for +204.56 s; picks ranked >10th rose 14->34.
+- IMDB q50 rose 1.303->2.276, violating the 1.751 guard.
+- Subplex steps 1-3 were unavailable for `pm-zs_rank`, so scan shape and Hash/loop cause are unassessable.
+- Do not promote; put future ranking loss behind a supported plain-Zero-Shot flag.
+
+## 2026-12-03 Round 3 diagnosis
+- JOB/JOB-cx: ref loop-vs-Hash loses 119.19/224.94 s with 75.6/90.5% >10x card error; e010 still loses 90.76/165.06 s, and cx Index Scans compress slope to 0.44 over 113--34,368 ms.
+- AP: ref Index-vs-Seq loses 138.06 s with 0% >10x card error; the curve is flat at ~756 ms over 86--24,644 ms and 4.2x under on long scans, hence model/readout bias.
+- PO-idx: ref Merge-vs-Hash loses 47.40 s with 4.7% >10x card error; e010 still loses 37.10 s. Model relabel effect is 0.034/-0.002 dex vs -0.336 true.
+- Root support: e010 cuts score 9.7% and loop regret while moving Seq-Scan table elasticity 0.0002->0.588 (truth 0.587), but lookup table elasticity overshoots 0.873/0.902 vs 0.160/0.129.
+- Output stats: output-column n_distinct x10 moves 34.8% of ref predictions and 48.3% of e010 although truth is ~0; e010 Index Scans move 97.0%, exposing a distinct spurious-input failure.
+- Cause: labelled roots are only 1.7% of T2-d4 twins; unlabelled-only twins cover 37.7% and 73.8% SSE. Subplan supervision and aggregate-root removal address support; pruning addresses spurious output columns.
+
+## 2026-12-03 Round 3 plan
+- Six runs: e012 full seeds 10/11 plus four seed-9 proxies; 2 full runs, within the 6/3 caps.
+- e012 replicates explained e010 weight-1 supervision; require AP/JOB-cx regret <110/<220 s, Seq elasticity 0.40--0.80, and score <1.72 per seed.
+- e013 prunes unrealistic output columns; target n_distinct-x10 violations 34.8%-><25% and AP/PO-idx regret <110/<40 s.
+- e014 halves subtree weight; target lookup table elasticity 0.873->0.25--0.70 while keeping floor mass <8%.
+- e015 doubles subtree weight; target long-INL bias 5.9x-><4.8x and lookup loops+card elasticity >0.12/0.25.
+- e016 removes top aggregates; target AP floor mass 71.1%-><20% and Seq table elasticity 0.0002->0.35--0.75.
+- All changes are one-factor, plain-Zero-Shot/subplex-supported, CPU-smoked, validated, and gated at epoch 20.
+
+## 2026-12-03 Round 3 / e014 subplan weight 0.5
+- Refuted dose improvement: score 1.808->1.826, 3/3 vs reference; q50 1.214 passes the 1.751 guard.
+- Named cause moved: Seq/lookup-Index table elasticity changed 0.588/0.873 e010->0.538/0.589 (truth 0.587/0.160).
+- AP Index-vs-Seq regret regressed 74.65 e010 / 138.06 ref->193.16 s, crossing the >135 s refutation threshold.
+- JOB-cx loop-vs-Hash stayed improved at 164.41 s vs 224.94 ref, but scan+aggregate losses made its ratio 7.303.
+- Floor mass stayed low at 3.3%, while Index-Scan spread widened 3.3x->4.4x and crossed refutation.
+- Half weight calibrates aggregate elasticity but loses costly-tail separation; retain weight 1 pending seed replication.
+
+## 2026-12-03 Round 3 / e015 subplan weight 2
+- Refuted dose improvement: score 1.633 e010->1.743 (+6.8%), 4/3 vs ref; q50 1.246 passes 1.751.
+- JOB/JOB-cx loop-vs-Hash regret moved 90.76/165.06->117.20/90.55 s; only the cx target passed.
+- Long-INL bias improved 5.90x->4.67x under, but Index-Scan slope collapsed 0.444->0.105 (refuted).
+- Lookup Index/IOS loops+card elasticity moved 0.060/0.207->0.080/0.203 vs 0.569/0.615 true; cause missed.
+- AP Index-vs-Seq regret rose 74.65->205.76 s; one JOB-light tail lost 167.54 s.
+- Weight 2 trades two JOB-cx tail fixes for scan collapse; retain weight 1 pending seed replication.
+
+## 2026-12-03 Round 3 / e013 output-column pruning
+- Score improved 1.808->1.617 (-10.6%), 4/2/1; q50 1.226 passes 1.751, but JOB/JOB-light worsened 16.3/5.3%.
+- AP Index-vs-Seq regret fell 138.06->54.76 s while AP wrong picks rose 95->106; costly tails, not hit rate, drove AP 1.507->1.197.
+- AP changed from a flat 756-ms curve and 4.2x long-scan underprediction to slopes 0.73/1.47 and 2.2x overprediction.
+- PO-index steps 1-2 and all step 3 are missing: pruning asserted on an extracted Hash Join root with no required output column.
+- Inconclusive: the 34.8/55.2% n_distinct-violation cause has no after-value, so the score gain is not causally confirmed.
+- Next: add a flag-local empty-output fallback plus interior-join test, then rerun subplex before promotion or combination.
+
+## 2026-12-03 Round 3 / e016 skip top aggregate
+- Refuted standalone despite score 1.808->1.715 (-5.1%), 2/2/3; q50 1.400 passes 1.751.
+- Named cause moved: Seq-Scan table elasticity rose 0.0002->0.439 (truth 0.587); aggregate-wrap effect became exactly zero.
+- AP 741-ms mass disappeared (largest mass 4.8% at 1,023 ms); Index-vs-Seq regret fell 138.06->16.81 s.
+- JOB-cx Index Scans stayed flat over 0.024--34,368 ms at ~156 ms; loop-vs-Hash regret rose 224.94->251.66 s.
+- Root-token removal fixes standalone scan response but not nested loop context; JOB-cx/PO-index worsened 15.6/5.0%.
+- Do not promote alone; combine only after a context-preserving supervision mechanism is confirmed.
+
+## 2026-12-03 Round 3 / e012 weight-1 full replication
+- Refuted promotion: scores 1.831/1.891 vs 1.808 ref and 1.633 e010; mean 2/3, q50 1.220/1.217 passes 1.751.
+- AP Index-vs-Seq regret regressed 74.65 e010 / 138.06 ref->173.66/174.49 s; AP and AP-agg lost both seeds.
+- JOB-cx loop-vs-Hash regret was 200.85/321.97 s vs 224.94 ref; seed 11 crossed the >260 s refutation line.
+- Named mechanism replicated: dominant mass 4.1/2.7%, long-INL bias 5.6x/5.9x, Seq elasticity 0.448/0.525 (truth 0.587).
+- Aggregate curve/elasticity gains do not constrain rare AP and cardinality-miss loop tails across seeds.
+- Do not promote weight 1 alone; require cross-seed decisive-regret robustness from a context/cardinality fix.
+
+## 2026-12-03 Round 4 diagnosis
+- JOB/JOB-cx lose 119.19/224.94 s on loop-vs-Hash pairs; 75.6/90.5% of decisive nodes have >10x card error, splitting input error from AP/PO model bias.
+- E000 JOB/JOB-cx Index Scans stay ~136 ms over 0.003--9,749 / 0.024--34,368 ms and long scans are 4.4x/4.8x low; lookup est-card elasticity is 0.054 vs 0.432 true.
+- AP loses 138.06 s on Index-vs-Seq with 0% >10x card error; the reference is flat ~756 ms over 86--24,644 ms with 71.1% at 741 ms and 4.2x long-scan underprediction.
+- PO-idx loses 47.40 s on Merge-vs-Hash with 4.7% >10x card error; its curve is flat ~762 ms through 733 ms, so operator/message structure rather than cards is implicated.
+- Step 7: only 1.7% of complex T2-d4 twins are labelled while unlabelled-only twins carry 73.8% SSE; T2-d3 DB offsets span -0.303 to +0.286 dex (seznam/airline), a 3.88x label-scale conflict.
+
+## 2026-12-03 Round 4 plan
+- Eight proxy runs, no full runs: seed-10 replications e017/e018/e019 of e011/e007/e013; e020 true-card upper bound; four bold runs e021--e024.
+- E020 measures the cardinality-error share: target JOB/JOB-cx loop regret <90/<180 s while AP/PO-idx stay within 10%.
+- E021 positive per-operator sum readout targets the AP floor: mass <20%, Seq table elasticity >0.20, strong inversions <2%.
+- E022 parent-conditioned child attention targets PO-idx: low-runtime slope >0.10, plateau end <500 ms, Merge-vs-Hash regret <35 s.
+- E023 removes all cardinality-derived inputs and adds stable literal sketches: require one JOB benchmark's decisive regret to improve >15% and exact est-card invariance.
+- E024 drops opposite T2-d3 offset outliers seznam/airline: 165,025/1,489,029 subplans and 20,100 roots removed; sampled support remains 8/100 T2 and 93/100 T3 twins.
+- Structural/card-free CPU one-epoch smokes completed; e019 fallback test passed; all eight specs validate.
+
+## 2026-12-03 Round 4 / e019 output-column pruning replication
+- Score replicated at 1.545 vs 1.617 e013 / 1.808 ref; 6/0, q50 1.230 passes 1.751.
+- AP Index-vs-Seq regret was 138.06 ref / 54.76 e013 / 8.61 s e019; wrong picks 95/106/61.
+- AP changed from flat and 4.2x under to 2.2x over e013 / 3.1x over e019, narrowly missing within 3x.
+- N-distinct violations remain 34.8/55.2% ref with no after-value: pruning asserted on isolated counterfactual subplans.
+- Inconclusive: two-seed score/plateau benefit is real, but the named output-statistics cause is unverified.
+- Keep the idea; first make the flag handle extracted scan/join roots, then require complete counterfactual and gap stages.
+
+## 2026-12-03 Round 4 / e020 true-card upper bound
+- Diagnostic score 1.249 vs 1.808 (-30.9%), 6/0; q50 1.132 passes the 1.751 guard.
+- JOB/JOB-cx loop-vs-Hash regret fell 119.19/224.94 -> 20.49/21.51 s; wrong picks 82/21 -> 46/6.
+- Reference loop-vs-Hash failures supplied 95.26/210.39 s, 60/77% of the JOB/JOB-cx runtime gain.
+- Long Index-Scan bias fell 4.4/4.8x -> 1.55/1.22x under, but cx slope remains compressed at 0.247.
+- AP unexpectedly improved 26.9% with 0% >10x decisive card error, refuting the clean bias control.
+- Exact-input ambiguity fell 5.39% -> 1.60%, but complex-subplan model Q50 worsened 2.256 -> 3.194.
+- True cards confirm the JOB input-error ceiling; next target robust/card-free selectivity, not this oracle score.
+
+## Harness problem
+- `python -m autoloop.harness leaderboard` failed refreshing `autoloop/LEADERBOARD.md`.
+- Error: `PermissionError: [Errno 13] Permission denied`; no workaround was attempted.
+
+## 2026-12-03 Round 4 / e017 index-condition replication
+- Inconclusive: score replicated at 1.599 vs 1.546 e011 / 1.808 ref; 5/0, q50 1.224 passes 1.751.
+- AP Index-vs-Seq regret replicated at 39.25 s vs 39.53 e011 / 138.06 ref; AP ratio was 1.168 both seeds.
+- Predicted JOB long-Index-Scan correction failed: e011's absent bias returned at 4.5x under over 264--9,687 ms.
+- Lookup Index/IOS est-card elasticity fell 0.085/0.012 e011 -> 0.007/~0 vs 0.432/0.390 true; not the cause.
+- JOB-cx and PO regressed 16.4/6.9% vs e011, so only the AP tail effect is seed-stable.
+- Subplex cannot toggle `is_index_cond`; keep the candidate but require a direct margin intervention before combining it.
+
+## 2026-12-03 Round 4 / e018 complex-hints replication
+- Refuted replication: score 1.570->1.680 (+7.0%) but remains 6.9% below e000; 5/1, q50 1.245 passes 1.751.
+- AP regret rebounded 8.42->131.14 s (ref 143.95), crossing >100 s; 128 parent flips added 122.72 s.
+- JOB-cx loop-vs-Hash regret stayed bad at 188.18->201.19 s; ratio worsened 6.645->8.037.
+- Long-subplan bias worsened 5.8x->6.3x; the Index-Scan plateau stayed flat over 0.024--34,368 ms.
+- Lookup Index/IOS est-card elasticity collapsed 0.130/0.001->~0/~0 vs 0.432/0.390 truth.
+- Exact-input model/oracle q50 3.193/1.100 shows model use, not input resolution, is limiting; do not promote complex roots alone.
+
+## 2026-12-03 Round 4 / e021 operator sum
+- Confirmed seed-9 proxy: score 1.808->1.619 (-10.4%), 6/1; q50 1.242 passes 1.751, but replicate before promotion.
+- AP Index-vs-Seq regret fell 138.06->10.74 s and wrong picks 95->53; PO-idx Merge-vs-Hash moved only 47.40->41.63 s.
+- AP/PO-idx dominant mass fell 71.1/25.0%->4.7/5.6%; AP slope rose 0.001->0.937 and PO plateau ended at 78.8 vs 733 ms.
+- Seq table-size elasticity rose 0.0002->0.534 (truth 0.587); complex strong inversions fell 4.6%->0 and negative implied self 49.4%->0.25%.
+- Exact-input q50/q90 improved 2.256/3,624.5->2.127/242.8 with unchanged oracle 1.100/10.185: the readout used existing inputs better.
+- Lookup table elasticity overshot Index/IOS 0.915/1.006 vs 0.160/0.129 truth; complex curve L1 worsened 0.147->0.303 dex.
+- JOB-cx ratio worsened 6.928->7.371 and loop-vs-Hash regret 224.94->235.92 s; replicate, then constrain lookup response.
+
+## 2026-12-03 Round 4 / e023 card-free
+- Refuted: score 1.808->2.470, 1/6; q50 1.482 passes 1.751.
+- Est-card and propagated-card causal elasticities became exactly 0; JOB/JOB-cx wrong-card long-scan bias improved by 0.31/0.18 dex.
+- JOB/JOB-cx loop-vs-Hash regret rose 119.19/224.94->255.29/244.67 s; ratios rose 2.353/6.928->3.859/10.086.
+- Exact-input runtime spread rose 2.51x->8.11x; oracle q50/q90 worsened 1.100/10.185->1.178/38.502.
+- Omitted est_card still separated identical card-free inputs by 6.80x (partial R2 0.380); literal/statistics features did not replace it.
+- Keep PostgreSQL cards and target robust correction/direct selectivity supervision; do not replicate pure card-free.
+
+## 2026-12-03 Round 4 / e024 trim DB outliers
+- Refuted for selection: score 1.804 e000->1.831, 2/5 vs ref; q50 1.291 passes 1.751.
+- T2-d3 offset span fell 3.88x->1.993x; sampled Index-Scan T2-d4 support stayed 8/100 (0 labelled).
+- JOB/JOB-cx long-Index-Scan bias improved 4.4/4.8x->3.9/4.0x under, meeting both slice targets.
+- AP+PO-idx named regret rose 185.46->217.97 s (>200 refutation); it was 216.08 s in e000.
+- Exact-input model q50 worsened 2.256->2.824 with oracle fixed at 1.100; lookup card elasticity fell 0.054->0.00006.
+- DB conflict is real but whole-DB deletion is too coarse; next use stratification/reweighting with tail-support checks.
+
+## 2026-12-04 Round 4 / e022 child attention
+- Inconclusive proxy: score 1.808->1.615 (-10.7%), 4/1; q50 1.267 passes 1.751, but replicate before promotion.
+- PO-idx Merge-vs-Hash regret fell 47.40->27.00 s and ratio 1.367->1.284; wrong pair count rose 19->24.
+- PO-idx slope rose ~0->0.40, but the first segment extended 733->3,640 ms and residual 0.125->0.392 dex.
+- The 741-ms mass fell 25.0%->4.1%, replaced by a 4,467-ms mass; Seq Scans overpredict 9.4x.
+- Named table-count response lacks an after-value; child-card elasticity overshot 0.199->0.465 vs 0.160 truth.
+- JOB/AP/AP-agg improved, JOB-cx worsened 6.928->7.157; run seed 10 and instrument structure response.
+
+## 2026-12-04 Round 5 diagnosis
+- JOB/JOB-cx loop-vs-Hash loses 119.19/224.94 s and 75.6/90.5% of decisive nodes have >10x card error; true cards cut regret to 20.49/21.51 s, while card-free raises it to 255.29/244.67 s.
+- Card-free exact-input runtime spread is 8.11x and omitted est_card still explains partial R2 0.380: PostgreSQL cards are necessary but brittle, so test robustness/representation rather than removal.
+- AP's 138.06-s Index-vs-Seq loss is structural: operator-sum cut it to 10.74 s, floor mass 71.1%->4.7%, and Seq elasticity 0.0002->0.534, but lookup elasticity overshot 0.915/1.006 vs 0.160/0.129 and JOB-cx regret rose to 235.92 s.
+- PO-idx Merge-vs-Hash loses 47.40 s with 4.7% >10x card error; child attention cut it to 27.00 s and raised slope ~0->0.40, but created a 4,467-ms mass, 9.4x Seq overprediction, and 0.465 child-card elasticity vs 0.160 truth.
+- E000 gap scans rank JIT first (runtime-at-risk 0.155/0.101 for presence/total); local `jit_paid_here` remains derivable at 0.0397, while 8,878 tiny-cost scan/Hash nodes take median 442 ms. A startup target can test localisation without adding execution inputs.
+
+## 2026-12-04 Round 5 plan
+- Eight seed proxies, zero full: mandatory seed-10 replications e025 operator-sum and e026 child-attention, plus six bold seed-9 runs.
+- E027 predicts loop-total startup only at one-loop nodes; e028 predicts per-loop startup through 100 loops. Both use a shared auxiliary head, augmented non-IMDB labels, and total time alone for selection.
+- E029 adds zero-initialised per-operator residual experts; target PO-idx Merge-vs-Hash regret <35 s and relabel magnitude >0.10 dex.
+- E030 drops card features on 20% of training rows only; target JOB/JOB-cx loop regret <110/<210 s without card-free collapse.
+- E031 pools atomic predicates with column statistics as a set; target long lookup bias <4x and exact-input q50 <2.10.
+- E032 routes cards through a positive per-operator node head; target lookup elasticity 0.15--0.65 and JOB-cx regret <190 s.
+- All flags default off; focused tests and CPU train/validation smokes passed, and all eight ready specs validate.
+
+## 2026-12-04 Round 5 / e031 predicate set
+- Inconclusive: score 1.808->1.700 (-6.0%), 4/3; q50 1.226 passes 1.751, but the named cause missed.
+- JOB/JOB-cx loop-vs-Hash regret moved 119.19/224.94->85.02/297.58 s; cx crossed the >270 s refutation line.
+- Long Index-Scan bias worsened 4.4/4.8x->5.3/4.9x under; cx remains flat near 124 ms across six decades.
+- Lookup Index/IOS card elasticity fell 0.054/0.021->0.035/0.003; filter n-distinct response stayed 0.054 vs 0.445 truth.
+- AP Index-vs-Seq regret fell 138.06->19.37 s as its 756-ms plateau became slope ~0.97; this side effect drove the gain.
+- Do not promote as a selectivity fix; retain set routing only as an AP lead with direct predicate-response supervision.
+
+## 2026-12-04 Round 5 / e030 card dropout
+- Refuted: score 1.808->1.869, 3/4; q50 1.304 passes the 1.751 guard.
+- JOB/JOB-cx loop-vs-Hash loss moved 119.19/224.94->168.21/203.71 s; JOB crossed the >150 s refutation line.
+- Long Index-Scan bias improved 4.4/4.8x under->1.30x over/2.60x under; fitted slopes rose ~0->0.633/0.509.
+- Lookup card elasticity stayed 0.054->0.052 vs 0.432 truth; the named node-level cause did not improve.
+- Exact-input model q50 worsened 2.256->5.644 with oracle fixed at 1.100, locating failure in model use.
+- Do not replicate/combine dropout; future card robustness needs explicit wrong-card calibration or ranking supervision.
+
+## 2026-12-04 Round 5 / e032 monotone card
+- Inconclusive: score 1.808->1.618, 5/2; q50 1.586 passes 1.751, but the registered curve refuted the mechanism.
+- Lookup Index/IOS card elasticity rose 0.054/0.021->0.113/0.121; x10 root-card violations fell to 0 for both.
+- JOB/JOB-cx loop-vs-Hash loss moved 119.19/224.94->122.11/173.87 s: JOB missed, cx passed through tail flips.
+- JOB-cx Index Scans stayed flat (~136->51.5 ms); long bias worsened 4.80x->11.16x and mass rose 35.6%->65.8%.
+- Exact-input model q50 worsened 2.256->3.776 with oracle fixed at 1.100: monotonicity did not calibrate card use.
+- AP/AP-agg/PO/PO-idx improved 25.8/27.9/12.7/14.7%; replicate only as an operator-bias/AP/PO candidate, not a card fix.
+
+## 2026-12-04 Round 5 / e025 operator-sum replication
+- Confirmed AP mechanism: score 1.619 seed 9 / 1.668 seed 10 vs 1.808 ref; seed 10 is 4/2/1, q50 1.213 passes 1.751.
+- AP Index-vs-Seq loss was 138.06 ref / 10.74 s9 / 20.82 s10; floor mass 71.1%->4.3% and slope 0.001->0.87.
+- Seq table elasticity replicated at 0.329 vs 0.0002 ref and 0.534 s9 (truth 0.587), confirming existing-input use.
+- Lookup Index elasticity was unstable: 0.046 ref -> 0.915 s9 -> -0.138 s10 (truth 0.160).
+- JOB-cx stayed worse at 7.368 and PO-idx Merge-vs-Hash loss rose to 52.56 s; positive sums need operator calibration.
+- Retain operator sum as a structural base, but constrain/decompose lookup contributions before combining it.
+
+## 2026-12-04 Round 5 / e027 startup mask
+- Refuted: score 1.804 e000->1.848 (+2.4%), 3/3 vs ref; q50 1.271 passes 1.751.
+- JIT-paying decisive-subtree loss rose 185.65->194.92 s (+5.0%), versus the predicted >15% decrease.
+- Matched tiny-JIT scan estimate stayed 134.95->135.43 ms (222.79 actual), below the 140-ms refutation line.
+- `jit_paid_here` risk/effect stayed 0.03968/1.768x -> 0.03981/1.765x, missing <0.032/<1.55x.
+- The complex ~135-ms mass grew 3.9%->10.3%; JOB-cx JIT-decisive loss doubled 22.16->46.86 s.
+- Do not promote one-loop startup masking; require direct auxiliary-head quality plus standard-200k JIT slices.
+
+## 2026-12-04 Round 5 / e028 startup per loop
+- Inconclusive: score 1.804->1.704 (-5.6%), 4/2 vs ref; q50 1.278 passes 1.751.
+- Uniform raw-join JIT-decisive loss fell 177.71->142.12 s (-20.0%), but local cause missed.
+- Tiny-JIT estimate rose only 134.95->143.78 ms (222.79 actual); INL-context response moved +0.008 dex.
+- `jit_paid_here` risk/effect worsened 0.03968/1.768x -> 0.04078/1.800x.
+- AP pair loss fell 206.39->32.03 s, while JOB-cx loop loss rose 182.19->332.41 s.
+- Per-loop labels globally recalibrate scans rather than localise startup; do not promote without seed/mechanism replication.
+
+## 2026-12-04 Round 5 / e029 operator experts
+- Refuted: score 1.808->1.818, 2/4; q50 1.243 passes 1.751.
+- PO-idx floor moved as predicted: slope ~0->0.26 and dominant mass 25.0%->4.5%.
+- Merge-vs-Hash loss worsened 47.40->54.60 s; PO-idx ratio stayed same at 1.367->1.351.
+- Relabel effects grew 0.034/-0.002->0.063/-0.064 dex but missed >0.10; exact-input q50 refuted at 2.256->3.054.
+- PO INL-vs-Merge/Hash loss fell 46.24->3.10 s, showing useful but uncalibrated expert separation.
+- Do not replicate standalone experts; constrain relative operator scale/context before reuse.
+
+## 2026-12-07 Round 5 / e026 child-attention replication
+- Refuted PO-index replication: score 1.615 s9 / 1.802 s10 vs 1.808 ref; s10 is 2/3, q50 1.285 passes 1.751.
+- Merge-vs-Hash loss was 47.40 ref / 27.00 s9 / 45.63 s10; the two costly seed-9 corrections vanished.
+- PO-index low-runtime slope was ~0 ref / 0.40 s9 / -0.01 s10, while dominant mass stayed reduced at 4.5% vs 25.0% ref.
+- Propagated-card causal elasticity replicated at 0.446 vs 0.465 s9 and 0.199 ref, but over-reacts to 0.160 truth.
+- AP Index-vs-Seq loss stayed improved at 55.47 s vs 62.84 s9 / 138.06 ref; JOB-light gained a 171.21-s loop-vs-Hash tail.
+- Do not promote attention for PO-index; retain AP as the only seed-stable lead and require calibrated child contributions.

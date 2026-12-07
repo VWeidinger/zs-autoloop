@@ -1,0 +1,37 @@
+id: e024-trim-db-outliers
+tier: proxy
+parent: null
+hypothesis: >-
+  Symmetrically removing the two opposite T2-d3 runtime-offset outliers should reduce cross-database
+  label conflict while preserving nearly all lookup support and improve tail ranking stability.
+branch: agent/e024-trim-db-outliers
+model_type: pm-zeroshot-include_pg_opt_workloads-reproducible_message_passing-epochs40
+statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.json
+plans_dir: runs/parsed_plans3
+workload_names: []
+train_workloads:
+  - runs/parsed_plans3/accidents_scaled1/workload_200k_s1.json
+  - runs/parsed_plans3/baseball_scaled10/workload_200k_s1.json
+  - runs/parsed_plans3/basketball_scaled200/workload_200k_s1.json
+  - runs/parsed_plans3/carcinogenesis_scaled674/workload_200k_s1.json
+  - runs/parsed_plans3/consumer_scaled6/workload_200k_s1.json
+  - runs/parsed_plans3/credit_scaled5/workload_200k_s1.json
+  - runs/parsed_plans3/employee_scaled3/workload_200k_s1.json
+  - runs/parsed_plans3/fhnk_scaled2/workload_200k_s1.json
+  - runs/parsed_plans3/financial_scaled4/workload_200k_s1.json
+  - runs/parsed_plans3/geneea_scaled23/workload_200k_s1.json
+  - runs/parsed_plans3/genome_scaled6/workload_200k_s1.json
+  - runs/parsed_plans3/hepatitis_scaled2000/workload_200k_s1.json
+  - runs/parsed_plans3/movielens_scaled8/workload_200k_s1.json
+  - runs/parsed_plans3/ssb_scaled1/workload_200k_s1.json
+  - runs/parsed_plans3/tournament_scaled50/workload_200k_s1.json
+  - runs/parsed_plans3/tpc_h_scaled1/workload_200k_s1.json
+  - runs/parsed_plans3/walmart_scaled1/workload_200k_s1.json
+seeds: [9]
+version: 5
+extra_args: []
+gates:
+  - {epoch: 3, metric: train_loss, op: "<=", value: 1.0e+6}
+  - {epoch: 20, metric: val_q50, op: "<=", value: 3.0}
+  - {epoch: 20, metric: job_ratio_mean, op: "<=", ref: zs-pg_opt_pp3, factor: 1.40}
+status: ready

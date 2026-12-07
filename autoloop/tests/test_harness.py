@@ -223,6 +223,17 @@ def test_pause_and_review_gate(cfg):
 
 # --- subplex wiring and per-benchmark scoring ---------------------------------------------------
 
+def test_subplex_analysis_runs_step3_input_stages(cfg):
+    from autoloop.harness import subplex_analysis
+    s = _spec(cfg)
+    stages = subplex_analysis.analysis_command(cfg, s, 9)
+    stages = stages[stages.index("--stages") + 1:]
+    assert stages[-3:] == ["step3-gap", "step3-input-gap", "step3-filters"]
+    cfg["subplex"]["step3_gap"] = cfg["subplex"]["step3_input_gap"] = False
+    stages = subplex_analysis.analysis_command(cfg, s, 9)
+    assert "step3-gap" not in stages and "step3-input-gap" not in stages
+
+
 def test_subplex_analysis_command(cfg):
     from autoloop.harness import subplex_analysis
     s = _spec(cfg)
@@ -257,7 +268,7 @@ def test_leaderboard_shows_every_benchmark(cfg, tmp_path):
            "imdb_200k_median_qerror": 1.3}
     evaluate.write_result(cfg, exp, {"e000-baseline-pgopt-proxy-s9": run}, evaluate.load_reference(cfg))
     board = evaluate.leaderboard(cfg)
-    assert "| reference |" in board and "JOB-light" in board and "AP-agg" in board
+    assert "| reference (this harness) |" in board and "JOB-light" in board and "AP-agg" in board
     assert "1.000 ↓" in board and "3.000 ↑" in board and "1/1" in board
 
 
@@ -472,3 +483,94 @@ def test_driver_crash_is_logged_and_notified(cfg, monkeypatch):
         driver.run_loop(cfg, None, dry_run=True)
     assert sent and "crashed" in sent[0]
     assert "CRASH" in (cfg.state_dir / "driver.log").read_text()
+
+
+def test_unsupported_model_family_is_analysed_not_halted(cfg, tmp_path, monkeypatch):
+    from autoloop.harness import subplex_analysis as sa
+    root = tmp_path / "sub"
+    (root / "annotate_subplans" / "x" / "benchmarks").mkdir(parents=True)
+    (root / "annotate_subplans" / "x" / "benchmarks" / "ap.candidates.log").write_text(
+        "NotImplementedError: Model type 'pm-zs_rank-x' resolves to config ZSRank, which "
+        "annotate_subplans_with_model_output does not support yet.\n")
+    assert "does not support yet" in sa.unsupported_reason(root)
+    assert sa.unsupported_reason(tmp_path / "empty") is None
+
+
+def test_model_code_error_is_recognised_only_inside_the_run_snapshot(tmp_path):
+    from autoloop.harness import subplex_analysis as sa
+    code = tmp_path / "runs" / "r" / "code"
+    root = tmp_path / "sub"
+    (root / "b").mkdir(parents=True)
+    tb = ('Traceback (most recent call last):\n  File "/x/subplex/a.py", line 1, in f\n    g()\n'
+          f'  File "{code}/src/ldb_models/p.py", line 9, in g\n    assert x\nAssertionError: no output column\n')
+    (root / "b" / "s.log").write_text(tb)
+    assert sa.model_code_error(root, code).startswith("AssertionError: no output column")
+    (root / "b" / "s.log").write_text(tb.replace(str(code), "/home/u/subplex/.venv/lib"))
+    assert sa.model_code_error(root, code) is None   # a failure in subplex / installed code still halts
+
+
+def test_resume_after_halt_keeps_the_round_count(cfg):
+    from autoloop.harness import driver
+    st = driver.load_state(cfg)
+    st.update(phase="AWAITING_REVIEW", rounds_since_review=2, stop_reason="subplex analysis failed", review_started=1)
+    driver.save_state(cfg, st)
+    driver.resume(cfg, force=True)
+    assert driver.load_state(cfg)["rounds_since_review"] == 2
+    st = driver.load_state(cfg)
+    st.update(phase="AWAITING_REVIEW", review_started=1)
+    driver.save_state(cfg, st)
+    driver.resume(cfg, force=True)
+    assert driver.load_state(cfg)["rounds_since_review"] == 0
+
+
+# --- carry-over: a round does not wait for its slowest run -------------------------------------
+
+def test_carry_over_reason(cfg):
+    import time as _t
+    full, proxy = _spec(cfg, "e001-baseline-pgopt-full"), _spec(cfg)
+    for rid in full.run_ids():
+        launcher.write_state(cfg, rid, status="running", experiment=full.id, submitted_at=_t.time() - 3600, last_epoch=5)
+    assert driver.carry_over_reason(cfg, full) == "tier full"
+    rid = proxy.run_ids()[0]
+    launcher.write_state(cfg, rid, status="running", experiment=proxy.id, submitted_at=_t.time() - 10 * 3600, last_epoch=10)
+    assert driver.carry_over_reason(cfg, proxy).startswith("projected 40.0 h")   # 10 h for 10 of 40 epochs
+    launcher.write_state(cfg, rid, last_epoch=30)                                  # 13.3 h total: still > 8 h
+    assert driver.carry_over_reason(cfg, proxy) is not None
+    launcher.write_state(cfg, rid, submitted_at=_t.time() - 3 * 3600)              # 4 h total: the round waits
+    assert driver.carry_over_reason(cfg, proxy) is None
+    launcher.write_state(cfg, rid, status="finished")                              # ended: analyse, never carry
+    assert driver.carry_over_reason(cfg, proxy) is None
+    cfg.raw["loop"]["carry_over"]["enabled"] = False
+    assert driver.carry_over_reason(cfg, full) is None
+
+
+def test_round_moves_on_and_carried_experiment_is_analysed_later(cfg, monkeypatch):
+    import time as _t
+    from autoloop.harness import agent, subplex_analysis
+    _finished_round(cfg, monkeypatch)
+    full = _spec(cfg, "e001-baseline-pgopt-full")
+    st = driver.load_state(cfg)
+    st["rounds"]["1"]["experiments"].append(full.id)
+    driver.save_state(cfg, st)
+    for rid in full.run_ids():
+        launcher.write_state(cfg, rid, status="running", experiment=full.id, submitted_at=_t.time() - 3600, last_epoch=5)
+    monkeypatch.setattr(subplex_analysis, "run_analysis", lambda *a, **k: {"returncode": 0})
+    calls = []
+    monkeypatch.setattr(agent, "run_phase", lambda cfg_, phase, *a, **k: calls.append(phase) or {"returncode": 0})
+    monkeypatch.setattr(launcher, "submit", lambda *a, **k: [])
+    # step 1: e000 is analysed, e001 (full, still running) is carried, round 2 begins
+    assert driver.step(cfg, dry_runner()) == "round_done"
+    st = driver.load_state(cfg)
+    assert st["round"] == 2 and st["carried"] == [{"exp": full.id, "round": 1, "reason": "tier full"}]
+    assert calls == ["analyse-e000-baseline-pgopt-proxy"]
+    # round 2 is planned (already, for the test); the full run ends -> analysed now, under round 1
+    st["rounds"]["2"] = {"planned": True, "experiments": ["e000-baseline-pgopt-proxy"],
+                         "analysed": ["e000-baseline-pgopt-proxy"]}
+    driver.save_state(cfg, st)
+    for rid in full.run_ids():
+        launcher.write_state(cfg, rid, status="finished")
+        (cfg.agent_root / "models" / rid).mkdir(parents=True, exist_ok=True)
+    driver.step(cfg, dry_runner())
+    st = driver.load_state(cfg)
+    assert calls[-1] == f"analyse-{full.id}" and not st["carried"]
+    assert full.id in st["rounds"]["1"]["analysed"]

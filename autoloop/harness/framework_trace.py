@@ -21,7 +21,7 @@ from .config import Config
 # first match wins; order from specific to general
 STEP_PATTERNS = [
     ("step3-training (step7)", r"step7|training_evidence|training_index|training_set|evidence_for|find_twins|noise_ladder|ladder"),
-    ("step3-why (step5/6)", r"counterfactual|step6|surrogate|step5|input_gap|model_input|attribution|REPORT\.md"),
+    ("step3-why (step5/6)", r"counterfactual|step6|surrogate|step5|input_gap|model_input|attribution|REPORT\.md|feature_gap|--gap|stages_status"),
     ("step2-what (step4)", r"step4|curve|emm\b|recalibration|diagnose"),
     ("step1-where", r"benchmark_selection|summary\.json|decisive_|flips_|critical_|compare_|overview\.csv|external_model"),
     ("guide", r"SUBPLEX_GUIDE|subplex/README|DECISIONS\.md|AGENT_BRIEF"),

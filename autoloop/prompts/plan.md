@@ -11,8 +11,16 @@ Constraints for this round:
 - the next free experiment id is {{next_id}} (count up from there: e00X-short-name)
 - budget left for you (LLM cost): {{budget_left}}
 
+Already queued by the supervisor for this round (they run anyway and are already subtracted from your run
+limit above; do not create them again, but use their results when they arrive):
+{{queued}}
+
 Current runs:
 {{status}}
+
+Still running from earlier rounds (carried over: they keep their GPU slots and are analysed by the
+harness when they end; do not plan them again, and expect fewer free GPUs until they finish):
+{{carried}}
 
 Supervisor review (overrides your own plans):
 {{review}}
@@ -29,6 +37,10 @@ Do this:
    with numbers.
 2. Choose experiments that each target ONE of these failure modes. They should give the most
    information per GPU hour. Prefer proxies; promote to `full` only with evidence.
+   Explore: at least 3 runs per round are bold (a structural model change, a new training-data selection,
+   or a new input design), judged by whether they move the diagnosed subplex number. Pure flag flips are
+   only for replications. The phase limit is a ceiling, not a target: spend only what the implementation and a short
+   CPU smoke test need, and keep tool output small.
 3. For each experiment:
    - write hypothesis.md from the template, with all sections, including a predicted framework change
      for each step;

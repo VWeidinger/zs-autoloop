@@ -22,7 +22,7 @@ wandb:
 cluster:
   nodes: [c01, c02, c03, c04, c05]
   gpus_per_node: 2
-  max_concurrent: 6          # hard cap over all nodes (energy)
+  max_concurrent: 8          # hard cap over all nodes (energy; raised from 6 on 2026-12-03)
   free_mem_mib: 500          # a GPU is free below this memory use ...
   free_probes: 2             # ... with no compute process, in this many probes in a row
   probe_interval_s: 30
@@ -67,6 +67,9 @@ subplex:
   local_host: c02            # the driver runs the (minutes-long) annotation on a free GPU here, else CPU
   timeout_min: 120
   step3: true               # counterfactual elasticities (GPU, ~10-30 min)
+  step3_gap: true           # missing-feature scan on the raw EXPLAIN ANALYZE keys + shape + watchlist (CPU, ~2 min)
+  step3_input_gap: true     # gap against the model's decoded real input (step5; GPU replay, CPU fallback)
+  step3_filters: true       # what a LIKE, IN, comparison costs per row: measured vs the model (CPU, seconds)
   subplan_datasets: [subplex_complex_workload_200k_s1]   # add subplex_workload_200k_s1 for the full 200k (slower)
   # registry models whose benchmark annotations exist; picks are compared statement by statement
   reference_pp3: pm-zeroshot-pg_opt
@@ -76,11 +79,14 @@ git:
   auto_push: true           # the driver pushes main + agent/* after every agent phase (never --force)
 
 loop:
-  rounds_before_review: 2   # review after two rounds (first cycle used 1)
-  max_runs_per_round: 6
+  rounds_before_review: 2   # review after rounds 4-5 (2026-12-03)
+  max_runs_per_round: 8
   max_full_runs_per_round: 3
   poll_interval_s: 600
   stale_log_minutes: 60      # kill a run whose log has not changed for this long
+  # a round does not wait for full runs or for proxies projected (from their epoch speed) to need more than
+  # projected_hours: they keep running and are analysed when they end, the next round is planned meanwhile
+  carry_over: {enabled: true, tiers: [full], projected_hours: 8}
 
 agent:
   cli: codex                 # codex | claude
@@ -91,7 +97,7 @@ agent:
     plan: gpt-5.6-sol
     analyse: gpt-5.6-sol
   reasoning_effort: high     # codex model_reasoning_effort (low | medium | high)
-  phase_timeout_min: 60
+  phase_timeout_min: 120   # PLAN may implement structural changes
   # command templates; {model} {repo} {agent_root} {prompt_file} are filled in
   # Codex's own sandbox needs bubblewrap + user namespaces, which AppArmor blocks here and which only an
   # admin can allow. So Codex runs with its sandbox off INSIDE our Landlock sandbox (harness/sandbox.py,
@@ -111,9 +117,9 @@ agent:
              "--max-turns", "80"]
 
 budget:
-  total_usd: 60             # first cycle; raise it and `harness resume --force` to continue
+  total_usd: 300            # raised 2026-12-03 after round 2
   # per phase kind; checked before a phase AND live during it (the agent is stopped at the limit)
-  max_usd_per_phase: {plan: 20, analyse: 8}
+  max_usd_per_phase: {plan: 35, analyse: 8}
   # USD per 1M tokens, current list prices (OpenAI, after the 2026-07-30 price change; cached input
   # at 10 % of input). The key cannot report usage, so this ledger is the spend record.
   prices:

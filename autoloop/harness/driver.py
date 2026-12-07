@@ -2,7 +2,9 @@
 
     round r:  PLAN (agent writes <= N specs)  ->  submit to free GPUs  ->  watch (gates, no LLM)
               -> every finished/killed experiment: evaluate (harness) + ANALYSE (agent)
-              -> when all experiments of the round are analysed: next round
+              -> when all experiments of the round are analysed: next round. A full run or a proxy projected
+                 to need > carry_over.projected_hours does not hold the round: it is carried over, keeps its
+                 GPU, and is analysed when it ends (in whatever round that is)
     after `rounds_before_review` rounds: AWAITING_REVIEW, notify, exit. You review, edit
     autoloop/REVIEW.md, then `python -m autoloop.harness resume` and start the driver again.
     `touch <agent_root>/state/STOP` (or `python -m autoloop.harness pause`) stops the driver at
@@ -86,6 +88,54 @@ def _experiment_runs_ended(cfg: Config, exp: str) -> bool:
     return all(s in ("finished", "failed", "killed", "launch_failed") for s in sts)
 
 
+ENDED = ("finished", "failed", "killed", "launch_failed")
+
+
+def _projected_hours(s: Dict, epochs: Optional[int]) -> Optional[float]:
+    """Wall time a running run will need in total, from its speed so far (None before epoch 3)."""
+    started, epoch = s.get("submitted_at"), s.get("last_epoch")
+    if not started or not epoch or epoch < 3 or not epochs:
+        return None
+    return (time.time() - started) / 3600 / epoch * epochs
+
+
+def carry_over_reason(cfg: Config, spec: Spec) -> Optional[str]:
+    """Why an unfinished experiment may stay running while the loop moves on to the next round, or None.
+
+    A round would otherwise wait for its slowest run (a full run, or a structural proxy that is several
+    times slower than the others) while the other GPUs idle. Carried experiments keep running, are
+    analysed as soon as their runs end (in whatever round that is), and keep their GPU slots."""
+    co = cfg["loop"].get("carry_over") or {}
+    if not co.get("enabled"):
+        return None
+    states = [launcher.read_state(cfg, rid) for rid in spec.run_ids()]
+    open_runs = [s for s in states if s.get("status") not in ENDED]
+    if not open_runs:
+        return None                       # all ended: analyse it now, do not carry
+    if spec.tier in co.get("tiers", []):
+        return f"tier {spec.tier}"
+    if any(s.get("status") is None for s in open_runs):
+        return None                       # not even submitted yet: the round waits for a slot
+    hours = [_projected_hours(s, spec.epochs) for s in open_runs]
+    limit = co.get("projected_hours", 8)
+    if all(h is not None and h > limit for h in hours):
+        return f"projected {max(hours):.1f} h > {limit} h"
+    return None
+
+
+def _carried_text(cfg: Config, st: Dict) -> str:
+    rows = []
+    for c in st.get("carried", []):
+        try:
+            spec = load_spec(cfg.experiments_dir / c["exp"] / "spec.yaml")
+        except Exception:
+            continue
+        runs = ", ".join(f"{rid} {launcher.read_state(cfg, rid).get('status')} "
+                         f"epoch {launcher.read_state(cfg, rid).get('last_epoch')}" for rid in spec.run_ids())
+        rows.append(f"- {c['exp']} (round {c['round']}, {c['reason']}): {runs}")
+    return "\n".join(rows) or "(none)"
+
+
 def _commit_generated(cfg: Config, dry_run: bool = False) -> None:
     """Regenerate LEADERBOARD.md / FRAMEWORK_REPORT.md and commit them with the framework usage log."""
     from . import framework_trace
@@ -132,7 +182,9 @@ def _run_subplex(cfg: Config, spec: Spec, run: Runner, dry_run: bool) -> None:
         st = launcher.read_state(cfg, rid)
         # killed runs are analysed too when a checkpoint exists: it shows why the run went wrong
         has_ckpt = any((cfg.agent_root / "models" / rid).rglob(f"*_{seed}.pt"))
-        done = (st.get("subplex") or {}).get("returncode") == 0 or (dry_run and st.get("subplex"))
+        prev = st.get("subplex") or {}
+        done = (prev.get("returncode") == 0 or prev.get("unsupported") or prev.get("model_code_error")
+                or (dry_run and st.get("subplex")))
         if done or st.get("status") not in ("finished", "killed") or not (has_ckpt or dry_run):
             continue
         log(cfg, f"subplex analysis {rid} started")
@@ -194,22 +246,53 @@ def step(cfg: Config, run: Runner, dry_run: bool = False, history=watcher.wandb_
         for ev in watcher.tick(cfg, run, history):
             log(cfg, f"run event: {ev}")
 
-    # 2. analyse experiments whose runs all ended
-    for exp in rnd["experiments"]:
-        if exp in rnd["analysed"] or not _experiment_runs_ended(cfg, exp):
+    # 2. analyse experiments whose runs all ended: this round's, and those carried over from earlier rounds
+    todo = [(exp, st["round"], rnd) for exp in rnd["experiments"]]
+    todo += [(c["exp"], c["round"], st["rounds"][str(c["round"])]) for c in st.get("carried", [])]
+    for exp, exp_round, owner in todo:
+        if exp in owner["analysed"] or not _experiment_runs_ended(cfg, exp):
             continue
         spec = load_spec(cfg.experiments_dir / exp / "spec.yaml")
         _run_subplex(cfg, spec, run, dry_run)
         sub = [launcher.read_state(cfg, rid).get("subplex") for rid in spec.run_ids()]
         attempted = [x for x in sub if x and "returncode" in x]
-        if not dry_run and attempted and all(x["returncode"] != 0 for x in attempted):
+        unsupported = [x["unsupported"] for x in attempted if x.get("unsupported")]
+        code_errors = [x["model_code_error"] for x in attempted if x.get("model_code_error")]
+        broken = [x for x in attempted if x["returncode"] != 0
+                  and not x.get("unsupported") and not x.get("model_code_error")]
+        if not dry_run and attempted and broken and all(x["returncode"] != 0 for x in attempted):
             # the agent would only debug tooling here - a harness problem is for the human
             return _halt(cfg, st, "subplex analysis failed",
-                         f"{exp}: subplex failed for every run, see {[x.get('log') for x in attempted]}", dry_run)
+                         f"{exp}: subplex failed for every run, see {[x.get('log') for x in broken]}", dry_run)
+        if unsupported:
+            log(cfg, f"subplex does not support the model family of {exp}; analysed without subplex evidence")
+        if code_errors:
+            log(cfg, f"the model code of {exp} failed on subplex inputs; analysed with partial subplex evidence")
         _write_result(cfg, exp)
-        prompt = agent.render_prompt("analyse", experiment=exp, round=st["round"],
+        prompt = agent.render_prompt("analyse", experiment=exp, round=exp_round,
                                      subplex_root=cfg.agent_root / "subplex",
                                      status=_status_text(cfg), budget_left=_budget_left(cfg))
+        if unsupported:
+            prompt += (
+                "\n\n## Note from the harness: no subplex evidence for this experiment\n"
+                "subplex cannot annotate this model family yet (a known coverage gap, NOT a harness problem; do not "
+                f"report it as one and do not try to work around it). subplex said: {unsupported[0]}\n"
+                "Analyse from result.json, the per-benchmark selection metrics and the prediction CSVs in the "
+                "evaluation dir. In Step 1/2/3 write what the selection metrics show and mark the subplex part "
+                "'not available (model family unsupported)'. In Framework value, state what this gap cost the "
+                "analysis. Consider it when you plan: such experiments cannot be explained with subplex.\n")
+        if code_errors:
+            prompt += (
+                "\n\n## Note from the harness: the run's own model code failed on subplex inputs\n"
+                "subplex itself works; the ldb_models code of this run (its snapshot) raised while featurizing "
+                "subplex's benchmark subplans (subplans cut out of the middle of a plan). This is a finding about "
+                "the model change, NOT a harness problem; do not report it as one. The error: "
+                f"{code_errors[0]}\n"
+                "subplex stopped at that benchmark, so its output is partial: use what exists under the run's "
+                "subplex folder (benchmark candidates/annotations written before the error) plus result.json and "
+                "the prediction CSVs. Say in Step 1/2/3 which parts are missing and why. If the idea is worth "
+                "keeping, the fix belongs in the model code (handle such nodes behind the flag), so subplex can "
+                "explain it next time; note that in the plan.\n")
         if _budget_stop(cfg, st, dry_run, "analyse"):
             return "awaiting_review"
         log(cfg, f"agent ANALYSE {exp} started")
@@ -219,18 +302,27 @@ def step(cfg: Config, run: Runner, dry_run: bool = False, history=watcher.wandb_
             return _halt(cfg, st, "agent error", f"ANALYSE {exp} exited {r.get('returncode')}, see {r.get('log')}", dry_run)
         _commit_generated(cfg, dry_run)
         push_progress(cfg, dry_run)
-        rnd["analysed"].append(exp)
+        owner["analysed"].append(exp)
+        if exp_round != st["round"]:
+            st["carried"] = [c for c in st.get("carried", []) if c["exp"] != exp]
+            log(cfg, f"carried-over experiment {exp} (round {exp_round}) analysed")
         save_state(cfg, st)
 
     # 3. plan the round
     if not rnd["planned"]:
         rf = cfg.autoloop_dir / "REVIEW.md"
         review = rf.read_text() if rf.exists() else "(no review yet)"
+        # specs the supervisor queued (status ready, not yet in any round) take their runs from this round's cap
+        done_so_far = [e for r in st["rounds"].values() for e in r["experiments"]] + [c["exp"] for c in st.get("carried", [])]
+        queued = ready_specs(cfg, exclude=done_so_far)
+        queued_runs = sum(len(s.seeds) for s in queued)
+        queued_text = "\n".join(f"- {s.id} ({len(s.seeds)} run(s), {s.tier}): {s.hypothesis[:160]}" for s in queued) or "(none)"
         prompt = agent.render_prompt(
-            "plan", round=st["round"], max_runs=cfg["loop"]["max_runs_per_round"],
+            "plan", round=st["round"], max_runs=max(cfg["loop"]["max_runs_per_round"] - queued_runs, 0),
+            queued=queued_text,
             max_full=cfg["loop"]["max_full_runs_per_round"], next_id=f"e{next_experiment_number(cfg):03d}",
             status=_status_text(cfg), budget_left=_budget_left(cfg), review=review,
-            subplex_root=cfg.agent_root / "subplex")
+            subplex_root=cfg.agent_root / "subplex", carried=_carried_text(cfg, st))
         if _budget_stop(cfg, st, dry_run):
             return "awaiting_review"
         log(cfg, f"agent PLAN round {st['round']} started")
@@ -262,28 +354,64 @@ def step(cfg: Config, run: Runner, dry_run: bool = False, history=watcher.wandb_
             return "awaiting_review"
 
     # 4. submit what fits
-    specs = [load_spec(cfg.experiments_dir / e / "spec.yaml") for e in rnd["experiments"]]
+    specs = [load_spec(cfg.experiments_dir / e / "spec.yaml")
+             for e in rnd["experiments"] + [c["exp"] for c in st.get("carried", [])]]
     started = launcher.submit(cfg, specs, run, dry_run=dry_run)
     if started:
         log(cfg, f"submitted runs: {started}")
 
-    # 5. round complete?
-    if rnd["experiments"] and all(e in rnd["analysed"] for e in rnd["experiments"]):
+    # 5. round complete? Every experiment analysed, or still running but allowed to carry over.
+    pending = [e for e in rnd["experiments"] if e not in rnd["analysed"]]
+    reasons = {e: carry_over_reason(cfg, load_spec(cfg.experiments_dir / e / "spec.yaml")) for e in pending}
+    if rnd["experiments"] and all(reasons.values()):
+        for e, why in reasons.items():
+            st.setdefault("carried", []).append({"exp": e, "round": st["round"], "reason": why})
+            log(cfg, f"carry over {e} into the next round ({why}); analysed when its runs end")
         st["rounds_since_review"] += 1
         st["round"] += 1
         if st["rounds_since_review"] >= cfg["loop"]["rounds_before_review"]:
             st["phase"] = "AWAITING_REVIEW"
             st["review_started"] = time.time()
             save_state(cfg, st)
-            notify.notify(cfg, f"{cfg['name']}: review needed",
-                          f"{st['rounds_since_review']} rounds done, spent ${ledger.spent(cfg):.2f}. "
-                          f"Read autoloop/NOTEBOOK.md and LEADERBOARD.md, write autoloop/REVIEW.md, then resume.",
-                          dry_run)
+            notify.notify(cfg, f"{cfg['name']}: review needed - all runs analysed",
+                          _review_summary(cfg, st), dry_run)
             return "awaiting_review"
         save_state(cfg, st)
         return "round_done"
     save_state(cfg, st)
     return "waiting"
+
+
+def _review_summary(cfg: Config, st: Dict) -> str:
+    """The review mail: scores of the rounds since the last review, spend, what to read and do."""
+    lines = [f"{st['rounds_since_review']} round(s) done, all runs analysed; the loop waits for you. "
+             f"Spent ${ledger.spent(cfg):.2f} of ${cfg['budget']['total_usd']}."]
+    best = None
+    for n in range(st["round"] - st["rounds_since_review"], st["round"]):
+        rnd = st["rounds"].get(str(n)) or {}
+        lines.append(f"Round {n}:")
+        for exp in rnd.get("experiments", []):
+            try:
+                spec = load_spec(cfg.experiments_dir / exp / "spec.yaml")
+            except Exception:
+                continue
+            parts = []
+            for rid in spec.run_ids():
+                ev = cfg.runs_dir / rid / "eval.json"
+                rs = launcher.read_state(cfg, rid)
+                score = json.loads(ev.read_text()).get("score") if ev.exists() else None
+                parts.append(f"{score:.3f}" if score else rs.get("status", "?"))
+                if score and (best is None or score < best[0]):
+                    best = (score, rid)
+            lines.append(f"  {exp}: {' / '.join(parts)}")
+    if best:
+        lines.append(f"Best: {best[1]} {best[0]:.3f} (lower is better).")
+    if st.get("carried"):
+        lines.append("Still running (carried over, analysed after you resume): "
+                     + ", ".join(f"{c['exp']} ({c['reason']})" for c in st["carried"]))
+    lines.append("Read autoloop/NOTEBOOK.md (round diagnosis + plan + one entry per experiment) and LEADERBOARD.md. "
+                 "Write autoloop/REVIEW.md, then `python3 -m autoloop.harness resume` and ./autoloop/start.sh.")
+    return "\n".join(lines)
 
 
 def _enforce_round_caps(cfg: Config, specs: List[Spec], already: Optional[List[Spec]] = None) -> List[Spec]:
@@ -338,7 +466,10 @@ def resume(cfg: Config, force: bool = False) -> str:
         if not (reviewed or force):
             return "write autoloop/REVIEW.md first (or --force)"
         st["phase"] = "RUNNING"
-        st["rounds_since_review"] = 0
+        # only a real review restarts the count; after a halt (harness problem, budget) the rounds
+        # since the last review still count, so the next review comes when it was planned
+        if not st.get("stop_reason"):
+            st["rounds_since_review"] = 0
         st.pop("stop_reason", None)
         save_state(cfg, st)
     return "resumed"

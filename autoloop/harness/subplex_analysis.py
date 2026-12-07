@@ -6,7 +6,12 @@ Output: <agent_root>/subplex/<run_id>/
     report/flips_<b>.csv                       statement by statement: better / worse than the reference
     report/compare_<b>_worst<k>_step<n>.csv    node-level selected vs optimal plan of the worst picks
     annotate_subplans/<run_id>/<dataset>.json  the model's prediction on every IMDB subplan (step 2)
-    tmp/step4/<run_id>/<dataset>/...           step 4 error curve / diagnosis of the subplan predictions
+    tmp/step4/<run_id>/<dataset>/...           step 2 error curve (curve.*); on the subplan datasets also the
+                                               step 3 missing-feature scan (feature_gap.*), shape.*, watchlist.*
+    tmp/step5/<run_id>/<dataset>/input_gap.*   step 3 gap against the model's decoded real input
+    tmp/step7/filter_check/filter_check.txt    step 3 filter predicates: cost per row, error by operator and type
+    tmp/step6/counterfactual/<run_id>/...      step 3 counterfactual elasticities
+    stages_status.json                         which optional step 3 stages ran / failed (and why)
 """
 
 from __future__ import annotations
@@ -48,6 +53,9 @@ def analysis_command(cfg: Config, spec: Spec, seed: int, stages: Optional[List[s
         cmd.append("--batch-independent")
     if stages is None:
         stages = ["annotate-benchmarks", "annotate-subplans", "report", "step4"] + (["step3"] if s.get("step3") else [])
+        # step 3, input side: never fail the analysis; outcome per stage in <out-root>/stages_status.json
+        stages += (["step3-gap"] if s.get("step3_gap") else []) + (["step3-input-gap"] if s.get("step3_input_gap") else [])
+        stages += ["step3-filters"] if s.get("step3_filters") else []
     cmd += ["--stages", *stages]
     return cmd
 
@@ -64,8 +72,62 @@ def run_analysis(cfg: Config, spec: Spec, seed: int, gpu: str, dry_run: bool = F
         code = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, env=env, cwd=cfg["subplex"]["repo"],
                               timeout=cfg["subplex"]["timeout_min"] * 60).returncode
     summary = root / "report" / "summary.json"
-    return {"returncode": code, "summary": str(summary) if summary.exists() else None,
-            "log": str(root / "analysis.log")}
+    res = {"returncode": code, "summary": str(summary) if summary.exists() else None,
+           "log": str(root / "analysis.log")}
+    if code != 0:
+        why = unsupported_reason(root)
+        if why:
+            res["unsupported"] = why
+        else:
+            err = model_code_error(root, command.run_dir(cfg, rid) / "code")
+            if err:
+                res["model_code_error"] = err
+            elif spec.model_type.startswith("pm-zs_sumo"):
+                # SUMO comparison runs: their score comes from the harness either way; a subplex gap for
+                # this family must not halt the loop
+                res["unsupported"] = f"subplex failed on the SUMO run (exit {code}); see {root / 'analysis.log'}"
+    return res
+
+
+def model_code_error(root: Path, code_dir: Path) -> Optional[str]:
+    """The run's own ldb_models code (its snapshot) raised on subplex inputs, e.g. a featurization that
+    cannot handle a subplan cut out of the middle of a plan. That is a finding about the model code, not a
+    broken tool: the agent analyses the run with the partial subplex output and the error."""
+    code_dir = str(code_dir)
+    logs = [root / "analysis.log", *sorted(root.rglob("*.log"), key=lambda p: p.stat().st_mtime, reverse=True)]
+    for log in logs:
+        try:
+            lines = log.read_text(errors="replace").splitlines()
+        except OSError:
+            continue
+        starts = [i for i, l in enumerate(lines) if l.startswith("Traceback")]
+        if not starts:
+            continue
+        block = lines[starts[-1]:]
+        frames = [i for i, l in enumerate(block) if l.lstrip().startswith('File "')]
+        if not frames or code_dir not in block[frames[-1]]:
+            continue
+        where = block[frames[-1]].strip()
+        err = next((l for l in block[frames[-1] + 1:] if l and not l.startswith(" ")), "")
+        return f"{err[:300]} (raised at {where[:250]}; log {log})"
+    return None
+
+
+UNSUPPORTED_MARK = "does not support yet"
+
+
+def unsupported_reason(root: Path) -> Optional[str]:
+    """subplex refuses some model families on purpose (e.g. zs_rank). That is a known coverage gap,
+    not a broken tool: the run is analysed without subplex evidence instead of halting the loop."""
+    for log in [root / "analysis.log", *sorted(root.rglob("*.candidates.log"))]:
+        try:
+            text = log.read_text(errors="replace")
+        except OSError:
+            continue
+        for line in text.splitlines():
+            if UNSUPPORTED_MARK in line:
+                return line.strip()[:400]
+    return None
 
 
 # --- reference diagnosis: steps 1-2 of the reference models, from their existing annotations ----------
