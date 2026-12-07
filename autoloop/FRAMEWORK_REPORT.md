@@ -44,6 +44,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e028-startup-per-loop | 22 | 11 | 5 | 0 | 17 |
 | analyse-e029-operator-experts | 2 | 1 | 8 | 0 | 6 |
 | analyse-e026-child-attention-repl | 2 | 1 | 8 | 0 | 5 |
+| plan-r6 | 1 | 2 | 3 | 0 | 5 |
 
 ## Experiments
 
@@ -403,6 +404,26 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** Compare the step 2 curves with e000 and e020. The IMDB complex subplans that subplex uses are closer to this run's training distribution, so judge the curves on the benchmark subplans first.
 - **cause (step 3):** subplex workload_coverage: workload_200k_s1 has no LIKE, IN or IS NULL filter at all; complex_workload_200k_s1 has them (LIKE 24 %, IN 29 % of the queries) at about the same join cardinality error (16 % off by more than 10x).
 - **change:** Training data only: complex_workload_200k_s1 of the 19 training databases is added to the e020 recipe (true cardinalities in training and test; diagnostic, not a candidate).
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e036-true-card-repl
+
+- **targeted (step 1):** where selection fails (subplex step 1) The reference loses 119.19/224.94 s on JOB/JOB-complex loop-vs-Hash pairs, where 75.6/90.5% of decisive nodes have cardinality error above 10x. E020 seed 9 cuts those losses to 20.49/21.51 s and wrong picks to 46/6 (`e020-true-card-upper-s9/report/summary.json`). This is a one-seed result. More importantly, `card_injection` tests the same checkpoint with depl ...
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E000's JOB/JOB-complex Index Scans are flat near 137 ms. E020 changes JOB Index Scans to slope 0.74 after 160 ms and reduces their long-scan bias from 4.4x to 1.55x under. JOB-complex remains harder: the Index-Scan curve has slope 0.247 and 1.22x long-scan underprediction (`e020-true-card-upper-s9/tmp/step4/.../curve.csv`). The seed-10 model  ...
+- **cause (step 3):** why: which input or training cause (subplex step 3) True-card supervision removes training-time PostgreSQL cardinality noise. The decisive-node concentration is much stronger than the population-wide card effect, explaining why it changes selection. The supervisor's deployable intervention then shows a separate training effect: even after restoring PostgreSQL test cards, e020 scores 1.603 versus e ...
+- **change:** Repeat the exact e020 plain-Zero-Shot recipe with seed 10 on branch `agent/e036-true-card-repl`, after merging current `main` so it uses the bitwise-equivalent faster loader. Train with `PostgresTrueCardDetail`. During analysis, report three tracks separately: true test cards (diagnostic), PostgreSQL test cards (fair SUMO/PG comparison), and MCV-corrected test cards (extra-statistics track).
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e037-true-card-index-cond
+
+- **targeted (step 1):** where selection fails (subplex step 1) There are two complementary costly failures. First, the reference's JOB/JOB-complex loop-vs-Hash losses are 119.19/224.94 s with 75.6/90.5% >10x decisive-node card error; e020 true-card training cuts them to 20.49/21.51 s. Second, AP has 0% >10x decisive-node card error but loses 138.06 s on Index-vs-Seq (206.39 s in e000). Adding index-condition role cuts th ...
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E020 changes the JOB-complex Index-Scan curve from e000's flat ~137 ms to slope 0.247, leaving only 1.22x long-scan underprediction. Index-condition alone does not fix the hard-join curve: e017 stays flat near 113--139 ms and its JOB-complex loop-vs-Hash tails remain costly. The combination should keep e020's cardinality response while preser ...
+- **cause (step 3):** why: which input or training cause (subplex step 3) True-card labels address training-time cardinality noise; `is_index_cond` supplies the missing predicate role that distinguishes an index lookup condition from an ordinary residual filter. E017's exact-input model q50 is 2.009 versus 2.256 for the baseline, while e020's is 3.194, so the combined input has room to improve how true-card training us ...
+- **change:** Add `PostgresTrueCardWithIsIndexCond`, a one-factor subclass of `PostgresTrueCardDetail` whose only change is `FILTER_FEATURES = [operator, is_index_cond]`, on plain Zero-Shot branch `agent/e037-true-card-index-cond`. This rebuilds no SUMO code. The model is trained on true cards and will be analysed on true, PostgreSQL, and MCV-corrected test-card tracks separately.
 - **score:** -
 - **verdict:** -
 - **what only subplex showed:** -
