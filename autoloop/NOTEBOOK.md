@@ -385,3 +385,7 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Bold quota is e034/e035 data design plus e037 input design; e036 is the supervisor-required replication and e033 remains a comparison, not a base.
 - Both branches merge current main; e037's focused tests and both one-epoch CPU smokes passed; both ready specs validate.
 - Analyse all true-card-trained runs on three separate tracks: true test cards, PostgreSQL test cards, and MCV-corrected cards; never compare the oracle track with PG/SUMO.
+
+## Harness problem
+- e037 subplex `step3-input-gap:subplex_complex_workload_200k_s1` failed, so the preregistered exact-input model/oracle q50 is unavailable.
+- Error in `stages_status.json`: `KeyError: 'feature_statistics'` from `subplex/model_input/families.py` during `extract_model_input`; no workaround was attempted.
