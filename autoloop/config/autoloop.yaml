@@ -22,7 +22,7 @@ wandb:
 cluster:
   nodes: [c01, c02, c03, c04, c05]
   gpus_per_node: 2
-  max_concurrent: 8          # hard cap over all nodes (energy; raised from 6 on 2026-12-03)
+  max_concurrent: 10         # every free GPU of c01-c05 (raised from 8 on 2026-12-08)
   free_mem_mib: 500          # a GPU is free below this memory use ...
   free_probes: 2             # ... with no compute process, in this many probes in a row
   probe_interval_s: 30
@@ -35,7 +35,7 @@ cluster:
   python: /mnt/labstore/vweidinger/agent_zs-autoloop/python/cpython-3.12.7-linux-x86_64-gnu/bin/python3.12
 
 tiers:
-  proxy: {max_epochs: 40, expected_runtime: "04:00", max_seeds: 1}
+  proxy: {max_epochs: 40, expected_runtime: "04:00", max_seeds: 2}
   full:  {max_epochs: 200, expected_runtime: "10:00", max_seeds: 2}
 
 # fixed IMDB test set (target database). Never used for training or checkpoint selection.
@@ -80,7 +80,8 @@ git:
 
 loop:
   rounds_before_review: 2   # review after rounds 4-5 (2026-12-03)
-  max_runs_per_round: 8
+  max_runs_per_round: 16     # 2 seeds per experiment: a second seed costs GPU time, but hardly any tokens
+  max_experiments_per_round: 8   # planning and analysis are paid per experiment (about $3 each)
   max_full_runs_per_round: 3
   poll_interval_s: 600
   stale_log_minutes: 60      # kill a run whose log has not changed for this long

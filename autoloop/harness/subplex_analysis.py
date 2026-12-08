@@ -60,10 +60,14 @@ def analysis_command(cfg: Config, spec: Spec, seed: int, stages: Optional[List[s
     return cmd
 
 
+# further seeds of an experiment show whether picks and curves repeat; the causes (step 3) come from the first
+REPEAT_STAGES = ["annotate-benchmarks", "annotate-subplans", "report", "step4"]
+
+
 def run_analysis(cfg: Config, spec: Spec, seed: int, gpu: str, dry_run: bool = False) -> Dict[str, object]:
     rid = f"{spec.id}-s{seed}"
     root = out_root(cfg, rid)
-    cmd = analysis_command(cfg, spec, seed) + ["--gpu", gpu] + (["--dry-run"] if dry_run else [])
+    cmd = analysis_command(cfg, spec, seed, None if seed == spec.seeds[0] else REPEAT_STAGES) + ["--gpu", gpu] + (["--dry-run"] if dry_run else [])
     if dry_run:
         return {"command": cmd}
     root.mkdir(parents=True, exist_ok=True)

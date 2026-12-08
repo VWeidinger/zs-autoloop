@@ -1,6 +1,6 @@
 # Copy to autoloop/experiments/<id>/spec.yaml. Validate: python -m autoloop.harness validate <path>
 id: e00X-short-name                 # must match the folder name
-tier: proxy                         # proxy (<= 40 epochs, 1 seed) | full (<= 200 epochs, <= 2 seeds, needs parent)
+tier: proxy                         # proxy (<= 40 epochs, <= 2 seeds) | full (<= 200 epochs, <= 2 seeds, needs parent)
 parent: null                        # for full runs: the proxy experiment this promotes
 hypothesis: >-
   Finding X (brief section 4) predicts Y; changing Z should lower the score on JOB/AP/PO by ~N %
@@ -11,7 +11,7 @@ statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.j
 plans_dir: runs/parsed_plans3       # workload_names are expanded over all non-IMDB databases here
 workload_names: [workload_200k_s1]
 train_workloads: []                 # optional extra explicit files (relative to data_root or absolute)
-seeds: [9]
+seeds: [9, 10]
 version: 5
 extra_args: []                      # e.g. ["--cap_training_samples", "50000"]; harness-owned flags are rejected
 gates:                              # early-abort predictions; a missed gate kills the run

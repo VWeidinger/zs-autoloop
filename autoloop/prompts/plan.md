@@ -7,7 +7,10 @@ finds what is wrong with the model and explains why a change helps. An experimen
 the score but is not grounded in, and explained by, subplex steps 1–3 is worth little.
 
 Constraints for this round:
-- at most {{max_runs}} runs in total (a run = one seed of one experiment), at most {{max_full}} of them `full`
+- at most {{max_experiments}} experiments with at most {{max_runs}} runs in total (a run = one seed of one experiment), at most
+  {{max_full}} of them `full`
+- give every proxy two seeds (`seeds: [9, 10]`): single-seed differences of 5-10 % are noise, and a second seed costs no
+  planning. Fewer good experiments are better than filling the limit.
 - the next free experiment id is {{next_id}} (count up from there: e00X-short-name)
 - budget left for you (LLM cost): {{budget_left}}
 

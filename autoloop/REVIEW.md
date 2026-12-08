@@ -238,7 +238,7 @@ results bitwise identical to e000 (`/mnt/labstore/vweidinger/profile_zs/REPORT.m
   otherwise it trains with the slow code. All `agent/*` branches up to e032 merge without conflicts.
 - If a change touches data loading, samplers, collators or `validate.py`, run `src/ldb_models/tests/test_training_speedups.py`.
   Workers now live for the whole run: a change to the dataset between epochs does not reach them.
-- The time saved is for the rounds to finish earlier, not for longer runs or more runs per round.
+- The time saved goes into a second seed per experiment (section H), not into longer runs.
 
 ### G. Zero-Shot never reshuffles its training data (2026-12-07)
 `shuffle_train_data` is False for Zero-Shot and True for SUMO. The 152,000 training plans are mixed once (every batch holds
@@ -247,3 +247,32 @@ trains 45 epochs: it differs from e000 in these two points as well, say so when 
 Cheap experiment without code changes: the e000 recipe, or the true-card one, with `-shuffle_train_data` in the model type
 (`pm-zeroshot-include_pg_opt_workloads-reproducible_message_passing-shuffle_train_data-epochs40`). Whether it helps is
 open; expect an effect on the variance and the tails rather than on the median.
+
+## 2026-12-08 - round 7
+
+### H. Results of round 6 and what follows
+The `step3-input-gap` failure of e033-e037 was a subplex bug after the data-loading merge. It is fixed, the stage has been
+re-run for all five runs (`input_gap.txt` exists). e034-e037 only got a note about the failure, so they are analysed again now.
+
+**Train on true cardinalities, test with estimated ones: it replicates.** Supervisor results of `card_injection`
+(`<run>/tmp/step7/card_injection/`, no need to repeat them for e036 and e037):
+
+| run | PostgreSQL's cards: score / JOB score | + most common values: score / JOB score |
+|---|---|---|
+| e020, seed 9 | 1.603 / 3.93 | 1.443 / 2.72 |
+| e036, seed 10 | 1.606 / 3.57 | 1.413 / 2.28 |
+| e037, index conditions, seed 9 | 1.569 / 3.78 | 1.434 / 2.76 |
+| e000, trained on PostgreSQL's cards | 1.804 / 3.66 | 1.667 / 2.77 |
+
+PostgreSQL 1.616, SUMO reference 1.476 (other data and features), SUMO with the e000 recipe (e033) 1.790. On the extra-statistics
+track all three runs are below the SUMO reference. On PostgreSQL's cards the gap to it is still 6-9 %: that is the open target.
+
+**Round 7:**
+- **Base for new ideas: true-card training.** Judge every such run by the two `card_injection` scores, never by the true-card score.
+- **Target the PostgreSQL-cards track.** JOB and JOB-complex stay at 1.8-2.1 / 7.0-7.4 there. Ideas with evidence: cardinality
+  noise or a mix of true and estimated cards during training (robust against estimates, not card-free), log-scaled `n_distinct`
+  (D4), reshuffling (G), and combining with the AP/PO gains of e007 (hinted plans) or e021 (operator sum).
+- e038 (two more seeds of e000) is queued by the supervisor to measure the noise of the baseline.
+- **More runs, not more ideas:** up to 16 runs per round on all free GPUs, but at most 8 experiments, with two seeds each.
+  Replicate an old single-seed result only if a new idea builds on it.
+

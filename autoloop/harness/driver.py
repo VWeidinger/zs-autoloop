@@ -176,7 +176,22 @@ def _local_gpu(cfg: Config, run: Runner) -> str:
     return ""
 
 
-def _run_subplex(cfg: Config, spec: Spec, run: Runner, dry_run: bool) -> None:
+def _refill(cfg: Config, st: Dict, rnd: Dict, run: Runner, dry_run: bool, history) -> None:
+    """Analyses take hours in a large round: between them, notice ended runs and give their GPUs to waiting ones."""
+    if dry_run or not rnd["planned"]:
+        return
+    try:
+        for ev in watcher.tick(cfg, run, history):
+            log(cfg, f"run event: {ev}")
+        specs = [load_spec(cfg.experiments_dir / e / "spec.yaml") for e in rnd["experiments"]]
+        started = launcher.submit(cfg, specs, run)
+        if started:
+            log(cfg, f"submitted runs: {started}")
+    except Exception as e:  # the next step tries again and reports it properly
+        log(cfg, f"refill between analyses failed: {type(e).__name__}: {e}")
+
+
+def _run_subplex(cfg: Config, spec: Spec, run: Runner, dry_run: bool, refill=lambda: None) -> None:
     for seed in spec.seeds:
         rid = f"{spec.id}-s{seed}"
         st = launcher.read_state(cfg, rid)
@@ -187,6 +202,7 @@ def _run_subplex(cfg: Config, spec: Spec, run: Runner, dry_run: bool) -> None:
                 or (dry_run and st.get("subplex")))
         if done or st.get("status") not in ("finished", "killed") or not (has_ckpt or dry_run):
             continue
+        refill()
         log(cfg, f"subplex analysis {rid} started")
         res = subplex_analysis.run_analysis(cfg, spec, seed, _local_gpu(cfg, run), dry_run=dry_run)
         log(cfg, f"subplex analysis {rid} done: {res.get('returncode')}")
@@ -253,7 +269,8 @@ def step(cfg: Config, run: Runner, dry_run: bool = False, history=watcher.wandb_
         if exp in owner["analysed"] or not _experiment_runs_ended(cfg, exp):
             continue
         spec = load_spec(cfg.experiments_dir / exp / "spec.yaml")
-        _run_subplex(cfg, spec, run, dry_run)
+        _run_subplex(cfg, spec, run, dry_run, refill=lambda: _refill(cfg, st, rnd, run, dry_run, history))
+        _refill(cfg, st, rnd, run, dry_run, history)
         sub = [launcher.read_state(cfg, rid).get("subplex") for rid in spec.run_ids()]
         attempted = [x for x in sub if x and "returncode" in x]
         unsupported = [x["unsupported"] for x in attempted if x.get("unsupported")]
@@ -319,6 +336,7 @@ def step(cfg: Config, run: Runner, dry_run: bool = False, history=watcher.wandb_
         queued_text = "\n".join(f"- {s.id} ({len(s.seeds)} run(s), {s.tier}): {s.hypothesis[:160]}" for s in queued) or "(none)"
         prompt = agent.render_prompt(
             "plan", round=st["round"], max_runs=max(cfg["loop"]["max_runs_per_round"] - queued_runs, 0),
+            max_experiments=max(cfg["loop"].get("max_experiments_per_round", cfg["loop"]["max_runs_per_round"]) - len(queued), 0),
             queued=queued_text,
             max_full=cfg["loop"]["max_full_runs_per_round"], next_id=f"e{next_experiment_number(cfg):03d}",
             status=_status_text(cfg), budget_left=_budget_left(cfg), review=review,
@@ -419,12 +437,15 @@ def _enforce_round_caps(cfg: Config, specs: List[Spec], already: Optional[List[S
     out = []
     runs = sum(len(s.seeds) for s in already)
     full = sum(len(s.seeds) for s in already if s.tier == "full")
+    max_experiments = cfg["loop"].get("max_experiments_per_round", cfg["loop"]["max_runs_per_round"])
     for s in specs:
         errs = validate_spec(s, cfg)
         if errs:
             log(cfg, f"rejected spec {s.id}: {errs}")
             continue
         n = len(s.seeds)
+        if len(already) + len(out) >= max_experiments:
+            continue
         if runs + n > cfg["loop"]["max_runs_per_round"]:
             continue
         if s.tier == "full":

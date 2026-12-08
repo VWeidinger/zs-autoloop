@@ -1,0 +1,16 @@
+# Human-written: two more seeds of e000, so that every comparison knows the baseline noise.
+id: e038-baseline-seeds
+tier: proxy
+hypothesis: >-
+  Reference noise: the e000 recipe with seeds 10 and 11 shows how far the baseline score, the JOB score and
+  the subplex curves move by chance alone; every single-seed claim so far is judged against this spread.
+branch: main
+model_type: pm-zeroshot-include_pg_opt_workloads-reproducible_message_passing-epochs40
+statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.json
+plans_dir: runs/parsed_plans3
+workload_names: [workload_200k_s1]
+seeds: [10, 11]
+version: 5
+gates:
+  - {epoch: 3, metric: train_loss, op: "<=", value: 1.0e+6}
+status: ready
