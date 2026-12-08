@@ -984,6 +984,9 @@ def create_zeroshot_dataloader(
             hasattr(model_config, "use_log_input_card")
             and model_config.use_log_input_card
         )
+        collator_args["use_log_ndistinct"] = getattr(
+            model_config, "use_log_ndistinct", False
+        )
         # SUMO-LOOP: Pass loop-aware prediction flag if available
         collator_args["sumo_loop"] = (
             hasattr(model_config, "sumo_loop") and model_config.sumo_loop

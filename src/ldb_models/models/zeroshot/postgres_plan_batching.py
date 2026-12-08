@@ -20,6 +20,19 @@ from ldb_models.models.zeroshot.postprocess import (
 )
 
 
+def _signed_log_features(features, feature_names, selected_name):
+    """Apply sign(x) * log1p(abs(x)) to selected scaled feature columns."""
+    if features.size == 0:
+        return features
+    transformed = features.copy()
+    for feature_idx, feature_name in enumerate(feature_names):
+        if feature_name != selected_name:
+            continue
+        values = transformed[:, feature_idx]
+        transformed[:, feature_idx] = np.sign(values) * np.log1p(np.abs(values))
+    return transformed
+
+
 def postgres_plan_collator(
     plans: List[Tuple],
     feature_statistics: Dict,
@@ -35,6 +48,7 @@ def postgres_plan_collator(
     subplan_label_op_time: bool = False,
     log_transform_card_labels: bool = False,
     use_log_input_card: bool = False,
+    use_log_ndistinct: bool = False,
     cardinality_estimation: bool = False,
     subplan_estimation: bool = False,
     sumo_loop: bool = False,
@@ -288,11 +302,20 @@ def postgres_plan_collator(
         feature_names=filter_feats_list,
     )
 
+    if use_log_ndistinct:
+        filter_features = _signed_log_features(
+            filter_features, filter_feats_list, "n_distinct"
+        )
+
     column_features = apply_feature_scalers(
         column_features,
         feature_statistics=feature_statistics,
         feature_names=plan_featurization.COLUMN_FEATURES,
     )
+    if use_log_ndistinct:
+        column_features = _signed_log_features(
+            column_features, plan_featurization.COLUMN_FEATURES, "n_distinct"
+        )
 
     data_dict, nodes_per_depth, plan_dict = create_node_types_per_depth(
         plan_depths, plan_to_plan_edges

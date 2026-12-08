@@ -94,6 +94,10 @@ class ZeroShotModelConfig(ModelConfig):
     # whether to apply log1p transform to input cardinality features (est/act)
     # This is distinct from the sum-of-operators specific option `log_transform_card_labels`.
     use_log_input_card: bool = False
+    # Compress signed, robust-scaled n_distinct values after scaling. This keeps
+    # PostgreSQL's negative ratio convention while preventing transfer outliers
+    # from entering the node MLP thousands of units from the training centre.
+    use_log_ndistinct: bool = False
     subplan_estimation: bool = False  # perform subplan loss - i.e. compute the subplan runtimes and add a loss term for them
     subplans_reg_loss: bool = False  # Only compute a regression loss on the subplans
 
