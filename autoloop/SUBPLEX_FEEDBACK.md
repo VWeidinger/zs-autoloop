@@ -158,3 +158,11 @@ but not the selected/optimal plan IDs, flips, or decisive nodes for those interv
 predictions or standard Step-1 reports for each cardinality track, including changes from PostgreSQL to MCV
 cards. This would localize which rank margins produce the 1.606 versus 1.413 scores and distinguish a card
 correction from seed-sensitive global recalibration.
+
+## 2026-12-08 ANALYSE e037-true-card-index-cond
+
+The experiment's only added field is `is_index_cond`, but the rerun `input_gap.txt` still says that field is
+dropped from the exact `Index Cond` signature, and counterfactuals cannot toggle it. Make decoded signatures
+feature-schema-complete for custom featurizations and add a categorical `is_index_cond` intervention that
+reports prediction and selected-vs-optimal margin changes by benchmark. Warn or fail the causal stage when an
+experiment-declared input is omitted, so a better model q50 cannot be mistaken for evidence that the field was used.

@@ -430,3 +430,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Exact-input model q50 worsened 2.256->2.510 with oracle fixed at 1.100: model use, not input resolution, limits transfer.
 - AP regret improved 206.39->102.43 s, but PO INL-vs-Hash exploded 3.95->466.24 s at 0% >10x card error.
 - Complex roots teach filter unit costs, but shared predicates do not change margins; do not promote without direct tail/card robustness.
+
+## 2026-12-08 Round 6 / e037 true-card + index condition
+- Inconclusive: true-card score 1.249->1.268, 6/1 vs ref; q50 1.138 passes 1.751.
+- JOB/JOB-cx loop-vs-Hash is 28.54/21.51 s (<70/<90); AP Index-vs-Seq is 33.64 s (<45): all Step-1 targets pass.
+- JOB-cx Index-Scan slope rises 0.247->0.491, but long bias worsens 1.22x->3.02x under and misses <2.5x.
+- Exact-input model/oracle q50 moves 3.194/1.088->2.804/1.088; JIT risk stays leading at 0.1501->0.1485.
+- PostgreSQL-card score/JOB score is 1.569/3.777 vs e020 1.603/3.93; MCV is 1.434/2.755 vs 1.443/2.72: mixed, below noise.
+- The input signature drops `is_index_cond`; keep true-card training, but require a direct toggle and second seed before claiming flag benefit.
