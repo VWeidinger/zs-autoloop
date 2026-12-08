@@ -438,3 +438,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Exact-input model/oracle q50 moves 3.194/1.088->2.804/1.088; JIT risk stays leading at 0.1501->0.1485.
 - PostgreSQL-card score/JOB score is 1.569/3.777 vs e020 1.603/3.93; MCV is 1.434/2.755 vs 1.443/2.72: mixed, below noise.
 - The input signature drops `is_index_cond`; keep true-card training, but require a direct toggle and second seed before claiming flag benefit.
+
+## 2026-12-08 Round 6 / e035 complex data + true card
+- Refuted: true-card score 1.249->1.364; JOB/JOB-cx 1.329/1.869->1.420/1.973; q50 1.117 passes 1.751.
+- JOB/JOB-cx wrong picks moved 46/6->60/6 and loop-vs-Hash loss 20.49/21.51->33.41/38.11 s.
+- Average curve L1 improved .252/.243->.211/.206, but Index-Scan response collapsed from post-break slopes .740/.247 to flat .110/.087.
+- Exact-input model q50 improved 3.194->2.896 (oracle 1.088); LIKE cost moved 5.5->17.9 ns/row toward 30.4, while IN overshot 6.99->19.4 vs 6.47.
+- PG-card score/JOB score is 1.632/4.120 vs e020 1.603/3.93; MCV is 1.439/2.656 vs 1.443/2.72: mixed, below noise.
+- Complex roots improve shared-filter calibration but worsen decisive margins and add a 572-s JOB-light tail; do not add them unchanged to the true-card base.
