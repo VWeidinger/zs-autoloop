@@ -414,3 +414,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 ## Harness problem
 - Round 7 PLAN recheck: e034--e037 still have failed `step3-input-gap:subplex_complex_workload_200k_s1` stages and no `input_gap.txt`.
 - Command: inspected each run's `stages_status.json`; all report `KeyError: 'feature_statistics'` in `subplex/model_input/families.py`. Per policy, no diagnosis or experiments were planned.
+
+## 2026-12-08 Round 6 / e036 true-card replication
+- Inconclusive: true-card score 1.249->1.292, 5/2 vs ref; q50 1.135 passes 1.751.
+- Deployable scores replicated: PostgreSQL cards 1.603->1.606; MCV cards 1.443->1.413.
+- JOB/JOB-cx loop-vs-Hash loss was 20.49/21.51 s9 ->36.27/22.95 s10 vs 119.19/224.94 ref.
+- JOB-cx Index-Scan slope refuted at 0.247->0.026; the long tail is 6.0x under and lookup-card elasticity 0.086->0.008.
+- PO Index-Nested-Loop-vs-Hash loss rose 41.22->139.87 s; stable scores hide seed-sensitive operator tails.
+- Keep true-card training as the base, but target estimated-card robustness and judge only PG/MCV-card tracks.

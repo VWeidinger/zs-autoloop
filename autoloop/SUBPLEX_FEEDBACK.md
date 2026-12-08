@@ -150,3 +150,11 @@ runs annotation, counterfactual and input-gap end to end; persist the resolved f
 the full SUMO config in the run manifest rather than reconstructing them from the model string. Also make
 the external-model return code/stage summary non-success when required step-3 sub-stages fail, since this run
 returned subplex code 0 despite both causal-input stages being unavailable.
+
+## 2026-12-08 ANALYSE e036-true-card-repl
+
+`card_injection` cleanly reports per-benchmark ratios and q-errors under PostgreSQL and MCV-corrected cards,
+but not the selected/optimal plan IDs, flips, or decisive nodes for those interventions. Emit candidate-level
+predictions or standard Step-1 reports for each cardinality track, including changes from PostgreSQL to MCV
+cards. This would localize which rank margins produce the 1.606 versus 1.413 scores and distinguish a card
+correction from seed-sensitive global recalibration.
