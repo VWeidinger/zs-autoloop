@@ -48,7 +48,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e037-true-card-index-cond | 0 | 0 | 1 | 0 | 4 |
 | analyse-e036-true-card-repl | 1 | 3 | 7 | 1 | 15 |
 | analyse-e033-sumo-baseline-proxy | 3 | 5 | 3 | 1 | 6 |
-| analyse-e034-complex-data | 0 | 0 | 1 | 1 | 4 |
+| analyse-e034-complex-data | 4 | 30 | 7 | 11 | 11 |
 | analyse-e035-complex-data-true-card | 0 | 0 | 1 | 0 | 4 |
 | plan-r7 | 0 | 0 | 1 | 0 | 3 |
 
@@ -401,8 +401,8 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **cause (step 3):** subplex workload_coverage: workload_200k_s1 has no LIKE, IN or IS NULL filter at all; complex_workload_200k_s1 has them (LIKE 24 %, IN 29 % of the queries) at about the same join cardinality error (16 % off by more than 10x).
 - **change:** Training data only: complex_workload_200k_s1 of the 19 training databases is added to the e000 recipe.
 - **score:** 2.0872620369199444
-- **verdict:** -
-- **what only subplex showed:** -
+- **verdict:** Refuted: adding complex roots taught the unseen filter-operator costs but did not make them selection-limiting; JOB/JOB-complex worsened 30.6%/15.0% versus e000 instead of improving by >10%, and the run was 1 better / 3 worse / 3 same against the fixed Zero-Shot reference.
+- **what only subplex showed:** The score alone says only that e034 is worse. Subplex showed that (1) the intended filter costs were in fact learned, (2) fewer JOB and PO wrong picks hid much larger tail regret, (3) the hard-join curves compressed rather than approaching e020, and (4) the PO collapse was a model-bias tail with correct cardinalities, not the filter/cardinality mechanism. No required framework output was missing a ...
 
 ### e035-complex-data-true-card
 
