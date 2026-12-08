@@ -422,3 +422,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - JOB-cx Index-Scan slope refuted at 0.247->0.026; the long tail is 6.0x under and lookup-card elasticity 0.086->0.008.
 - PO Index-Nested-Loop-vs-Hash loss rose 41.22->139.87 s; stable scores hide seed-sensitive operator tails.
 - Keep true-card training as the base, but target estimated-card robustness and judge only PG/MCV-card tracks.
+
+## 2026-12-08 Round 6 / e034 complex data
+- Refuted: score 1.804->2.087; JOB/JOB-cx 2.065/6.469->2.696/7.438, opposite the >10% gain; q50 1.234 passes 1.751.
+- LIKE cost moved ~4--6->22.4 ns/row (30.4 true), but matched LIKE q50 stayed 1.51 with/without it; IN overshot 19.0 vs 6.47.
+- JOB/JOB-cx long slopes fell 0.46/0.40->0.34/0.26; cx loop-vs-Hash regret rose 182.19->241.17 s.
+- Exact-input model q50 worsened 2.256->2.510 with oracle fixed at 1.100: model use, not input resolution, limits transfer.
+- AP regret improved 206.39->102.43 s, but PO INL-vs-Hash exploded 3.95->466.24 s at 0% >10x card error.
+- Complex roots teach filter unit costs, but shared predicates do not change margins; do not promote without direct tail/card robustness.
