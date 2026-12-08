@@ -45,7 +45,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e029-operator-experts | 2 | 1 | 8 | 0 | 6 |
 | analyse-e026-child-attention-repl | 2 | 1 | 8 | 0 | 5 |
 | plan-r6 | 1 | 2 | 3 | 0 | 5 |
-| analyse-e037-true-card-index-cond | 0 | 0 | 1 | 0 | 4 |
+| analyse-e037-true-card-index-cond | 8 | 4 | 8 | 4 | 10 |
 | analyse-e036-true-card-repl | 1 | 3 | 7 | 1 | 15 |
 | analyse-e033-sumo-baseline-proxy | 3 | 5 | 3 | 1 | 6 |
 | analyse-e034-complex-data | 4 | 30 | 7 | 11 | 11 |
@@ -431,8 +431,8 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **cause (step 3):** why: which input or training cause (subplex step 3) True-card labels address training-time cardinality noise; `is_index_cond` supplies the missing predicate role that distinguishes an index lookup condition from an ordinary residual filter. E017's exact-input model q50 is 2.009 versus 2.256 for the baseline, while e020's is 3.194, so the combined input has room to improve how true-card training us ...
 - **change:** Add `PostgresTrueCardWithIsIndexCond`, a one-factor subclass of `PostgresTrueCardDetail` whose only change is `FILTER_FEATURES = [operator, is_index_cond]`, on plain Zero-Shot branch `agent/e037-true-card-index-cond`. This rebuilds no SUMO code. The model is trained on true cards and will be analysed on true, PostgreSQL, and MCV-corrected test-card tracks separately.
 - **score:** 1.2675252329125084
-- **verdict:** -
-- **what only subplex showed:** -
+- **verdict:** **Inconclusive:** the combination passed all three decisive-tail thresholds and improved the registered scan slope, but it scored 1.268 versus parent e020's 1.249, missed the long-scan bias target, and subplex drops the only added input from its decoded-input signature; on the diagnostic true-card track it is 6 better / 1 worse than the fixed Zero-Shot reference.
+- **what only subplex showed:** The score alone ranks e037 second and hides why it does not advance the parent. Subplex showed that all targeted decisive tails survived, but the incremental trade-off moved runtime from PO-index/JOB-complex into PO/AP; it also separated a better slope from a worse long-scan level and showed that the exact-input oracle did not move. The JIT negative control ruled out an execution-input explanation ...
 
 ### e038-baseline-seeds
 
