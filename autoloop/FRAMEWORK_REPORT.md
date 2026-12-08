@@ -46,7 +46,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e026-child-attention-repl | 2 | 1 | 8 | 0 | 5 |
 | plan-r6 | 1 | 2 | 3 | 0 | 5 |
 | analyse-e037-true-card-index-cond | 0 | 0 | 1 | 0 | 4 |
-| analyse-e036-true-card-repl | 0 | 0 | 1 | 0 | 4 |
+| analyse-e036-true-card-repl | 1 | 3 | 7 | 1 | 15 |
 | analyse-e033-sumo-baseline-proxy | 3 | 5 | 3 | 1 | 6 |
 | analyse-e034-complex-data | 0 | 0 | 1 | 1 | 4 |
 | analyse-e035-complex-data-true-card | 0 | 0 | 1 | 0 | 4 |
@@ -421,8 +421,8 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **cause (step 3):** why: which input or training cause (subplex step 3) True-card supervision removes training-time PostgreSQL cardinality noise. The decisive-node concentration is much stronger than the population-wide card effect, explaining why it changes selection. The supervisor's deployable intervention then shows a separate training effect: even after restoring PostgreSQL test cards, e020 scores 1.603 versus e ...
 - **change:** Repeat the exact e020 plain-Zero-Shot recipe with seed 10 on branch `agent/e036-true-card-repl`, after merging current `main` so it uses the bitwise-equivalent faster loader. Train with `PostgresTrueCardDetail`. During analysis, report three tracks separately: true test cards (diagnostic), PostgreSQL test cards (fair SUMO/PG comparison), and MCV-corrected test cards (extra-statistics track).
 - **score:** 1.2919950009521308
-- **verdict:** -
-- **what only subplex showed:** -
+- **verdict:** **Inconclusive:** the true-card loop regrets and both deployable `card_injection` scores replicated, but the preregistered JOB-complex Index-Scan slope refuted the named mechanism; on the diagnostic true-card track e036 is 5 better / 2 worse than the Zero-Shot reference.
+- **what only subplex showed:** The score and `card_injection` alone would label this a clean replication. Subplex showed the important qualification: the same deployable score can coexist with a refuted scan slope, collapsed lookup elasticity, and a large PO tail regression. It also ruled out a new decoded input as the explanation and separated model-use error from the fixed exact-input oracle. The framework falls short on the  ...
 
 ### e037-true-card-index-cond
 
@@ -431,6 +431,16 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **cause (step 3):** why: which input or training cause (subplex step 3) True-card labels address training-time cardinality noise; `is_index_cond` supplies the missing predicate role that distinguishes an index lookup condition from an ordinary residual filter. E017's exact-input model q50 is 2.009 versus 2.256 for the baseline, while e020's is 3.194, so the combined input has room to improve how true-card training us ...
 - **change:** Add `PostgresTrueCardWithIsIndexCond`, a one-factor subclass of `PostgresTrueCardDetail` whose only change is `FILTER_FEATURES = [operator, is_index_cond]`, on plain Zero-Shot branch `agent/e037-true-card-index-cond`. This rebuilds no SUMO code. The model is trained on true cards and will be analysed on true, PostgreSQL, and MCV-corrected test-card tracks separately.
 - **score:** 1.2675252329125084
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e038-baseline-seeds
+
+- **targeted (step 1):** Every change so far is compared with e000, which has one seed (score 1.804, JOB 2.06, JOB-complex 6.47, AP 1.73). Replicated ideas moved by up to 12 % between seeds (child attention 1.615 / 1.802).
+- **behaviour (step 2):** Compare the step 2 curves (floor, slope) of the benchmark subplans with e000: which features of the curve repeat?
+- **cause (step 3):** No cause is tested. The elasticities show which ones are stable between seeds.
+- **change:** Seed only (10 and 11), the same recipe and data as e000.
+- **score:** -
 - **verdict:** -
 - **what only subplex showed:** -
 
