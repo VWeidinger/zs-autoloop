@@ -446,3 +446,19 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Exact-input model q50 improved 3.194->2.896 (oracle 1.088); LIKE cost moved 5.5->17.9 ns/row toward 30.4, while IN overshot 6.99->19.4 vs 6.47.
 - PG-card score/JOB score is 1.632/4.120 vs e020 1.603/3.93; MCV is 1.439/2.656 vs 1.443/2.72: mixed, below noise.
 - Complex roots improve shared-filter calibration but worsen decisive margins and add a 572-s JOB-light tail; do not add them unchanged to the true-card base.
+
+## 2026-12-08 Round 7 diagnosis
+- Deployable cards remain the largest gap: e020/e036 true-card training scores 1.603/1.606 with PostgreSQL cards; e036 JOB/JOB-cx are 1.836/6.947 versus 1.341/1.609 with true cards.
+- E000 loses 108.46/182.19 s on loop-vs-Hash in JOB/JOB-cx; 76.7/81.0% of decisive nodes exceed 10x card error. E036 true-card curves still flatten JOB-cx Index Scans to slope 0.026 and 14.0% at one mass.
+- AP/PO are separate model-bias tails: e036 has 0/1.9% decisive >10x card error yet loses 36.58 s on AP Index-vs-Seq and 139.87 s on PO INL-vs-Hash; e020's PO loss was only 41.22 s.
+- Operator sum moves the AP Index-vs-Seq loss 206.39 -> 10.74/20.82 s across seeds and the AP slope 0.83 -> 0.94/0.87, but leaves JOB-cx at 7.37; combine this explained structural gain with true-card training once.
+- Step 3: e036 exact-input model/oracle q50 is 2.234/1.088. Linear n_distinct reaches 4,200 scaled units and moves JOB/JOB-cx predictions 3.8/4.5x although true scan elasticity is ~0.01; repeated fixed batches also coincide with e020/e036 PO loss 41.22/139.87 s.
+
+## 2026-12-08 Round 7 plan
+- Five two-seed proxies e039--e043 (10 new runs), plus queued e038 gives 12 round runs; zero full runs.
+- E039 reshuffles the true-card recipe; target both PO INL-vs-Hash tails <90 s while PG/MCV scores stay <=1.65/1.50.
+- E040 trains on coherent 50/50 true/PG card trees; target PG-card score <1.56 and JOB-cx <6.5 mean.
+- E041 continuously blends true->PG cards per plan; same target, testing whether input-path coverage beats endpoints.
+- E042 signed-log compresses n_distinct; target all/Index-Scan invariance violations 30/34% -> <20/25%.
+- E043 combines replicated operator-sum structure with true-card training; target PO/AP decisive losses <25 s per seed.
+- E040--e043 are bold; all flags default off, focused/loader tests pass, CPU paths were exercised, and all specs validate.

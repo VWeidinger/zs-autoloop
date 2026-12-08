@@ -1,0 +1,20 @@
+id: e043-operator-sum-true
+tier: proxy
+parent: null
+hypothesis: >-
+  Replicated operator-sum AP/PO gains and replicated true-card JOB gains target separate subplex failure
+  modes; combining them should retain deployable-card performance while removing true-card operator tails.
+branch: agent/e043-operator-sum-true
+model_type: pm-zeroshot-PostgresTrueCardDetail-include_pg_opt_workloads-operator_sum_readout-reproducible_message_passing-epochs40
+statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.json
+plans_dir: runs/parsed_plans3
+workload_names: [workload_200k_s1]
+train_workloads: []
+seeds: [9, 10]
+version: 5
+extra_args: []
+gates:
+  - {epoch: 3, metric: train_loss, op: "<=", value: 1.0e+6}
+  - {epoch: 20, metric: val_q50, op: "<=", value: 4.0}
+  - {epoch: 20, metric: job_ratio_mean, op: "<=", ref: zs-pg_opt_pp3, factor: 1.50}
+status: ready
