@@ -50,7 +50,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e033-sumo-baseline-proxy | 3 | 5 | 3 | 1 | 6 |
 | analyse-e034-complex-data | 4 | 30 | 7 | 11 | 11 |
 | analyse-e035-complex-data-true-card | 9 | 3 | 3 | 20 | 10 |
-| plan-r7 | 0 | 0 | 1 | 0 | 3 |
+| plan-r7 | 3 | 3 | 9 | 4 | 7 |
 
 ## Experiments
 
@@ -440,6 +440,56 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** Compare the step 2 curves (floor, slope) of the benchmark subplans with e000: which features of the curve repeat?
 - **cause (step 3):** No cause is tested. The elasticities show which ones are stable between seeds.
 - **change:** Seed only (10 and 11), the same recipe and data as e000.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e039-true-card-shuffle
+
+- **targeted (step 1):** where selection fails (subplex step 1) True-card training is stable on deployable score (e020/e036: 1.603/1.606 with PostgreSQL cards), but its costly operator tails are not: PO `Index Nested Loop vs Hash Join` loss is 41.22/139.87 s and AP `Index Scan vs Seq Scan` is 11.13/36.58 s (`report/summary.json`). The target is this cross-seed tail variance, while preserving the deployable-card gain.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E020/e036 JOB-complex Index-Scan slopes vary from 0.247 to 0.026, with e036 placing 14.0% at one prediction mass (`tmp/step4/.../subplex_job_complex_w_optimal_w_idxs/curve.csv`). The true-card recipe therefore has stable aggregate scores but unstable small-slice shapes and decisive tails.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Zero-Shot repeats the same 152,000-plan batch order every epoch (`REVIEW.md`, section G). E036's decoded-input q50/oracle is 2.234/1.088, so model use—not absent input—leaves headroom. Reordering is predicted to reduce optimizer-path dependence and tail variance, not change input coverage or elasticities.
+- **change:** On `agent/e039-true-card-shuffle`, add only `shuffle_train_data` to the replicated e020/e036 `PostgresTrueCardDetail` recipe. `SeededEpochSampler` makes the reshuffle reproducible per seed.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e040-true-est-mix
+
+- **targeted (step 1):** where selection fails (subplex step 1) E036 scores 1.292 with true test cards but 1.606 with PostgreSQL cards; JOB/JOB-complex move from 1.341/1.609 to 1.836/6.947 (`report/summary.json`, `card_injection.csv`). E000 attributes 108.46/182.19 s of JOB/JOB-complex regret to loop-vs-Hash pairs, with 76.7/81.0% decisive >10x card errors.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) Even with true inputs, e036's JOB-complex Index Scans are flat (slope 0.026), 6.0x low on the long slice, and 14.0% share one mass (`curve.csv`). A model trained only at the true-card endpoint has no constraint on the intermediate and PostgreSQL-card inputs used by `card_injection`.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Training/test card mismatch is causal: e020/e036 replicate at 1.603/1.606 under PostgreSQL cards but 1.249/1.292 under true cards. Pure card removal failed at 2.470, so the input is necessary; the right intervention is exposure to both coherent card trees. E036 input-gap q50/oracle 2.234/1.088 shows model-use headroom.
+- **change:** Branch `agent/e040-true-est-mix` keeps `PostgresTrueCardDetail`, but for each training plan chooses the entire true-card tree or the entire PostgreSQL-estimated-card tree with probability 0.5. Validation and all test loaders remain untouched; the flag defaults off.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e041-true-est-blend
+
+- **targeted (step 1):** where selection fails (subplex step 1) The endpoint mismatch is e036 true-card score 1.292 versus PostgreSQL-card 1.606; JOB-complex moves 1.609 -> 6.947 (`summary.json`, `card_injection.csv`). E000's wrong-card loop-vs-Hash pairs lose 108.46/182.19 s on JOB/JOB-complex.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E036 compresses JOB-complex Index Scans to slope 0.026 and a 14.0% mass despite true inputs. Bernoulli endpoint exposure (e040) may leave the path between true and PostgreSQL cards unconstrained; this run tests a continuous log-card path as the single changed factor.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Card-free training proves cardinality cannot be removed (score 2.470), while true-only training proves clean supervision transfers incompletely (PG-card 1.603/1.606). A single plan-wide interpolation coefficient preserves a coherent tree and directly fills this unsupported input interval. Input-gap q50/oracle 2.234/1.088 leaves model-use headroom ...
+- **change:** Branch `agent/e041-true-est-blend` samples alpha uniformly per training plan and replaces every true-card input by `expm1((1-alpha) log1p(true) + alpha log1p(PG))`. Validation/test inputs are unchanged and the flag defaults off. This differs from e040 only in continuous rather than endpoint exposure.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e042-log-ndistinct-true
+
+- **targeted (step 1):** where selection fails (subplex step 1) With PostgreSQL test cards, true-card models still score 1.603/1.606 and leave JOB/JOB-complex near 1.8--2.1/7.0--7.4. E000's loop-vs-Hash decisive pairs lose 108.46/182.19 s and 76.7/81.0% have >10x card errors (`report/summary.json`); unstable transferred column statistics can amplify those bad cards.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E036's JOB-complex Index Scans are nearly flat (slope 0.026), 6.0x low in the long slice, and 14.0% share one estimate (`curve.csv`). The model is not simply following runtime-relevant scan size and can instead be driven by out-of-range statistics.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Linear `n_distinct` scaling gives IMDB join columns inputs up to 4,200 units; clipping changes e000 JOB/JOB-complex predictions 3.8/4.5x while true Seq-Scan elasticity is about 0.01 (`REVIEW.md` D4). E036 counterfactual invariance violations are 30.0% overall and 34.0% for Index Scans (`invariance_monotonicity.csv`). Its input gap shows a p10--p9 ...
+- **change:** Branch `agent/e042-log-ndistinct-true` applies signed `log1p(abs(x))` after robust scaling to every `n_distinct` column/filter input. PostgreSQL's negative ratio convention is preserved, default behaviour is unchanged, and true-card training remains the base.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e043-operator-sum-true
+
+- **targeted (step 1):** where selection fails (subplex step 1) True cards remove most JOB regret but expose seed-sensitive operator bias: e020/e036 PO `Index Nested Loop vs Hash Join` loses 41.22/139.87 s and AP `Index Scan vs Seq Scan` loses 11.13/36.58 s at only 0--1.9% decisive >10x card error (`report/summary.json`).
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) Operator sum has a replicated structural effect under estimated cards: AP Index-vs-Seq loss falls 206.39 -> 10.74/20.82 s, AP slope becomes 0.94/0.87, and PO INL-vs-Hash loss becomes 4.03/5.17 s. It worsens JOB-complex to 7.37 because wrong cards remain; true-card supervision isolates whether the readout gain and cardinality gain are compleme ...
+- **cause (step 3):** why: which input or training cause (subplex step 3) Operator sum raises Seq-Scan table-size elasticity 0.0002 -> 0.534/0.329 and removes strong inversions, showing better use of existing inputs rather than a missing feature. E036 exact-input model/oracle q50 2.234/1.088 independently shows model-use headroom. True cards address the separate 76.7/81.0% wrong-card JOB/JOB-complex mechanism.
+- **change:** Branch `agent/e043-operator-sum-true` ports the replicated, positive per-operator sum readout from e021/e025 onto current `main` and changes only the featurization to `PostgresTrueCardDetail`. The readout remains behind `operator_sum_readout`; analysis reports true, PostgreSQL, and MCV card tracks separately.
 - **score:** -
 - **verdict:** -
 - **what only subplex showed:** -
