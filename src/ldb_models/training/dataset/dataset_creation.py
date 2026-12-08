@@ -1052,6 +1052,12 @@ def create_zeroshot_dataloader(
             base_collate_fn,
             db_statistics=database_statistics,
             db_schema_info=db_schema_info,
+            train_true_est_card_mix=getattr(
+                model_config, "train_true_est_card_mix", False
+            ),
+            train_true_est_card_blend=getattr(
+                model_config, "train_true_est_card_blend", False
+            ),
         )
         valid_collate_fn = functools.partial(
             base_collate_fn,

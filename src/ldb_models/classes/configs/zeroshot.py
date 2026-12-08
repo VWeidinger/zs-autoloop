@@ -94,6 +94,11 @@ class ZeroShotModelConfig(ModelConfig):
     # whether to apply log1p transform to input cardinality features (est/act)
     # This is distinct from the sum-of-operators specific option `log_transform_card_labels`.
     use_log_input_card: bool = False
+    # Training-only exposure for true-card models. The Bernoulli variant gives
+    # each plan either coherent true or coherent PostgreSQL-estimated cards.
+    # The blend variant samples one log-space interpolation coefficient per plan.
+    train_true_est_card_mix: bool = False
+    train_true_est_card_blend: bool = False
     subplan_estimation: bool = False  # perform subplan loss - i.e. compute the subplan runtimes and add a loss term for them
     subplans_reg_loss: bool = False  # Only compute a regression loss on the subplans
 

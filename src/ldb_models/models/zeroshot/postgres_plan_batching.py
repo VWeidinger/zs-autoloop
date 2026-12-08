@@ -1,4 +1,5 @@
 import collections
+import copy
 from typing import DefaultDict, Dict, List, Tuple
 
 import dgl
@@ -20,6 +21,27 @@ from ldb_models.models.zeroshot.postprocess import (
 )
 
 
+def _blend_true_and_estimated_cards(plan: Dict, alpha: float) -> None:
+    """Replace true-card input fields by a log-space true/estimated blend."""
+    params = plan["plan_parameters"]
+    for true_name, estimated_name in (
+        ("act_card", "est_card"),
+        ("act_children_card", "est_children_card"),
+    ):
+        if true_name not in params or estimated_name not in params:
+            continue
+        true_value = max(float(params[true_name]), 0.0)
+        estimated_value = max(float(params[estimated_name]), 0.0)
+        params[true_name] = float(
+            np.expm1(
+                (1.0 - alpha) * np.log1p(true_value)
+                + alpha * np.log1p(estimated_value)
+            )
+        )
+    for child in plan.get("children", []):
+        _blend_true_and_estimated_cards(child, alpha)
+
+
 def postgres_plan_collator(
     plans: List[Tuple],
     feature_statistics: Dict,
@@ -35,6 +57,8 @@ def postgres_plan_collator(
     subplan_label_op_time: bool = False,
     log_transform_card_labels: bool = False,
     use_log_input_card: bool = False,
+    train_true_est_card_mix: bool = False,
+    train_true_est_card_blend: bool = False,
     cardinality_estimation: bool = False,
     subplan_estimation: bool = False,
     sumo_loop: bool = False,
@@ -46,6 +70,9 @@ def postgres_plan_collator(
     Combines physical plans into a large graph that can be fed into ML models.
     :return:
     """
+
+    if train_true_est_card_mix and train_true_est_card_blend:
+        raise ValueError("card mix and card blend are mutually exclusive")
 
     # output:
     #   - list of labels (i.e., plan runtimes)
@@ -98,6 +125,14 @@ def postgres_plan_collator(
     # iterate over plans and create lists of edges and features per node
     sample_idxs = []
     for idx, (sample_idx, p) in enumerate(plans):
+        if train_true_est_card_mix or train_true_est_card_blend:
+            p = copy.deepcopy(p)
+            alpha = (
+                float(np.random.random() < 0.5)
+                if train_true_est_card_mix
+                else float(np.random.random())
+            )
+            _blend_true_and_estimated_cards(p, alpha)
         sample_idxs.append(sample_idx)
         # print(f'Before extracting plan runtime: {p}', flush=True)
         labels.append(p["plan_runtime_ms"])
