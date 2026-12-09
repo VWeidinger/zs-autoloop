@@ -51,6 +51,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e034-complex-data | 4 | 30 | 7 | 11 | 11 |
 | analyse-e035-complex-data-true-card | 9 | 3 | 3 | 20 | 10 |
 | plan-r7 | 3 | 3 | 9 | 4 | 7 |
+| analyse-e038-baseline-seeds | 5 | 5 | 7 | 0 | 6 |
 
 ## Experiments
 
@@ -440,9 +441,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** Compare the step 2 curves (floor, slope) of the benchmark subplans with e000: which features of the curve repeat?
 - **cause (step 3):** No cause is tested. The elasticities show which ones are stable between seeds.
 - **change:** Seed only (10 and 11), the same recipe and data as e000.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.7405343068968036
+- **verdict:** **Inconclusive as a stable baseline:** seed 10 scores 1.792 inside the predicted 1.70--1.90 band, but seed 11 scores 1.689 just below it; the three-recipe score range is 6.8%, while Subplex shows much larger and opposing benchmark-tail, curve and elasticity changes. The e038 two-seed mean is 4 better / 2 same / 1 worse than the fixed Zero-Shot reference, but the two seeds individually are 2 better ...
+- **what only subplex showed:** The mean score alone suggests a modest baseline improvement and the mean benchmark row reports four wins. Subplex shows that this is cancellation: seed 10 is strong on JOB-complex and weak on AP, seed 11 is strong on AP and weak on JOB-complex/JOB-light. Decisive-node seconds expose the rare tails, curves show that lookup blindness persists beneath the changing ratios, and counterfactuals separate ...
 
 ### e039-true-card-shuffle
 
