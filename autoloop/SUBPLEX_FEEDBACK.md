@@ -166,3 +166,12 @@ dropped from the exact `Index Cond` signature, and counterfactuals cannot toggle
 feature-schema-complete for custom featurizations and add a categorical `is_index_cond` intervention that
 reports prediction and selected-vs-optimal margin changes by benchmark. Warn or fail the causal stage when an
 experiment-declared input is omitted, so a better model q50 cannot be mistaken for evidence that the field was used.
+
+## 2026-12-09 ANALYSE e038-baseline-seeds
+
+This experiment exists specifically to measure seed stability, but the proxy policy produced Step 3 only for seed 10;
+seed 11 has no counterfactual, feature-gap or input-gap artifacts. Add an all-seed mode for seed-control and replication
+experiments, and emit one aligned report comparing each seed with its designated parent/reference: score and benchmark
+range, direct selected-plan flips, decisive-pair lost seconds, registered curve quantities, and causal elasticities with
+their across-seed spread. This would prevent opposing AP/JOB-complex tails from disappearing into a mean score and make
+the hypothesis's elasticity-stability question answerable without manually joining per-run artifacts.

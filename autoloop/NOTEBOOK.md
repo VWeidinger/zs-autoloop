@@ -462,3 +462,12 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - E042 signed-log compresses n_distinct; target all/Index-Scan invariance violations 30/34% -> <20/25%.
 - E043 combines replicated operator-sum structure with true-card training; target PO/AP decisive losses <25 s per seed.
 - E040--e043 are bold; all flags default off, focused/loader tests pass, CPU paths were exercised, and all specs validate.
+
+## 2026-12-09 Round 7 / e038 baseline seeds
+- Scores s9/s10/s11 are 1.804/1.792/1.689: 6.8% range; s11 narrowly misses 1.70--1.90 and the e038 mean is 1.741.
+- AP is 1.728/1.703/1.069 while JOB-cx is 6.469/5.516/7.753: opposite tails span 61.6/40.5%.
+- AP Index-vs-Seq loss is 206.39/199.36/18.19 s; JOB-cx loop-vs-Hash is 182.19/128.57/254.83 s.
+- JOB-cx Index Scans stay flat; long bias is 4.8/12.0/7.1x and curve L1 is .106/.129/.565 dex.
+- S9/s10 lookup-card elasticity is stable at .054/.046 vs .432 truth, but table-size .545/-.492 and output-n_distinct .003/-.454 reverse.
+- Q50 is 1.303/1.233/1.242 and all pass: require mechanism replication; treat <7% score gains as baseline noise.
+- Seed 11 lacks Step 3; feedback requests all-seed causal artifacts and an aligned seed-comparison report.
