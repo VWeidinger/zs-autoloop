@@ -54,6 +54,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e038-baseline-seeds | 5 | 5 | 7 | 0 | 6 |
 | analyse-e039-true-card-shuffle | 5 | 1 | 7 | 10 | 9 |
 | analyse-e040-true-est-mix | 3 | 1 | 2 | 10 | 5 |
+| analyse-e041-true-est-blend | 3 | 1 | 4 | 4 | 4 |
 
 ## Experiments
 
@@ -473,7 +474,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E036 compresses JOB-complex Index Scans to slope 0.026 and a 14.0% mass despite true inputs. Bernoulli endpoint exposure (e040) may leave the path between true and PostgreSQL cards unconstrained; this run tests a continuous log-card path as the single changed factor.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Card-free training proves cardinality cannot be removed (score 2.470), while true-only training proves clean supervision transfers incompletely (PG-card 1.603/1.606). A single plan-wide interpolation coefficient preserves a coherent tree and directly fills this unsupported input interval. Input-gap q50/oracle 2.234/1.088 leaves model-use headroom ...
 - **change:** Branch `agent/e041-true-est-blend` samples alpha uniformly per training plan and replaces every true-card input by `expm1((1-alpha) log1p(true) + alpha log1p(PG))`. Validation/test inputs are unchanged and the flag defaults off. This differs from e040 only in continuous rather than endpoint exposure.
-- **score:** -
+- **score:** 1.4613076206398201
 - **verdict:** -
 - **what only subplex showed:** -
 
