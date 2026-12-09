@@ -52,6 +52,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e035-complex-data-true-card | 9 | 3 | 3 | 20 | 10 |
 | plan-r7 | 3 | 3 | 9 | 4 | 7 |
 | analyse-e038-baseline-seeds | 5 | 5 | 7 | 0 | 6 |
+| analyse-e039-true-card-shuffle | 5 | 1 | 7 | 10 | 9 |
 
 ## Experiments
 
@@ -451,9 +452,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E020/e036 JOB-complex Index-Scan slopes vary from 0.247 to 0.026, with e036 placing 14.0% at one prediction mass (`tmp/step4/.../subplex_job_complex_w_optimal_w_idxs/curve.csv`). The true-card recipe therefore has stable aggregate scores but unstable small-slice shapes and decisive tails.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Zero-Shot repeats the same 152,000-plan batch order every epoch (`REVIEW.md`, section G). E036's decoded-input q50/oracle is 2.234/1.088, so model use—not absent input—leaves headroom. Reordering is predicted to reduce optimizer-path dependence and tail variance, not change input coverage or elasticities.
 - **change:** On `agent/e039-true-card-shuffle`, add only `shuffle_train_data` to the replicated e020/e036 `PostgresTrueCardDetail` recipe. `SeededEpochSampler` makes the reshuffle reproducible per seed.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.3406237051018333
+- **verdict:** **Refuted.** The two-seed mean is 1.341 and wins 6/1 benchmarks against the historical PostgreSQL-card Zero-Shot reference, but reshuffling did not stabilize the registered true-card operator tails: PO Index-Nested-Loop-vs-Hash loss is 115.95/156.84 s (target: both <90 s), and one seed crosses the >140 s refutation line. The deployable PostgreSQL-card score is 1.752/1.611, so seed 9 also crosses t ...
+- **what only subplex showed:** The 1.341 mean score and 6/1 benchmark count alone make reshuffling look successful. Subplex shows that the registered PO loss threshold is refuted, the AP and PO failures alternate by seed, and the JOB-complex scan response becomes *more* seed-dependent. The exact-input oracle further separates this from missing information: the remaining gap is model use, and it does not improve. The framework f ...
 
 ### e040-true-est-mix
 
