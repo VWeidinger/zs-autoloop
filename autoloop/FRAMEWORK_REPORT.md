@@ -55,6 +55,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e039-true-card-shuffle | 5 | 1 | 7 | 10 | 9 |
 | analyse-e040-true-est-mix | 3 | 1 | 2 | 10 | 5 |
 | analyse-e041-true-est-blend | 3 | 1 | 4 | 4 | 4 |
+| analyse-e042-log-ndistinct-true | 2 | 2 | 5 | 6 | 7 |
 
 ## Experiments
 
@@ -484,9 +485,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E036's JOB-complex Index Scans are nearly flat (slope 0.026), 6.0x low in the long slice, and 14.0% share one estimate (`curve.csv`). The model is not simply following runtime-relevant scan size and can instead be driven by out-of-range statistics.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Linear `n_distinct` scaling gives IMDB join columns inputs up to 4,200 units; clipping changes e000 JOB/JOB-complex predictions 3.8/4.5x while true Seq-Scan elasticity is about 0.01 (`REVIEW.md` D4). E036 counterfactual invariance violations are 30.0% overall and 34.0% for Index Scans (`invariance_monotonicity.csv`). Its input gap shows a p10--p9 ...
 - **change:** Branch `agent/e042-log-ndistinct-true` applies signed `log1p(abs(x))` after robust scaling to every `n_distinct` column/filter input. PostgreSQL's negative ratio convention is preserved, default behaviour is unchanged, and true-card training remains the base.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.2900767212700908
+- **verdict:** **Refuted as a deployable plan-selection improvement, with the local input invariant confirmed.** The PostgreSQL-card mean score worsens from 1.605 to 1.675 and JOB-complex reaches 9.089/8.492, crossing the preregistered >7.5 refutation line. The signed-log transform did remove the named `n_distinct` invariance failure, but the predicted JOB-complex Index-Scan response did not replicate across see ...
+- **what only subplex showed:** The 1.290 true-card mean and 6/1 benchmark count alone make e042 look like a strong result. Subplex separates three facts that score hides: the intended `n_distinct` invariant is genuinely repaired; the JOB-complex scan curve remains seed-dependent; and the costly PO/loop tails are moved rather than removed. `card_injection` also prevents the oracle-input score from being mistaken for the deployme ...
 
 ### e043-operator-sum-true
 
