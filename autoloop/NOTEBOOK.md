@@ -493,3 +493,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - S9 JOB/JOB-cx/PO ratios are 1.485/1.757/1.221 in `result.json` but 2.151/3.305/1.158 in `report/summary.json`; s10 JOB-cx is 1.744 vs 4.197.
 - E040 shows the same pattern (s9 JOB-cx 1.516 vs 6.617). Commands: compared experiment `result.json` with each run's `report/summary.json`.
 - Per policy, e041 has no verdict or `analysis.md`; fix/re-run the inconsistent evaluation before analysis.
+
+## 2026-12-09 Round 7 / e042 signed-log n_distinct
+- Refuted for deployment: PG-card score is 1.652/1.697 (mean 1.675) vs 1.603/1.606 controls; JOB-cx 9.089/8.492 crosses >7.5.
+- MCV score retains at 1.458/1.455, but JOB score is 2.864/2.513 vs 2.72/2.283 controls; true-card score mean is 1.290.
+- The named invariant is repaired: n_distinct violations fall 30.0/34.0% -> 9.7/11.3% overall/Index Scan.
+- JOB-cx global Index-Scan slope stays .001/.004; s9 loses the long bias, while s10 retains 6.0x underprediction and a 36.9% mass.
+- True-card JOB loop-vs-Hash loss is 33.06/33.06 s and PO INL-vs-Hash 110.66/114.08 s: tails moved, not removed.
+- Out-of-range n_distinct was a real representation defect but not the dominant deployment cause; do not promote normalization alone.

@@ -183,3 +183,11 @@ links the epoch's batch permutation to selected-versus-optimal margins. Extend t
 training-trajectory view: record the sampler epoch/permutation identifier and report validation-epoch margin and pick
 volatility for the final Step-1 decisive statements. This would distinguish variance merely moved between AP and PO from
 variance actually reduced by reshuffling, instead of inferring the training cause only from final checkpoints.
+
+## 2026-12-09 ANALYSE e042-log-ndistinct-true
+
+This two-seed input-normalization experiment has counterfactual/input-gap evidence only for seed 9, while
+`card_injection` exposes the decisive PostgreSQL-card regression only as aggregate ratios. Apply the existing
+all-seed and card-injection Step-1 proposals together: emit aligned per-seed invariance/response quantities plus
+PostgreSQL/MCV selected-plan flips, decisive nodes and lost seconds. That would show which repaired `n_distinct`
+perturbations changed the hard-join margins instead of leaving the causal link split across incompatible tracks.
