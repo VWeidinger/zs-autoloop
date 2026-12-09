@@ -286,6 +286,11 @@ def step(cfg: Config, run: Runner, dry_run: bool = False, history=watcher.wandb_
         if code_errors:
             log(cfg, f"the model code of {exp} failed on subplex inputs; analysed with partial subplex evidence")
         _write_result(cfg, exp)
+        try:
+            compared = subplex_analysis.run_seed_compare(cfg, spec, dry_run)
+            log(cfg, f"seed comparison {exp}: {compared or 'not available'}")
+        except Exception as e:  # evidence, never a reason to stop
+            log(cfg, f"seed comparison {exp} failed: {type(e).__name__}: {e}")
         prompt = agent.render_prompt("analyse", experiment=exp, round=exp_round,
                                      subplex_root=cfg.agent_root / "subplex",
                                      status=_status_text(cfg), budget_left=_budget_left(cfg))

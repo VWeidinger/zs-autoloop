@@ -228,7 +228,9 @@ def test_subplex_analysis_runs_step3_input_stages(cfg):
     s = _spec(cfg)
     stages = subplex_analysis.analysis_command(cfg, s, 9)
     stages = stages[stages.index("--stages") + 1:]
-    assert stages[-3:] == ["step3-gap", "step3-input-gap", "step3-filters"]
+    assert stages[-4:] == ["step3-gap", "step3-input-gap", "step3-filters", "step7-cards"]
+    repeat = subplex_analysis.analysis_command(cfg, s, 10, subplex_analysis.REPEAT_STAGES)   # a further seed: no step 3
+    assert "step3" not in repeat and "step7-cards" in repeat
     cfg["subplex"]["step3_gap"] = cfg["subplex"]["step3_input_gap"] = False
     stages = subplex_analysis.analysis_command(cfg, s, 9)
     assert "step3-gap" not in stages and "step3-input-gap" not in stages
@@ -574,3 +576,12 @@ def test_round_moves_on_and_carried_experiment_is_analysed_later(cfg, monkeypatc
     st = driver.load_state(cfg)
     assert calls[-1] == f"analyse-{full.id}" and not st["carried"]
     assert full.id in st["rounds"]["1"]["analysed"]
+
+
+def test_seed_baseline_never_compares_an_experiment_with_itself(cfg):
+    from autoloop.harness import subplex_analysis
+    s = _spec(cfg)
+    cfg["subplex"]["seed_baselines"] = {"pg": [f"{s.id}-s9", "e038-baseline-seeds-s10"], "true_card": ["e020-true-card-upper-s9"]}
+    assert subplex_analysis.seed_baseline(cfg, s) == ["e038-baseline-seeds-s10"]
+    s.model_type = "pm-zeroshot-PostgresTrueCardDetail-include_pg_opt_workloads"
+    assert subplex_analysis.seed_baseline(cfg, s) == ["e020-true-card-upper-s9"]

@@ -276,3 +276,44 @@ track all three runs are below the SUMO reference. On PostgreSQL's cards the gap
 - **More runs, not more ideas:** up to 16 runs per round on all free GPUs, but at most 8 experiments, with two seeds each.
   Replicate an old single-seed result only if a new idea builds on it.
 
+## 2026-12-09 - review after round 7 (supervisor)
+
+### I. Tooling fixed and added
+- **subplex analysed e040 and e041 on randomly changed inputs.** It reads every workload through the *training* loader, so
+  training-only collate options (`train_true_est_card_mix/blend`) were active. Fixed (subplex 4279ccc); their
+  subplex output is redone, both are analysed again. Their leaderboard scores and card tracks were right all along.
+- **New on every zeroshot run (`step7-cards`, all seeds):** `tmp/step7/card_injection/card_injection_score.csv` (scores with
+  PostgreSQL's, repaired and true cardinalities) and `tmp/step7/card_attribution/card_attribution.txt` (per benchmark: seconds
+  the model loses with true cardinalities, seconds the cardinalities add, and the join where the estimate breaks). Do not
+  run card_injection yourself any more.
+- **New per experiment:** `<subplex_root>/<experiment>/seed_compare.txt` compares all seeds with the seeds of the baseline
+  (e000 + e038 for PostgreSQL-card runs, e020 + e036 for true-card runs). It answers your request for an aligned all-seed
+  report. Step 3 stays on the first seed.
+
+### J. Where the lost seconds come from (subplex step7.card_attribution, e036)
+| | seconds |
+|---|---|
+| optimal, 853 queries | 2,350 |
+| lost by the model **with true cardinalities** | **442** (PO 271, AP 72, JOB 54, JOB-complex 33) |
+| added by PostgreSQL's estimates | **371** (JOB-complex 289, JOB-light 168, JOB 76; PO -137, i.e. better with estimates) |
+| won back by the repaired estimates | 239 |
+
+- **78 % of the card loss starts at one join: `keyword` + `movie_keyword`** (35 queries, 290 s, estimate off by 310x at the median),
+  of which the repair wins back 205 s. JOB-light's 168 s come from 2 queries (`movie_companies + movie_info_idx + title`, 68x).
+- **The model loss is mostly one decision: Nested Loop vs Hash Join, 238 s.** With true cardinalities the picked
+  nested-loop plan is underpredicted by 4.4x (median, -0.64 dex), the hash plan is right (-0.04). Second: Index Scan vs Seq
+  Scan, 63 s, the index plan underpredicted by the same 0.65 dex. Both are the cost of index lookups repeated in a loop.
+- **The training data hardly shows such plans:** 0.33 index lookups on the inner side of a nested loop per plan, a lookup
+  run >= 10,000 times in 8 % of the plans; JOB has 6.1 per plan and 85 %, JOB-complex 6.8 and 79 %. Hinted workloads have more:
+  `workload_200k_s1_full_hints_idx` 33 %, `_gt30` 41 %, `_lt30` 23 %, `full_qo_complex` 21 % (1.8 lookups per plan).
+
+### K. Round 8
+- **Two levers, measured separately:** the model loss (442 s) is now larger than the card loss (371 s) on the true-card base.
+  Most ideas so far targeted the cardinality inputs; the biggest model term is untouched.
+- Ideas with evidence: (1) true-card training with the hinted workloads above (more lookup-heavy plans: e007 did this on
+  PostgreSQL's cards and gained in AP/PO); (2) a representation in which a lookup costs per loop and the loop count comes
+  from the outer child (with true cardinalities the loop count is exact, unlike in e005, which failed on estimated ones);
+  (3) keep the `keyword` join in mind: it is where the estimates break, but the repair already covers most of it.
+- Judge by `seed_compare.txt` and the two deployable tracks. A change that lowers the model loss should show it in
+  `card_attribution.txt` (model loss column) for both seeds.
+

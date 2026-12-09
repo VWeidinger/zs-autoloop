@@ -21,6 +21,14 @@ in {{subplex_root}}/<run_id>/, described in brief section 9:
   statistics the model receives)
 - step 3, filter predicates: tmp/step7/filter_check/filter_check.txt (what a LIKE, IN or comparison costs per row,
   measured against the model; error by filter operator and column type on the same tables)
+- cardinalities (zeroshot runs): tmp/step7/card_injection/card_injection_score.csv (score with PostgreSQL's, with repaired
+  and, for runs trained on PostgreSQL's, with true cardinalities: already computed, do not run card_injection again) and
+  tmp/step7/card_attribution/card_attribution.txt (per benchmark: seconds the model loses with true cardinalities vs
+  seconds the cardinalities add; the join where the estimate breaks)
+- seeds: {{subplex_root}}/{{experiment}}/seed_compare.txt compares all seeds of this experiment with the seeds of its
+  baseline (benchmark verdicts, robust query gains and losses, decisive pairs, cardinality tracks). Base every
+  "it improved" on it: a result that does not hold for every seed is not one. Step 3 (counterfactual, gaps) exists for the
+  first seed only; it explains the mechanism, the seed comparison says whether the effect is real.
 - stages_status.json says which of these step 3 stages ran or failed (a failure in the run's own model code
   is a finding: report it)
 The reference models are in {{subplex_root}}/_reference/. The parent run, if any, is in its own folder.

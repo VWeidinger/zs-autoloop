@@ -56,12 +56,13 @@ def analysis_command(cfg: Config, spec: Spec, seed: int, stages: Optional[List[s
         # step 3, input side: never fail the analysis; outcome per stage in <out-root>/stages_status.json
         stages += (["step3-gap"] if s.get("step3_gap") else []) + (["step3-input-gap"] if s.get("step3_input_gap") else [])
         stages += ["step3-filters"] if s.get("step3_filters") else []
+        stages += ["step7-cards"] if s.get("step7_cards") else []
     cmd += ["--stages", *stages]
     return cmd
 
 
 # further seeds of an experiment show whether picks and curves repeat; the causes (step 3) come from the first
-REPEAT_STAGES = ["annotate-benchmarks", "annotate-subplans", "report", "step4"]
+REPEAT_STAGES = ["annotate-benchmarks", "annotate-subplans", "report", "step4", "step7-cards"]
 
 
 def run_analysis(cfg: Config, spec: Spec, seed: int, gpu: str, dry_run: bool = False) -> Dict[str, object]:
@@ -91,6 +92,27 @@ def run_analysis(cfg: Config, spec: Spec, seed: int, gpu: str, dry_run: bool = F
                 # this family must not halt the loop
                 res["unsupported"] = f"subplex failed on the SUMO run (exit {code}); see {root / 'analysis.log'}"
     return res
+
+
+def seed_baseline(cfg: Config, spec: Spec) -> List[str]:
+    """The runs an experiment's seeds are compared with: the true-card base for true-card runs, else e000's seeds."""
+    group = "true_card" if "TrueCard" in spec.model_type else "pg"
+    return [r for r in cfg["subplex"].get("seed_baselines", {}).get(group, []) if not r.startswith(spec.id + "-s")]
+
+
+def run_seed_compare(cfg: Config, spec: Spec, dry_run: bool = False) -> Optional[Path]:
+    """<agent_root>/subplex/<experiment>/seed_compare.txt: what holds for every seed (subplex.step1.seed_compare)."""
+    baseline = seed_baseline(cfg, spec)
+    if not baseline or dry_run:
+        return None
+    out = cfg.agent_root / "subplex" / spec.id
+    cmd = [cfg["subplex"]["uv"], "run", "--frozen", "--project", cfg["subplex"]["repo"], "python", "-m", "subplex.step1.seed_compare",
+           "--runs-root", str(cfg.agent_root / "subplex"), "--out", str(out),
+           *[x for s in spec.seeds for x in ("--run", f"{spec.id}-s{s}")], *[x for r in baseline for x in ("--baseline", r)]]
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / "seed_compare.log", "w") as log:
+        code = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=cfg["subplex"]["repo"], timeout=1800).returncode
+    return out / "seed_compare.txt" if code == 0 else None
 
 
 def model_code_error(root: Path, code_dir: Path) -> Optional[str]:

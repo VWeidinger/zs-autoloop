@@ -69,6 +69,11 @@ subplex:
   step3: true               # counterfactual elasticities (GPU, ~10-30 min)
   step3_gap: true           # missing-feature scan on the raw EXPLAIN ANALYZE keys + shape + watchlist (CPU, ~2 min)
   step3_input_gap: true     # gap against the model's decoded real input (step5; GPU replay, CPU fallback)
+  step7_cards: true         # zeroshot family: selection with PostgreSQL's / repaired / true cards, card loss by join (CPU, ~10 min)
+  # an experiment's seeds are compared with these runs (subplex.step1.seed_compare, before ANALYSE)
+  seed_baselines:
+    pg: [e000-baseline-pgopt-proxy-s9, e038-baseline-seeds-s10, e038-baseline-seeds-s11]
+    true_card: [e020-true-card-upper-s9, e036-true-card-repl-s10]
   step3_filters: true       # what a LIKE, IN, comparison costs per row: measured vs the model (CPU, seconds)
   subplan_datasets: [subplex_complex_workload_200k_s1]   # add subplex_workload_200k_s1 for the full 200k (slower)
   # registry models whose benchmark annotations exist; picks are compared statement by statement
