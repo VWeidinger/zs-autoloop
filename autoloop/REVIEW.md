@@ -313,6 +313,10 @@ track all three runs are below the SUMO reference. On PostgreSQL's cards the gap
 - Ideas with evidence: (1) true-card training with the hinted workloads above (more lookup-heavy plans: e007 did this on
   PostgreSQL's cards and gained in AP/PO); (2) a representation in which a lookup costs per loop and the loop count comes
   from the outer child (with true cardinalities the loop count is exact, unlike in e005, which failed on estimated ones);
+  (2b) the startup idea of round 5 belongs here: e028 (per-loop startup as an auxiliary output) reached 1.704 on one seed,
+  inside the baseline spread of e038 (1.689-1.804), and was never tried on true cardinalities. A node output split into
+  startup + per-loop cost x loops, both used for the total that selection sees, tests (2) and the startup idea at once:
+  judge it by the Nested-Loop-vs-Hash model loss in `card_attribution.txt` for both seeds, not by the score alone;
   (3) keep the `keyword` join in mind: it is where the estimates break, but the repair already covers most of it.
 - Judge by `seed_compare.txt` and the two deployable tracks. A change that lowers the model loss should show it in
   `card_attribution.txt` (model loss column) for both seeds.
