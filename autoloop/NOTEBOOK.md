@@ -487,3 +487,9 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - JOB-cx Index-Scan slope/mass moves .049/.026 and 9.5/14.0% -> .020/.013 and 22.2/26.1%, opposite the mechanism.
 - Exact-input model/oracle q50 is 2.357/1.100 vs 2.234/1.088; est-card response rises only .285->.320 vs 1.159 true.
 - Do not promote binary endpoint mixing; require a direct cardinality-response and decisive-margin improvement.
+
+## Harness problem
+- E041 harness evaluation and subplex Step 1 disagree on the same checkpoints; e020/e036 controls agree.
+- S9 JOB/JOB-cx/PO ratios are 1.485/1.757/1.221 in `result.json` but 2.151/3.305/1.158 in `report/summary.json`; s10 JOB-cx is 1.744 vs 4.197.
+- E040 shows the same pattern (s9 JOB-cx 1.516 vs 6.617). Commands: compared experiment `result.json` with each run's `report/summary.json`.
+- Per policy, e041 has no verdict or `analysis.md`; fix/re-run the inconsistent evaluation before analysis.
