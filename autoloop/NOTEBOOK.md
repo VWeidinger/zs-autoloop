@@ -501,3 +501,8 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - JOB-cx global Index-Scan slope stays .001/.004; s9 loses the long bias, while s10 retains 6.0x underprediction and a 36.9% mass.
 - True-card JOB loop-vs-Hash loss is 33.06/33.06 s and PO INL-vs-Hash 110.66/114.08 s: tails moved, not removed.
 - Out-of-range n_distinct was a real representation defect but not the dominant deployment cause; do not promote normalization alone.
+
+## 2026-12-09 Round 7 / e043 operator sum on true cards
+- Refuted: PO Index-Nested-Loop-vs-Hash loss 136.14/107.79 s, both above the >80 s line; PG-card score 1.628/1.903.
+- AP response and Seq-Scan table-size elasticity improve, as in e021/e025; the true-card mean 1.354 is 6.6 % worse than e020/e036 (1.271).
+- (Supervisor: the phase hit its 2 h limit after writing analysis.md; this entry and the commit were added by hand.)
