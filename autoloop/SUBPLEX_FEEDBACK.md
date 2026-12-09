@@ -175,3 +175,11 @@ experiments, and emit one aligned report comparing each seed with its designated
 range, direct selected-plan flips, decisive-pair lost seconds, registered curve quantities, and causal elasticities with
 their across-seed spread. This would prevent opposing AP/JOB-complex tails from disappearing into a mean score and make
 the hypothesis's elasticity-stability question answerable without manually joining per-run artifacts.
+
+## 2026-12-09 ANALYSE e039-true-card-shuffle
+
+This hypothesis targets training-order path dependence, but Step 3 again exists only for the first seed and no artifact
+links the epoch's batch permutation to selected-versus-optimal margins. Extend the requested all-seed comparison with a
+training-trajectory view: record the sampler epoch/permutation identifier and report validation-epoch margin and pick
+volatility for the final Step-1 decisive statements. This would distinguish variance merely moved between AP and PO from
+variance actually reduced by reshuffling, instead of inferring the training cause only from final checkpoints.

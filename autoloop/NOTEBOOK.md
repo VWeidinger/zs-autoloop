@@ -471,3 +471,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - S9/s10 lookup-card elasticity is stable at .054/.046 vs .432 truth, but table-size .545/-.492 and output-n_distinct .003/-.454 reverse.
 - Q50 is 1.303/1.233/1.242 and all pass: require mechanism replication; treat <7% score gains as baseline noise.
 - Seed 11 lacks Step 3; feedback requests all-seed causal artifacts and an aligned seed-comparison report.
+
+## 2026-12-09 Round 7 / e039 true-card shuffle
+- Refuted: true-card score mean is 1.341 vs 1.271 fixed-order; PO INL-vs-Hash loss is 115.95/156.84 s vs 41.22/139.87.
+- JOB-cx Index-Scan response is .003/.453 vs .247/.026; reshuffling moves rather than reduces seed dependence.
+- AP Index-vs-Seq loss is 151.09/26.57 s vs 11.13/36.58, with 0% >10x decisive card error.
+- PG-card score is 1.752/1.611 vs 1.603/1.606; MCV score is 1.552/1.414 vs 1.443/1.413; seed 9 refutes retention.
+- Exact-input model/oracle q50 is 2.246/1.088 vs 2.234/1.088; IMDB q50 1.099/1.100 passes.
+- Do not use reshuffling as a stability fix; retain the fixed-order true-card base and target AP/PO margins directly.
