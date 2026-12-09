@@ -53,6 +53,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | plan-r7 | 3 | 3 | 9 | 4 | 7 |
 | analyse-e038-baseline-seeds | 5 | 5 | 7 | 0 | 6 |
 | analyse-e039-true-card-shuffle | 5 | 1 | 7 | 10 | 9 |
+| analyse-e040-true-est-mix | 3 | 1 | 2 | 10 | 5 |
 
 ## Experiments
 
@@ -462,9 +463,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) Even with true inputs, e036's JOB-complex Index Scans are flat (slope 0.026), 6.0x low on the long slice, and 14.0% share one mass (`curve.csv`). A model trained only at the true-card endpoint has no constraint on the intermediate and PostgreSQL-card inputs used by `card_injection`.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Training/test card mismatch is causal: e020/e036 replicate at 1.603/1.606 under PostgreSQL cards but 1.249/1.292 under true cards. Pure card removal failed at 2.470, so the input is necessary; the right intervention is exposure to both coherent card trees. E036 input-gap q50/oracle 2.234/1.088 shows model-use headroom.
 - **change:** Branch `agent/e040-true-est-mix` keeps `PostgresTrueCardDetail`, but for each training plan chooses the entire true-card tree or the entire PostgreSQL-estimated-card tree with probability 0.5. Validation and all test loaders remain untouched; the flag defaults off.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.3429744541846906
+- **verdict:** **Refuted.** The true-card two-seed mean is 1.343 and wins 5/2 benchmarks against the historical PostgreSQL-card Zero-Shot reference, but that is not the deployment track. With PostgreSQL cards the scores are 1.619/1.758 (mean 1.689), crossing the preregistered >1.68 refutation line and worsening the fixed true-card-trained mean of 1.605. The named curve response also moves in the wrong direction. ...
+- **what only subplex showed:** The 1.343 true-card score and 5/2 benchmark count alone make the mix look successful. Subplex's card injection shows that the deployable score is 1.689 and crosses the registered refutation line; the curve shows more mass and less response; the decoded-input report shows no improvement in model use. It also isolates the limited positive result: PostgreSQL-card JOB-complex improves by 4.1% in the m ...
 
 ### e041-true-est-blend
 
