@@ -321,3 +321,27 @@ track all three runs are below the SUMO reference. On PostgreSQL's cards the gap
 - Judge by `seed_compare.txt` and the two deployable tracks. A change that lowers the model loss should show it in
   `card_attribution.txt` (model loss column) for both seeds.
 
+
+### L. What PostgreSQL's estimator knows that the model does not (supervisor, 2026-12-09)
+Measured with subplex (`step7.estimator_gap`, `step7.card_attribution`, `step7.filter_check --correlation`; numbers in
+subplex `results/training_coverage/README.md`, point 10). Data facts, no training run behind them.
+- **Card loss starts at joins, not at filters.** `card_attribution.txt` now has an "origin kind" table: for e000, e020 and
+  e036, 89-91 % of the card loss starts at a join whose inputs are estimated within 10x, 5-7 % at a single-table filter
+  (2 JOB-complex queries on `company_name.country_code`), the rest at nothing > 10x off. PostgreSQL's single-table
+  estimates are right for comparisons and ranges (JOB p90 <= 1.07x); only LIKE, AND and OR go wrong. Histograms,
+  literals or filter statistics as model inputs can therefore win at most the 5-7 %. Do not spend a round on them.
+- **A lookup into a big table costs 10x more, and training never shows it.** Point lookups (inner index scan, <= 1.5 rows
+  per loop): 3 us per loop up to 1 GB of heap, 31-34 us into `movie_info` and `cast_info` (1.2 / 1.9 GB), which JOB and
+  JOB-complex do about 1,160 times. PostgreSQL's own training plans (`workload_200k_s1`) contain **no** point lookup into
+  a table >= 1 GB; `complex_workload_200k_s1` has 142 (23 us), `workload_200k_s1_full_hints_idx` 78 (17 us). It is not disk
+  (32 GB shared_buffers, all hits) and not the B-tree height. The model sees total rows, not the loop count, so even with
+  such data it cannot tell 1 lookup of 1,000 rows from 1,000 lookups of 1 row. This sharpens K (2): the per-loop
+  representation and training data with big-table lookups need each other. e034/e035 added complex data without the
+  loop count and gained nothing, and no run has tried both together.
+- **Correlation is in the input and nearly ignored.** Measured, an index scan returning > 50 % of a table takes 2.4x a seq
+  scan at |correlation| < 0.2 and 1.3x at > 0.8. Setting every column's correlation to 0 or 1 moves e036's access-path
+  predictions by 0.1-0.8 % and JOB's by 2.5-12 %, with pick changes that go opposite ways for e020 and e036. PostgreSQL's
+  own plans only contain index scans where they are cheap, so the model cannot learn it from them; alternative access
+  paths (scan hints, e002 on estimated cardinalities) could, never tried on true cardinalities. Smaller lever than lookups
+  (access-path model loss 50-72 s vs 238 s for Nested Loop vs Hash).
+- **Not worth an input:** the index type (all indexes of all 20 databases are B-trees) and the index height.
