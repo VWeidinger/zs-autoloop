@@ -479,3 +479,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - PG-card score is 1.752/1.611 vs 1.603/1.606; MCV score is 1.552/1.414 vs 1.443/1.413; seed 9 refutes retention.
 - Exact-input model/oracle q50 is 2.246/1.088 vs 2.234/1.088; IMDB q50 1.099/1.100 passes.
 - Do not use reshuffling as a stability fix; retain the fixed-order true-card base and target AP/PO margins directly.
+
+## 2026-12-09 Round 7 / e040 true/estimated-card mix
+- Refuted: PG-card score is 1.619/1.758 (mean 1.689 >1.68 refutation) vs 1.603/1.606 fixed true-card training.
+- PG-card JOB score is 3.651/4.481 vs 3.93/3.572; JOB-cx mean improves 7.104->6.812 but misses <6.5 and seed 10 is 7.692.
+- MCV score worsens 1.443/1.413->1.474/1.585; true-card score also worsens 1.271->1.343 mean despite 5/2 vs reference.
+- JOB-cx Index-Scan slope/mass moves .049/.026 and 9.5/14.0% -> .020/.013 and 22.2/26.1%, opposite the mechanism.
+- Exact-input model/oracle q50 is 2.357/1.100 vs 2.234/1.088; est-card response rises only .285->.320 vs 1.159 true.
+- Do not promote binary endpoint mixing; require a direct cardinality-response and decisive-margin improvement.
