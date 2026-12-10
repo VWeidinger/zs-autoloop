@@ -526,3 +526,20 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 ## Harness problem
 - `python -m autoloop.harness leaderboard` failed refreshing `autoloop/LEADERBOARD.md`.
 - Error: `PermissionError: [Errno 13] Permission denied`; no workaround was attempted.
+
+## 2026-12-10 Round 8 diagnosis
+- True-card e036 has 442 s model loss versus 371 s added by PostgreSQL cards; deployable PG/repaired scores are 1.606/1.413 (`card_attribution.txt`, `card_injection_score.csv`).
+- The largest model failure is (Index) Nested Loop vs Hash: 238.24 s across e036 benchmarks, selected loop plans are 4.4x low (-0.64 dex) while Hash is -0.04 dex; e020 loses 92.12 s on the same pairs.
+- Repeated Index Scan vs Seq Scan is second at 62.63 s in e036; AP/AP-agg selected errors are -0.564/-0.583 dex with 0% >10x decisive card errors (`summary.json`).
+- Step 2 remains compressed: e020/e036 JOB-cx Index-Scan slopes are 0.049/0.026; e036 is 6.0x low on the long slice and puts 14.0% at one prediction mass (`curve.csv`).
+- Step 3: default training has 0 point lookups into >=1 GB tables versus 313 complex + 122 hint-index examples; the model sees total rows, not loops. Exact-input model/oracle q50 is 2.234/1.088 and Actual Loops still separates runtime by 2.112x (`input_gap.txt`).
+- Card loss is separate: 90.6% starts at joins, including 289.9 s at `keyword + movie_keyword` (310x error); repaired cards win back 239.1 s, so round 8 targets model loss rather than filter inputs.
+
+## 2026-12-10 Round 8 plan
+- Three two-seed proxies e044--e046 (6 runs), zero full; all use the e020/e036 true-card base and are judged on true, PostgreSQL, and repaired-card tracks.
+- The existing base plus e045 data-only, e046 loop-input-only, and e044 combined form a 2x2 for the 238-s (I)NL-vs-Hash lookup failure.
+- E044 adds log loops + rows/loop and 435 complex/hint-index large-table lookup labels; require aligned loop loss <74/<190 s and PG-card score <=1.61 both.
+- E045 adds only the lookup-support data; predicted <20% loop-loss change tests whether labels are unusable without loop decomposition.
+- E046 adds only the loop decomposition; target partial loss/slope gains, testing whether representation helps without big-table labels.
+- All 6 runs are bold input/data designs. Focused and loader tests pass (11); one-epoch/quick CPU smokes completed; all ready specs validate.
+- Defer startup+per-loop structural output until this factorial says whether the feature, data, or interaction moves the same subplex number.

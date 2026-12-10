@@ -1,0 +1,21 @@
+id: e046-loop-input-control
+tier: proxy
+parent: null
+hypothesis: >-
+  The 238-second true-card Nested-Loop-vs-Hash loss partly comes from hiding lookup multiplicity inside
+  total rows; log loops and rows per loop should improve the loop curve even without the rare large-table
+  support, while the full improvement should require e044's richer data.
+branch: agent/e046-loop-input-control
+model_type: pm-zeroshot-PostgresTrueCardDetailLogLoops-include_pg_opt_workloads-reproducible_message_passing-epochs40
+statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.json
+plans_dir: runs/parsed_plans3
+workload_names: [workload_200k_s1]
+train_workloads: []
+seeds: [9, 10]
+version: 5
+extra_args: []
+gates:
+  - {epoch: 3, metric: train_loss, op: "<=", value: 1.0e+6}
+  - {epoch: 20, metric: val_q50, op: "<=", value: 4.0}
+  - {epoch: 20, metric: job_ratio_mean, op: "<=", ref: zs-pg_opt_pp3, factor: 1.50}
+status: ready
