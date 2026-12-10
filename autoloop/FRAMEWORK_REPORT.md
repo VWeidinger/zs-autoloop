@@ -53,9 +53,10 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | plan-r7 | 3 | 3 | 9 | 4 | 7 |
 | analyse-e038-baseline-seeds | 5 | 5 | 7 | 0 | 6 |
 | analyse-e039-true-card-shuffle | 5 | 1 | 7 | 10 | 9 |
-| analyse-e040-true-est-mix | 3 | 1 | 2 | 10 | 5 |
+| analyse-e040-true-est-mix | 5 | 1 | 4 | 12 | 9 |
 | analyse-e041-true-est-blend | 3 | 1 | 4 | 4 | 4 |
 | analyse-e042-log-ndistinct-true | 2 | 2 | 5 | 6 | 7 |
+| analyse-e043-operator-sum-true | 1 | 2 | 5 | 5 | 19 |
 
 ## Experiments
 
@@ -466,8 +467,8 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **cause (step 3):** why: which input or training cause (subplex step 3) Training/test card mismatch is causal: e020/e036 replicate at 1.603/1.606 under PostgreSQL cards but 1.249/1.292 under true cards. Pure card removal failed at 2.470, so the input is necessary; the right intervention is exposure to both coherent card trees. E036 input-gap q50/oracle 2.234/1.088 shows model-use headroom.
 - **change:** Branch `agent/e040-true-est-mix` keeps `PostgresTrueCardDetail`, but for each training plan chooses the entire true-card tree or the entire PostgreSQL-estimated-card tree with probability 0.5. Validation and all test loaders remain untouched; the flag defaults off.
 - **score:** 1.3429744541846906
-- **verdict:** **Refuted.** The true-card two-seed mean is 1.343 and wins 5/2 benchmarks against the historical PostgreSQL-card Zero-Shot reference, but that is not the deployment track. With PostgreSQL cards the scores are 1.619/1.758 (mean 1.689), crossing the preregistered >1.68 refutation line and worsening the fixed true-card-trained mean of 1.605. The named curve response also moves in the wrong direction. ...
-- **what only subplex showed:** The 1.343 true-card score and 5/2 benchmark count alone make the mix look successful. Subplex's card injection shows that the deployable score is 1.689 and crosses the registered refutation line; the curve shows more mass and less response; the decoded-input report shows no improvement in model use. It also isolates the limited positive result: PostgreSQL-card JOB-complex improves by 4.1% in the m ...
+- **verdict:** **Refuted.** The regenerated subplex artifacts confirm that coherent 50/50 true/estimated-card training does not improve deployment: the PostgreSQL-card score is 1.619/1.758 (mean 1.689), worse than the fixed true-card controls' 1.603/1.606 and above the preregistered 1.68 refutation line. The true-card evaluation wins 5/2 benchmarks against the historical Zero-Shot reference, but its mean score a ...
+- **what only subplex showed:** The 1.343 true-card score and 5/2 result against the historical reference alone look favorable. Subplex shows that the deployable score is 1.689, the registered response moves the wrong way, and the all-seed attribution assigns the failure to increased model loss rather than a robust reduction in cardinality loss. `seed_compare.txt` also prevents the seed-9 JOB-complex improvement from being mista ...
 
 ### e041-true-est-blend
 
@@ -495,7 +496,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) Operator sum has a replicated structural effect under estimated cards: AP Index-vs-Seq loss falls 206.39 -> 10.74/20.82 s, AP slope becomes 0.94/0.87, and PO INL-vs-Hash loss becomes 4.03/5.17 s. It worsens JOB-complex to 7.37 because wrong cards remain; true-card supervision isolates whether the readout gain and cardinality gain are compleme ...
 - **cause (step 3):** why: which input or training cause (subplex step 3) Operator sum raises Seq-Scan table-size elasticity 0.0002 -> 0.534/0.329 and removes strong inversions, showing better use of existing inputs rather than a missing feature. E036 exact-input model/oracle q50 2.234/1.088 independently shows model-use headroom. True cards address the separate 76.7/81.0% wrong-card JOB/JOB-complex mechanism.
 - **change:** Branch `agent/e043-operator-sum-true` ports the replicated, positive per-operator sum readout from e021/e025 onto current `main` and changes only the featurization to `PostgresTrueCardDetail`. The readout remains behind `operator_sum_readout`; analysis reports true, PostgreSQL, and MCV card tracks separately.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.3544934842995304
+- **verdict:** **Refuted.** Operator sum preserves the registered AP curve response, but it does not remove the true-card operator tail: PO `Index Nested Loop vs Hash Join` loss is 136.14/107.79 s, so both seeds cross the preregistered >80 s refutation line. The PostgreSQL-card score is 1.628/1.903, with seed 10 also crossing the >1.72 refutation line. The diagnostic true-card mean score is 1.354 and is 5 better ...
+- **what only subplex showed:** The 1.354 oracle-input mean and 5/1 benchmark count alone make e043 look strong. Subplex shows why it is not the predicted result: the AP response and table-size elasticity genuinely improve, yet both PO decisive losses cross the refutation threshold and complex-workload calibration worsens. This separates useful absolute scan scaling from the unresolved relative operator-margin problem. The frame ...
 
