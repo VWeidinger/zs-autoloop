@@ -59,6 +59,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e043-operator-sum-true | 1 | 2 | 5 | 5 | 19 |
 | plan-r8 | 2 | 4 | 4 | 1 | 3 |
 | analyse-e046-loop-input-control | 4 | 2 | 5 | 3 | 8 |
+| analyse-e045-lookup-data-control | 2 | 2 | 4 | 2 | 8 |
 
 ## Experiments
 
@@ -518,9 +519,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) The JOB-complex Index-Scan slopes are only 0.049/0.026 in the two true-card seeds; e036 remains 6.0x low on long scans with a 14.0% prediction mass (`curve.csv`). E035 already showed that complex roots alone collapse the slope to 0.087; candidate-plan hint support is the untested data contribution.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Default roots contain no point lookup into a >=1 GB table. Complex plus hint-index roots add 313+122=435, with 17--23 us per-loop labels closer to IMDB's 31--34 us. However the baseline input still folds loops into total cardinality, so it cannot distinguish one lookup returning 1,000 rows from 1,000 one-row lookups. E036 `input_gap.txt` leaves A ...
 - **change:** Branch `agent/e045-lookup-data-control` keeps the exact `PostgresTrueCardDetail` representation and adds only `complex_workload_200k_s1` and `workload_200k_s1_full_hints_idx` to the e020/e036 recipe. Comparing it with e044 isolates whether lookup support can help without an explicit loop decomposition.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.1623771729069914
+- **verdict:** **Refuted.** Contrary to the data-only control hypothesis, adding complex and hint-index roots robustly changes the named mechanism without an explicit loop decomposition: true-card (Index) Nested-Loop-vs-Hash loss falls from 92.12/238.24 s to 20.20/29.98 s, and total model loss falls from 312.1/442.0 s to 234.1/188.0 s. The diagnostic true-card mean score improves 8.5%, from 1.271 to 1.162. This  ...
+- **what only subplex showed:** The 1.162 true-card score and 7/0 reference count hide two facts that only subplex exposes. First, the control mechanism moved far more than predicted: training support alone removes 78--87% of the named loop-vs-Hash loss and 25--57% of total model loss. Second, that improvement is not robust to deployable cards: card attribution shows 686--821 s of added loss, while seed comparison localizes stab ...
 
 ### e046-loop-input-control
 
