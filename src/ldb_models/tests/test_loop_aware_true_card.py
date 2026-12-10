@@ -6,6 +6,7 @@ from ldb_models.models.zeroshot.graph_construction import (
 )
 from ldb_models.training.featurizations import (
     PostgresTrueCardDetail,
+    PostgresTrueCardDetailLogLoopCount,
     PostgresTrueCardDetailLogLoops,
 )
 
@@ -35,3 +36,9 @@ def test_featurization_is_opt_in():
         "log_num_loops",
         "log_card_per_loop",
     ]
+
+    loop_count = get_model_config(
+        "pm-zeroshot-PostgresTrueCardDetailLogLoopCount", {}
+    )
+    assert loop_count.featurization is PostgresTrueCardDetailLogLoopCount
+    assert loop_count.featurization.PLAN_FEATURES[-1:] == ["log_num_loops"]
