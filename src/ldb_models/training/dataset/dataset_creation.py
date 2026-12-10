@@ -865,6 +865,23 @@ def create_zeroshot_dataloader(
     feature_statistics = load_json(str(statistics_file), namespace=False)
     assert feature_statistics != {}, "Feature statistics file is empty!"
 
+    # These inputs are deterministically derived in graph construction and
+    # already expressed in log10 units. Identity scaling preserves that useful
+    # resolution while leaving every existing featurization unchanged.
+    for feature_name in ("log_num_loops", "log_card_per_loop"):
+        if feature_name in model_config.featurization.PLAN_FEATURES:
+            feature_statistics.setdefault(
+                feature_name,
+                {
+                    "max": 32.0,
+                    "min": 0.0,
+                    "avg": 0.0,
+                    "scale": 1.0,
+                    "center": 0.0,
+                    "type": "numeric",
+                },
+            )
+
     plan_collator = model_config.collator_func
 
     add_pseudo_entries_to_feature_statistics = True

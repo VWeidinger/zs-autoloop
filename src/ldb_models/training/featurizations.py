@@ -291,6 +291,21 @@ class PostgresTrueCardDetail(Featurization):
     }
 
 
+class PostgresTrueCardDetailLogLoops(PostgresTrueCardDetail):
+    """True-card features with an explicit decomposition of looped rows.
+
+    ``act_card`` follows the parser convention and already contains all loops.
+    The two derived features expose the multiplicity and rows per loop
+    separately, in log10 units, so a lookup repeated 1,000 times is distinct
+    from one lookup returning 1,000 rows.
+    """
+
+    PLAN_FEATURES = PostgresTrueCardDetail.PLAN_FEATURES + [
+        "log_num_loops",
+        "log_card_per_loop",
+    ]
+
+
 class PostgresTrueCardMedium(Featurization):
     PLAN_FEATURES = ["act_card", "est_width", "op_name", "act_children_card"]
     FILTER_FEATURES = [

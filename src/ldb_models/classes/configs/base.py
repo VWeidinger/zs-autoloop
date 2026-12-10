@@ -26,6 +26,7 @@ def shorten_model_name(name: str) -> str:
     name = name.replace("train_on_subplans", "subplans")
     name = name.replace("PostgresEstWithIsIndexCond", "FeatPGEstIsIdxC")
     name = name.replace("PostgresEstWithNumLoops", "EstLoops")
+    name = name.replace("PostgresTrueCardDetailLogLoops", "TrueLogLoops")
     name = name.replace("PostgresEstSystemCardDetail", "NoLoops")
 
     name = name.replace("limit_plans_per_file", "limitpf")
