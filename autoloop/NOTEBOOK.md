@@ -506,3 +506,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Refuted: PO Index-Nested-Loop-vs-Hash loss 136.14/107.79 s, both above the >80 s line; PG-card score 1.628/1.903.
 - AP response and Seq-Scan table-size elasticity improve, as in e021/e025; the true-card mean 1.354 is 6.6 % worse than e020/e036 (1.271).
 - (Supervisor: the phase hit its 2 h limit after writing analysis.md; this entry and the commit were added by hand.)
+
+## 2026-12-10 Round 7 / e040 regenerated analysis
+- Corrected subplex confirms refuted: PG-card score 1.619/1.758 (mean 1.689) vs 1.603/1.606 controls, crossing >1.68.
+- PG JOB-cx is 5.932/7.692 (mean 6.812 vs 7.102 controls): misses <6.5 and does not hold for both seeds.
+- True-card JOB-cx Index-Scan slope/mass is .026/23.8% and .015/25.1% vs .049/9.5% and .026/14.0% controls.
+- Exact-input model/oracle q50 is 2.281/1.088 vs 2.234/1.088; est-card response .309 vs .285 and 1.159 truth remains ignored.
+- Model loss rises 312/442 -> 430/633 s in aligned seeds; card loss moves 399/371 -> 409/321 s, so mixing worsens the model and not the card cause.
+- Retain fixed true-card training; do not promote binary endpoint mixing.
