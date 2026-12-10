@@ -60,6 +60,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | plan-r8 | 2 | 4 | 4 | 1 | 3 |
 | analyse-e046-loop-input-control | 4 | 2 | 5 | 3 | 8 |
 | analyse-e045-lookup-data-control | 2 | 2 | 4 | 2 | 8 |
+| analyse-e044-loop-aware-rich | 2 | 3 | 4 | 4 | 8 |
 
 ## Experiments
 
@@ -509,9 +510,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E020/e036 JOB-complex Index Scans remain nearly flat with slopes 0.049/0.026. E036 predicts only 93--893 ms across this slice, is 6.0x low on the long band, and puts 14.0% of the scans at one mass (`tmp/step4/.../subplex_job_complex_w_optimal_w_idxs/curve.csv`). The model therefore fails to separate a few returned rows from the cost of repeat ...
 - **cause (step 3):** why: which input or training cause (subplex step 3) `results/training_coverage/README.md` point 10 finds that a point lookup costs 3 us per loop below 1 GB but 31--34 us into IMDB's 1.2/1.9 GB tables. Default training has no >=1 GB lookup; complex and hint-index workloads add 313+122=435. The model receives total loop-folded rows, not rows per loop. E036 `input_gap.txt` independently leaves Actual ...
 - **change:** Branch `agent/e044-loop-aware-rich` adds opt-in `PostgresTrueCardDetailLogLoops`. It retains total true card and adds `log10(num_loops)` plus `log10(1 + total_card / num_loops)` at every node. It trains on PostgreSQL roots plus complex and hint-index roots, the only selected mix with 435 labelled large-table lookups. Card injection supplies the corresponding plan-time loop count at each deployable ...
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.1250492547510667
+- **verdict:** **Confirmed at the combined-treatment level, with incomplete attribution between the two new loop features.** The registered true-card (Index) Nested-Loop-vs-Hash loss, total model loss, JOB-complex Index-Scan slope, exact-input error, and both deployable scores improve in both aligned seeds. The Actual-Loops separator instead worsens and subplex does not map or ablate `log_num_loops` and `log_car ...
+- **what only subplex showed:** The 1.125 leaderboard score alone is an oracle-card result and cannot establish deployment value. Subplex shows that the intended loop decision really changes in both seeds, that total model loss rather than only hit rate improves, and that the fair PostgreSQL-card score is 1.324. Card attribution also exposes the seed-sensitive 99.5/324.3-s card loss, while aligned flips identify AP-aggregate as  ...
 
 ### e045-lookup-data-control
 
