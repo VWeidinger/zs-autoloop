@@ -1,4 +1,17 @@
+import math
+
 from ldb_models.models.zeroshot.encoding import encode, get_or_add_col_id, parse_predicates
+
+
+def derive_loop_aware_plan_features(plan_params):
+    """Return stable plan-time loop features for true-card featurizations."""
+
+    loops = max(float(plan_params.get("act_loops", 1.0)), 1.0)
+    total_card = max(float(plan_params.get("act_card", 0.0)), 0.0)
+    return {
+        "log_num_loops": math.log10(loops),
+        "log_card_per_loop": math.log10(1.0 + total_card / loops),
+    }
 
 
 def plan_to_graph(
@@ -153,6 +166,8 @@ def plan_to_graph(
     is_scan_op = "table_id" in plan_params
 
     # add plan features
+    if "log_num_loops" in plan_featurization.PLAN_FEATURES:
+        plan_params.update(derive_loop_aware_plan_features(plan_params))
     curr_plan_features = []
     for feature_name in plan_featurization.PLAN_FEATURES:
         if (
