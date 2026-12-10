@@ -208,3 +208,13 @@ The featurization adds `log_num_loops` and `log_card_per_loop` from true-tier `a
 map their raw provenance, and emit separate ablations/interventions for log loops and log rows per loop under
 each card tier, including selected-versus-optimal margin changes by decisive pair. Warn when an experiment's
 declared feature lacks a semantic mapping; otherwise the loop gain cannot be separated from duplicate log card.
+
+## 2026-12-10 ANALYSE e045-lookup-data-control
+
+This data-only cell adds complex and hint-index workloads containing 435 labelled large-table point lookups;
+the registered loop-vs-Hash loss falls in both seeds, but current step 7 provides only the static coverage
+count and cannot connect the added examples to changed decisive margins or separate the two workloads.
+Emit a per-run before/after training-support report by workload: labelled-twin counts and label distributions
+for each decisive subtree, plus leave-one-workload-out prediction or nearest-example influence on the
+selected-vs-optimal margin. This would distinguish learning from the targeted lookup labels from broader
+recalibration caused by the much larger workload expansion.

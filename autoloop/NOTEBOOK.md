@@ -552,3 +552,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Mean true-card score is 1.212 (5/2 vs reference); q50 1.153/1.117 passes the 1.751 guard.
 - Subplex cannot ablate/map the new true-loop fields, so explicit multiplicity is not separated from duplicate log-card-per-loop.
 - Do not promote alone; require the e044/e045 factorial to retain the loop gain while repairing AP and total model loss.
+
+## 2026-12-10 Round 8 / e045 lookup-data control
+- Refuted: data alone cuts true-card (I)NL-vs-Hash loss 92.12/238.24 -> 20.20/29.98 s and model loss 312.1/442.0 -> 234.1/188.0 s.
+- JOB-cx Index-Scan slope is seed-mixed at .053/.122 vs .049/.026, but exact-input model/oracle q50 improves 3.194/1.088 -> 2.370/1.088.
+- True-card score improves 1.249/1.292 -> 1.176/1.149; all 7 benchmarks beat the fixed reference and q50 1.143/1.114 passes.
+- PG-card score worsens 1.603/1.606 -> 1.714/1.700 as card loss rises 399/371 -> 686/821 s; repaired score is 1.477/1.479.
+- The 435 complex/hint-index large-table lookups are usable even with folded cards, but the learned margins are card-sensitive and AP regresses.
+- Judge e044 by whether it keeps e045's lower loop/total model loss while repairing deployable-card and AP behavior.
