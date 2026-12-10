@@ -199,3 +199,12 @@ interventions expose only aggregate ratios. Combine the existing all-seed and ca
 the e025 node-contribution export: report per-operator/context contribution ablations, flips and decisive lost
 seconds under each card track. That would test directly which additive term creates the replicated PO
 loop-vs-Hash tail while standalone AP slope and Seq-Scan table-size elasticity improve.
+
+## 2026-12-10 ANALYSE e046-loop-input-control
+
+The featurization adds `log_num_loops` and `log_card_per_loop` from true-tier `act_loops`/`act_card`, but
+`input_gap.txt` leaves Actual Loops unmapped and the counterfactual's `loops_only_x10` still perturbs
+`est_loops` while labelling loops a non-input. Discover custom numeric features from the resolved model schema,
+map their raw provenance, and emit separate ablations/interventions for log loops and log rows per loop under
+each card tier, including selected-versus-optimal margin changes by decisive pair. Warn when an experiment's
+declared feature lacks a semantic mapping; otherwise the loop gain cannot be separated from duplicate log card.

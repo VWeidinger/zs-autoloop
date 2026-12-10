@@ -543,3 +543,12 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - E046 adds only the loop decomposition; target partial loss/slope gains, testing whether representation helps without big-table labels.
 - All 6 runs are bold input/data designs. Focused and loader tests pass (11); one-epoch/quick CPU smokes completed; all ready specs validate.
 - Defer startup+per-loop structural output until this factorial says whether the feature, data, or interaction moves the same subplex number.
+
+## 2026-12-10 Round 8 / e046 loop-input control
+- Inconclusive overall: PG-card score improves 1.603/1.606 -> 1.345/1.498, but repaired score is 1.440/1.521 vs 1.443/1.413.
+- True-card (I)NL-vs-Hash loss falls 92.12/238.24 -> 7.83/22.79 s; JOB-cx Index-Scan slope rises .049/.026 -> .285/.114.
+- Exact-input model/oracle q50 improves 3.194/1.088 -> 2.752/1.087; Actual-Loops separator only 2.112x -> 1.937x, missing <1.8x.
+- Total model loss rises 312.1/442.0 -> 330.7/492.1 s; Index-vs-Seq loss grows 31.7/59.6 -> 261.4/394.1 s.
+- Mean true-card score is 1.212 (5/2 vs reference); q50 1.153/1.117 passes the 1.751 guard.
+- Subplex cannot ablate/map the new true-loop fields, so explicit multiplicity is not separated from duplicate log-card-per-loop.
+- Do not promote alone; require the e044/e045 factorial to retain the loop gain while repairing AP and total model loss.
