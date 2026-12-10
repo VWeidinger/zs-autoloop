@@ -166,7 +166,10 @@ def plan_to_graph(
     is_scan_op = "table_id" in plan_params
 
     # add plan features
-    if "log_num_loops" in plan_featurization.PLAN_FEATURES:
+    if any(
+        name in plan_featurization.PLAN_FEATURES
+        for name in ("log_num_loops", "log_card_per_loop")
+    ):
         plan_params.update(derive_loop_aware_plan_features(plan_params))
     curr_plan_features = []
     for feature_name in plan_featurization.PLAN_FEATURES:

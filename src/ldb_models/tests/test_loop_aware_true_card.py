@@ -7,6 +7,7 @@ from ldb_models.models.zeroshot.graph_construction import (
 from ldb_models.training.featurizations import (
     PostgresTrueCardDetail,
     PostgresTrueCardDetailLogLoops,
+    PostgresTrueCardDetailLogRowsPerLoop,
 )
 
 
@@ -34,4 +35,12 @@ def test_featurization_is_opt_in():
     assert loop_aware.featurization.PLAN_FEATURES[-2:] == [
         "log_num_loops",
         "log_card_per_loop",
+    ]
+
+    rows_per_loop = get_model_config(
+        "pm-zeroshot-PostgresTrueCardDetailLogRowsPerLoop", {}
+    )
+    assert rows_per_loop.featurization is PostgresTrueCardDetailLogRowsPerLoop
+    assert rows_per_loop.featurization.PLAN_FEATURES[-1:] == [
+        "log_card_per_loop"
     ]

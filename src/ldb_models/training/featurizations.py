@@ -306,6 +306,12 @@ class PostgresTrueCardDetailLogLoops(PostgresTrueCardDetail):
     ]
 
 
+class PostgresTrueCardDetailLogRowsPerLoop(PostgresTrueCardDetail):
+    """True-card features plus only log rows returned per loop."""
+
+    PLAN_FEATURES = PostgresTrueCardDetail.PLAN_FEATURES + ["log_card_per_loop"]
+
+
 class PostgresTrueCardMedium(Featurization):
     PLAN_FEATURES = ["act_card", "est_width", "op_name", "act_children_card"]
     FILTER_FEATURES = [
