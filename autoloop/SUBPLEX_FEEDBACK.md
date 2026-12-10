@@ -218,3 +218,12 @@ Emit a per-run before/after training-support report by workload: labelled-twin c
 for each decisive subtree, plus leave-one-workload-out prediction or nearest-example influence on the
 selected-vs-optimal margin. This would distinguish learning from the targeted lookup labels from broader
 recalibration caused by the much larger workload expansion.
+
+## 2026-12-10 ANALYSE e044-loop-aware-rich
+
+The combined factorial cell lowers loop-vs-Hash and total model loss in both seeds and repairs the AP and
+deployable-card failures of the one-factor cells, but the existing reports cannot attribute that interaction.
+Apply the e046 schema-aware ablations for `log_num_loops` and `log_card_per_loop` together with the e045
+per-workload support/influence report, then recompute decisive margins with each field and workload removed
+alone and jointly. This would distinguish true loop multiplicity x lookup-support synergy from duplicate
+log-card recalibration and quantify why the combination repairs each control's access-path tail.

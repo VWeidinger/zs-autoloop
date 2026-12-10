@@ -560,3 +560,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - PG-card score worsens 1.603/1.606 -> 1.714/1.700 as card loss rises 399/371 -> 686/821 s; repaired score is 1.477/1.479.
 - The 435 complex/hint-index large-table lookups are usable even with folded cards, but the learned margins are card-sensitive and AP regresses.
 - Judge e044 by whether it keeps e045's lower loop/total model loss while repairing deployable-card and AP behavior.
+
+## 2026-12-10 Round 8 / e044 loop-aware rich
+- Confirmed combined treatment: (I)NL-vs-Hash loss falls 92.12/238.24 -> 13.39/7.37 s; model loss 312.1/442.0 -> 217.5/173.2 s.
+- JOB-cx Index-Scan slope rises .049/.026 -> .245/.177; exact-input model/oracle q50 improves 3.194/1.088 -> 2.450/1.087.
+- PG-card score is 1.301/1.347 and repaired 1.220/1.315; both beat aligned controls and the 1.476 SUMO score; q50 1.136/1.122 passes.
+- The combination repairs control AP tails: Index-vs-Seq loss is 43.56/52.43 s vs 134/79 data-only and 261/394 loop-only.
+- Actual-Loops separator worsens 2.112x -> 2.247x; subplex cannot ablate/map log loops versus log card/loop, so field-level cause remains incomplete.
+- Retain e044 as the candidate; promotion must preserve both deployable tracks and directly ablate the two loop fields.
