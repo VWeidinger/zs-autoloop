@@ -369,3 +369,7 @@ tracks), 2 seeds, `seed_compare.txt` and the "model loss" and "origin kind" tabl
 4. **Do not spend runs on** histograms, filter literals, index type or index height as inputs (L), or on more
    architecture changes of the message passing without one of the above: child attention (e026) and the operator sum
    (e043) did not hold up on a second seed.
+
+### N. Round 7 closed (supervisor, 2026-12-10)
+e040 and e041 are analysed again on correct inputs. None of e039-e043 beat the true-card base in both seeds (e037 1.268
+stays best on the true track). Rounds 8 and 9 follow M; review after round 9.
