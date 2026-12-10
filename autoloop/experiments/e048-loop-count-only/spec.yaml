@@ -1,0 +1,20 @@
+id: e048-loop-count-only
+tier: proxy
+parent: null
+hypothesis: >-
+  Ablating rows-per-loop while retaining explicit log loop count will show whether multiplicity is
+  the e044 input that removes the repeated-lookup failure.
+branch: agent/e048-loop-count-only
+model_type: pm-zeroshot-PostgresTrueCardDetailLogLoopCount-include_pg_opt_workloads-include_complex_workloads-include_hint_idx_workloads-reproducible_message_passing-epochs40
+statistics_file: feature_statistics/parsed_plans3_feature_statistics_v20260309.json
+plans_dir: runs/parsed_plans3
+workload_names: [workload_200k_s1, complex_workload_200k_s1, workload_200k_s1_full_hints_idx]
+train_workloads: []
+seeds: [9, 10]
+version: 5
+extra_args: []
+gates:
+  - {epoch: 3, metric: train_loss, op: "<=", value: 1.0e+6}
+  - {epoch: 20, metric: val_q50, op: "<=", value: 4.0}
+  - {epoch: 20, metric: job_ratio_mean, op: "<=", ref: zs-pg_opt_pp3, factor: 1.50}
+status: ready

@@ -568,3 +568,17 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - The combination repairs control AP tails: Index-vs-Seq loss is 43.56/52.43 s vs 134/79 data-only and 261/394 loop-only.
 - Actual-Loops separator worsens 2.112x -> 2.247x; subplex cannot ablate/map log loops versus log card/loop, so field-level cause remains incomplete.
 - Retain e044 as the candidate; promotion must preserve both deployable tracks and directly ablate the two loop fields.
+
+## 2026-12-10 Round 9 diagnosis
+- E044 cuts true-card model loss to 217.5/173.2 s and (I)NL-vs-Hash loss to 13.39/7.37 s; PG/repaired scores are 1.301/1.347 and 1.220/1.315 (`card_attribution.txt`, `seed_compare.txt`).
+- Remaining PO-idx model bias is Merge-vs-Hash: 45.19/40.14 s lost, selected Merge error -0.269/-0.307 dex, only 3.2/4.0% >10x card error; the step-2 curve is flat near 170 ms through 83 ms.
+- AP/AP-agg still lose 43.56/52.43 s on Index-vs-Seq across the two seeds, with 0% >10x decisive card error; AP-agg is 1.111/1.168 versus 1.062/1.063 controls despite global slope .99.
+- Deployable card loss remains seed-sensitive at 99.5/324.3 s; 85.5/91.0% originates at joins, led by `keyword + movie_keyword` (57.7/61.7 s) and a seed-10 171.5-s three-table join.
+- Step 3 is incomplete at field level: exact-input q50 improves 3.194->2.450, but Actual Loops still separates runtime by 2.247x and subplex cannot map/ablate `log_num_loops` versus `log_card_per_loop`; single-field runs are required.
+
+## 2026-12-10 Round 9 plan
+- Four experiments / 8 runs: two-seed full promotion e047 plus three two-seed bold proxies; 2 full runs, within the 16-run/3-full limits.
+- E047 promotes exact e044 to 100 epochs; require loop loss <25 s, model loss <260 s, and PG/repaired scores <=1.40 in both seeds.
+- E048 keeps only log loop count; E049 keeps only log rows/loop. Their aligned loop loss, JOB-cx slope, and deployable scores assign e044's gain to a field instead of score alone.
+- E050 adds 22,093 paired stratified access-path alternatives to e044; target Index-vs-Seq loss <35 s and correlation response >2% without losing the loop gain.
+- All proxies use seeds 9/10. Default behavior is unchanged; focused tests and bounded CPU train/validation smokes passed, and all four specs validate.
