@@ -514,3 +514,15 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Exact-input model/oracle q50 is 2.281/1.088 vs 2.234/1.088; est-card response .309 vs .285 and 1.159 truth remains ignored.
 - Model loss rises 312/442 -> 430/633 s in aligned seeds; card loss moves 399/371 -> 409/321 s, so mixing worsens the model and not the card cause.
 - Retain fixed true-card training; do not promote binary endpoint mixing.
+
+## 2026-12-10 Round 7 / e041 continuous true/estimated-card blend
+- Refuted: PG-card score 1.872/1.826 (mean 1.849) and repaired score 1.701/1.671 cross 1.68/1.58 refutation lines.
+- PG JOB-cx is 8.254/7.042 (mean 7.648 vs 7.102 controls), not the predicted <6.4.
+- True-card JOB-cx Index-Scan slope/mass worsens .049/9.5% and .026/14.0% -> .020/24.5% and .000/17.1%.
+- Exact-input q50 is 3.158/1.088 vs named 2.234/1.088; global card response rises .285-.381 -> .455 but remains ignored vs 1.159 truth.
+- Model loss rises 312/442 -> 671/880 s; Index-vs-Seq decisive loss rises 32/60 -> 376/461 s, mainly breaking AP.
+- Continuous path exposure does not constrain local response or margins; keep fixed true-card training and target loop-aware lookup cost.
+
+## Harness problem
+- `python -m autoloop.harness leaderboard` failed refreshing `autoloop/LEADERBOARD.md`.
+- Error: `PermissionError: [Errno 13] Permission denied`; no workaround was attempted.
