@@ -58,6 +58,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e042-log-ndistinct-true | 2 | 2 | 5 | 6 | 7 |
 | analyse-e043-operator-sum-true | 1 | 2 | 5 | 5 | 19 |
 | plan-r8 | 2 | 4 | 4 | 1 | 3 |
+| analyse-e046-loop-input-control | 4 | 2 | 5 | 3 | 8 |
 
 ## Experiments
 
@@ -527,7 +528,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E020/e036 JOB-complex Index Scans have slopes 0.049/0.026 rather than expanding with runtime; e036's estimates occupy only 93--893 ms and are 6.0x low on the long slice (`curve.csv`). Explicit loop count should widen this curve even before adding the rare large-table examples.
 - **cause (step 3):** why: which input or training cause (subplex step 3) The parser folds loop multiplicity into cardinality. `input_gap.txt` still finds a 2.112x Actual-Loops runtime split and exact-input model/oracle q50 2.234/1.088. Raw `est_loops` failed in e005 because it was linearly scaled, trained on estimated cards, and had no big-table lookup support. This control instead uses exact true-tier loops and a log ...
 - **change:** Branch `agent/e046-loop-input-control` changes only the featurization to `PostgresTrueCardDetailLogLoops`: total true cardinality plus `log10(num_loops)` and `log10(1 + rows_per_loop)`. Training remains `workload_200k_s1`, so comparison with e044 isolates the interaction with rich lookup labels and comparison with e020/e036 isolates the input design.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.21227676490951
+- **verdict:** **Inconclusive overall, with the local loop-ranking effect confirmed.** Explicit log loops plus log rows per loop cuts the registered true-card (Index) Nested-Loop-vs-Hash loss by about 90% in both aligned seeds and steepens the JOB-complex Index-Scan curve in both. It also improves the deployable PostgreSQL-card score from 1.603/1.606 to 1.345/1.498. However, total true-card model loss rises from ...
+- **what only subplex showed:** The 1.212 leaderboard score makes e046 look uniformly dominant. Subplex shows a sharper result: the registered loop failure really collapses across seeds and PostgreSQL-card sensitivity falls, but AP scan loss grows by hundreds of seconds and total model loss worsens. `seed_compare.txt` establishes which benchmark directions hold in both seeds, while card attribution shows that the deployable gain ...
 
