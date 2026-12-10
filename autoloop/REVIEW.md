@@ -340,8 +340,32 @@ subplex `results/training_coverage/README.md`, point 10). Data facts, no trainin
   loop count and gained nothing, and no run has tried both together.
 - **Correlation is in the input and nearly ignored.** Measured, an index scan returning > 50 % of a table takes 2.4x a seq
   scan at |correlation| < 0.2 and 1.3x at > 0.8. Setting every column's correlation to 0 or 1 moves e036's access-path
-  predictions by 0.1-0.8 % and JOB's by 2.5-12 %, with pick changes that go opposite ways for e020 and e036. PostgreSQL's
-  own plans only contain index scans where they are cheap, so the model cannot learn it from them; alternative access
-  paths (scan hints, e002 on estimated cardinalities) could, never tried on true cardinalities. Smaller lever than lookups
-  (access-path model loss 50-72 s vs 238 s for Nested Loop vs Hash).
+  predictions by 0.1-0.8 % and JOB's by 2.5-12 %, with pick changes that go opposite ways for e020 and e036.
+  Correction (2026-12-10): PostgreSQL's own plans do contain expensive index scans (18,847 with > 10 % selectivity on an
+  uncorrelated column), but one plan per query, never next to the seq scan of the same query.
+  `scan_only_s1_access_path_hints_stratified` has 22,093 with that alternative (e002 used it, on estimated cardinalities).
+  The PostgreSQL-card baseline loses 141-148 s per access-path benchmark on uncorrelated columns in two of three seeds
+  and 11-15 s in the third. The true-card models lose 5-21 s there, so on the true-card base this is a small lever.
 - **Not worth an input:** the index type (all indexes of all 20 databases are B-trees) and the index height.
+
+### M. Suggestions for rounds 8 and 9 (supervisor, 2026-12-10; ranked, evidence in K and L)
+Base for everything: the true-card recipe of e020/e036 (train on true cardinalities, judged on the two deployable
+tracks), 2 seeds, `seed_compare.txt` and the "model loss" and "origin kind" tables of `card_attribution.txt`.
+1. **Loop-aware lookups (main target, model loss 238 s Nested Loop vs Hash).** Every parsed plan already has `est_loops`
+   (= the outer side's planned rows) and `act_loops`; ldb_models has `PostgresEstWithNumLoops` (est) and SUMO's
+   `PostgresEstLoopsIdxCond` to copy from. Give the inner side the loop count on a log scale and the rows per loop
+   (true track: `act_loops`, `act_card / act_loops`). Train with `include_complex_workloads` and
+   `include_hint_idx_workloads` on top of the PostgreSQL plans: the only point lookups into tables >= 1 GB (435) are
+   there, none in `workload_200k_s1`. Consider weighting plans with such lookups up. e005 failed with raw, linearly
+   scaled `est_loops` on estimated cardinalities and PostgreSQL's plans only, which is a different test.
+   The card test now carries the loop counts of each tier (`act_loops` is never the measured one outside the true tier),
+   so a loop-aware model's PostgreSQL-card score is honest.
+   Success = lower Nested-Loop-vs-Hash model loss in both seeds and an unchanged or better PostgreSQL-card score.
+2. **Startup + per-loop cost as the node output (K 2b) on the same base,** if 1 runs: the same lever, as a structural
+   change instead of a feature.
+3. **Alternative access paths on true cardinalities (smaller lever):** `include_scan_only_hint_workloads_stratified`
+   on the e020 recipe. Check with `step7.filter_check --counterfactual --correlation` whether the model now reacts to
+   correlation (e036: 0.1-0.8 % on access paths). Run it only next to 1, not instead of it.
+4. **Do not spend runs on** histograms, filter literals, index type or index height as inputs (L), or on more
+   architecture changes of the message passing without one of the above. The last five rounds showed those did not move
+   the model loss.
