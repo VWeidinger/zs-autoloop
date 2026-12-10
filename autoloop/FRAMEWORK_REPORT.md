@@ -54,7 +54,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e038-baseline-seeds | 5 | 5 | 7 | 0 | 6 |
 | analyse-e039-true-card-shuffle | 5 | 1 | 7 | 10 | 9 |
 | analyse-e040-true-est-mix | 5 | 1 | 4 | 12 | 9 |
-| analyse-e041-true-est-blend | 3 | 1 | 4 | 4 | 4 |
+| analyse-e041-true-est-blend | 5 | 3 | 10 | 8 | 7 |
 | analyse-e042-log-ndistinct-true | 2 | 2 | 5 | 6 | 7 |
 | analyse-e043-operator-sum-true | 1 | 2 | 5 | 5 | 19 |
 
@@ -477,8 +477,8 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **cause (step 3):** why: which input or training cause (subplex step 3) Card-free training proves cardinality cannot be removed (score 2.470), while true-only training proves clean supervision transfers incompletely (PG-card 1.603/1.606). A single plan-wide interpolation coefficient preserves a coherent tree and directly fills this unsupported input interval. Input-gap q50/oracle 2.234/1.088 leaves model-use headroom ...
 - **change:** Branch `agent/e041-true-est-blend` samples alpha uniformly per training plan and replaces every true-card input by `expm1((1-alpha) log1p(true) + alpha log1p(PG))`. Validation/test inputs are unchanged and the flag defaults off. This differs from e040 only in continuous rather than endpoint exposure.
 - **score:** 1.4613076206398201
-- **verdict:** -
-- **what only subplex showed:** -
+- **verdict:** **Refuted.** Continuous true-to-PostgreSQL card blending worsens every registered deployable track: the PostgreSQL-card score is 1.872/1.826 (mean 1.849), above the 1.68 refutation line, and the repaired-card score is 1.701/1.671 (mean 1.686), above 1.58 in both seeds. The diagnostic true-card evaluation still wins 4/3 benchmarks against the historical PostgreSQL-card Zero-Shot reference, but its  ...
+- **what only subplex showed:** The true-card score of 1.461 and 4/3 benchmark count alone obscure the deployment failure. Subplex shows that every deployable threshold is refuted, the targeted Index-Scan slope/mass moves backward, and the added seconds come mostly from model loss rather than from PostgreSQL's estimates. `seed_compare.txt` further shows that no JOB-complex gain survives both seeds, while the AP losses do. The wa ...
 
 ### e042-log-ndistinct-true
 
