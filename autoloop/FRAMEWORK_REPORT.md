@@ -61,6 +61,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e046-loop-input-control | 4 | 2 | 5 | 3 | 8 |
 | analyse-e045-lookup-data-control | 2 | 2 | 4 | 2 | 8 |
 | analyse-e044-loop-aware-rich | 2 | 3 | 4 | 4 | 8 |
+| plan-r9 | 0 | 1 | 3 | 3 | 7 |
 
 ## Experiments
 
@@ -533,4 +534,44 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **score:** 1.21227676490951
 - **verdict:** **Inconclusive overall, with the local loop-ranking effect confirmed.** Explicit log loops plus log rows per loop cuts the registered true-card (Index) Nested-Loop-vs-Hash loss by about 90% in both aligned seeds and steepens the JOB-complex Index-Scan curve in both. It also improves the deployable PostgreSQL-card score from 1.603/1.606 to 1.345/1.498. However, total true-card model loss rises from ...
 - **what only subplex showed:** The 1.212 leaderboard score makes e046 look uniformly dominant. Subplex shows a sharper result: the registered loop failure really collapses across seeds and PostgreSQL-card sensitivity falls, but AP scan loss grows by hundreds of seconds and total model loss worsens. `seed_compare.txt` establishes which benchmark directions hold in both seeds, while card attribution shows that the deployable gain ...
+
+### e047-loop-aware-full
+
+- **targeted (step 1):** where selection fails (subplex step 1) E044 is the first two-seed candidate to beat SUMO on both deployable tracks: PostgreSQL-card scores are 1.301/1.347 and repaired-card scores 1.220/1.315. Its true-card `(Index) Nested Loop vs Hash` loss is 13.39/7.37 s, down from 92.12/238.24 s in aligned e020/e036 controls, and total model loss is 217.5/173.2 s rather than 312.1/442.0 s (`seed_compare.txt`,  ...
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) The e020/e036 JOB-complex Index-Scan slopes 0.049/0.026 rise to 0.245/0.177 in e044, removing the flat repeated-lookup response. The remaining PO-index curve is flat near 170 ms only through 83 ms, while the costly JOB-complex lookup slice now separates long scans (`curve.csv`, `curve.txt`).
+- **cause (step 3):** why: which input or training cause (subplex step 3) The round-8 factorial identifies an interaction. Lookup data alone lowers model loss but makes the PostgreSQL-card score 1.714/1.700; loop inputs alone repair JOB but create 261/394 s of Index-vs-Seq loss. Together they give the e044 results above. Exact-input model/oracle q50 improves 3.194/1.088 to 2.450/1.087. A longer run tests whether valida ...
+- **change:** Promote the exact e044 code and data recipe from 40 to 100 epochs on both seeds. No architecture, input, data, optimizer, or checkpoint-selection rule changes; branch `agent/e047-loop-aware-full` contains the same default-off `PostgresTrueCardDetailLogLoops` implementation.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e048-loop-count-only
+
+- **targeted (step 1):** where selection fails (subplex step 1) E044 lowers aligned true-card `(Index) Nested Loop vs Hash` loss from 92.12/238.24 to 13.39/7.37 s and total model loss from 312.1/442.0 to 217.5/173.2 s. The two new fields were changed together, so the framework cannot yet assign this gain to loop multiplicity or rows per loop.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) JOB-complex Index-Scan slope rises from 0.049/0.026 in e020/e036 to 0.245/0.177 in e044. This is the registered behavioral change to retain: repeated lookups no longer collapse into a flat band.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Default input folds `act_loops * rows_per_loop` into total card. E044 adds both log loop count and log rows per loop, but subplex cannot map either field and still reports Actual Loops as a 2.247x separator. Because the node already receives total true card, explicit loop count is sufficient to recover rows per loop and is the direct representati ...
+- **change:** Branch `agent/e048-loop-count-only` adds default-off `PostgresTrueCardDetailLogLoopCount`, retaining only `log10(act_loops)` beside the original total-card features. Data and all other settings exactly match e044, including the 435 labelled large-table lookup examples.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e049-rows-per-loop-only
+
+- **targeted (step 1):** where selection fails (subplex step 1) E044 reduces true-card `(Index) Nested Loop vs Hash` loss from 92.12/238.24 to 13.39/7.37 s and total model loss from 312.1/442.0 to 217.5/173.2 s. Since both loop fields entered together, this experiment is the complementary field ablation required to explain that gain.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E044 changes JOB-complex Index Scans from slopes 0.049/0.026 to 0.245/0.177. The rows-per-loop coordinate directly separates one lookup returning many rows from many point lookups, so it may retain the improved curve even without receiving loop count explicitly.
+- **cause (step 3):** why: which input or training cause (subplex step 3) The model already receives total true card. Adding `log10(1 + total_card / loops)` makes per-lookup work visible and makes loop count algebraically recoverable, but only through a harder nonlinear relation. If this run loses e044's gain while e048 retains it, direct multiplicity—not duplicated decomposition—is the cause. `input_gap.txt` currently ...
+- **change:** Branch `agent/e049-rows-per-loop-only` adds default-off `PostgresTrueCardDetailLogRowsPerLoop`, retaining only log rows per loop beside the original total-card features. The rich e044 training mix and all other settings are unchanged.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e050-loop-aware-scan-hints
+
+- **targeted (step 1):** where selection fails (subplex step 1) After fixing repeated lookups, e044 still loses 43.56/52.43 s in total on `Index Scan vs Seq Scan`. Its AP-aggregate ratio is 1.111/1.168 versus 1.062/1.063 for e020/e036. Decisive AP and AP-aggregate nodes have 0% >10x cardinality error, so this is a model/data failure rather than the join-card problem.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E044's AP-aggregate global slope is already 0.99, but it still makes 63--76 wrong picks and leaves Index-vs-Seq decisive losses of 19--32 s per benchmark/seed. This is a local access-path margin failure, not the old flat global curve. PO-index separately remains flat near 170 ms below 83 ms.
+- **cause (step 3):** why: which input or training cause (subplex step 3) PostgreSQL-root training has 18,847 expensive uncorrelated index scans, but never beside the Seq Scan alternative for the same query. The stratified scan workload adds 22,093 such paired alternatives across non-IMDB databases. E036's correlation intervention moves access-path predictions only 0.1--0.8%, although low-correlation high-selectivity s ...
+- **change:** Branch `agent/e050-loop-aware-scan-hints` keeps e044's loop-aware code and rich lookup data and adds only `scan_only_s1_access_path_hints_stratified` from all 19 non-IMDB databases. This isolates paired access-path support; true-card input, architecture, loss, and optimizer are unchanged.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
 
