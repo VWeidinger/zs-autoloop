@@ -57,6 +57,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e041-true-est-blend | 5 | 3 | 10 | 8 | 7 |
 | analyse-e042-log-ndistinct-true | 2 | 2 | 5 | 6 | 7 |
 | analyse-e043-operator-sum-true | 1 | 2 | 5 | 5 | 19 |
+| plan-r8 | 2 | 4 | 4 | 1 | 3 |
 
 ## Experiments
 
@@ -499,4 +500,34 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **score:** 1.3544934842995304
 - **verdict:** **Refuted.** Operator sum preserves the registered AP curve response, but it does not remove the true-card operator tail: PO `Index Nested Loop vs Hash Join` loss is 136.14/107.79 s, so both seeds cross the preregistered >80 s refutation line. The PostgreSQL-card score is 1.628/1.903, with seed 10 also crossing the >1.72 refutation line. The diagnostic true-card mean score is 1.354 and is 5 better ...
 - **what only subplex showed:** The 1.354 oracle-input mean and 5/1 benchmark count alone make e043 look strong. Subplex shows why it is not the predicted result: the AP response and table-size elasticity genuinely improve, yet both PO decisive losses cross the refutation threshold and complex-workload calibration worsens. This separates useful absolute scan scaling from the unresolved relative operator-margin problem. The frame ...
+
+### e044-loop-aware-rich
+
+- **targeted (step 1):** where selection fails (subplex step 1) With true cardinalities, e036 loses 238.24 s across the seven benchmarks when a selected `(Index) Nested Loop` is ranked below a faster `Hash Join`; e020 loses 92.12 s on the same pairs. The e036 selected side is 4.4x low (-0.64 dex) while Hash is nearly calibrated (-0.04 dex). This is the largest part of the 442.0 s model loss in `tmp/step7/card_attribution/ ...
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E020/e036 JOB-complex Index Scans remain nearly flat with slopes 0.049/0.026. E036 predicts only 93--893 ms across this slice, is 6.0x low on the long band, and puts 14.0% of the scans at one mass (`tmp/step4/.../subplex_job_complex_w_optimal_w_idxs/curve.csv`). The model therefore fails to separate a few returned rows from the cost of repeat ...
+- **cause (step 3):** why: which input or training cause (subplex step 3) `results/training_coverage/README.md` point 10 finds that a point lookup costs 3 us per loop below 1 GB but 31--34 us into IMDB's 1.2/1.9 GB tables. Default training has no >=1 GB lookup; complex and hint-index workloads add 313+122=435. The model receives total loop-folded rows, not rows per loop. E036 `input_gap.txt` independently leaves Actual ...
+- **change:** Branch `agent/e044-loop-aware-rich` adds opt-in `PostgresTrueCardDetailLogLoops`. It retains total true card and adds `log10(num_loops)` plus `log10(1 + total_card / num_loops)` at every node. It trains on PostgreSQL roots plus complex and hint-index roots, the only selected mix with 435 labelled large-table lookups. Card injection supplies the corresponding plan-time loop count at each deployable ...
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e045-lookup-data-control
+
+- **targeted (step 1):** where selection fails (subplex step 1) E020/e036 lose 92.12/238.24 s on true-card `(Index) Nested Loop vs Hash Join` decisions. E036's selected loop side is 4.4x low while Hash is correct, and this pair dominates its 442.0 s model loss (`report/summary.json`, `card_attribution.txt`). This cell tests whether labels alone explain that loss.
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) The JOB-complex Index-Scan slopes are only 0.049/0.026 in the two true-card seeds; e036 remains 6.0x low on long scans with a 14.0% prediction mass (`curve.csv`). E035 already showed that complex roots alone collapse the slope to 0.087; candidate-plan hint support is the untested data contribution.
+- **cause (step 3):** why: which input or training cause (subplex step 3) Default roots contain no point lookup into a >=1 GB table. Complex plus hint-index roots add 313+122=435, with 17--23 us per-loop labels closer to IMDB's 31--34 us. However the baseline input still folds loops into total cardinality, so it cannot distinguish one lookup returning 1,000 rows from 1,000 one-row lookups. E036 `input_gap.txt` leaves A ...
+- **change:** Branch `agent/e045-lookup-data-control` keeps the exact `PostgresTrueCardDetail` representation and adds only `complex_workload_200k_s1` and `workload_200k_s1_full_hints_idx` to the e020/e036 recipe. Comparing it with e044 isolates whether lookup support can help without an explicit loop decomposition.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
+
+### e046-loop-input-control
+
+- **targeted (step 1):** where selection fails (subplex step 1) With true cards, `(Index) Nested Loop vs Hash Join` loses 92.12 s in e020 and 238.24 s in e036. The selected loop side is 4.4x low against a calibrated Hash side in e036, making repeated lookup pricing the largest identified component of model loss (`summary.json`, `card_attribution.txt`).
+- **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E020/e036 JOB-complex Index Scans have slopes 0.049/0.026 rather than expanding with runtime; e036's estimates occupy only 93--893 ms and are 6.0x low on the long slice (`curve.csv`). Explicit loop count should widen this curve even before adding the rare large-table examples.
+- **cause (step 3):** why: which input or training cause (subplex step 3) The parser folds loop multiplicity into cardinality. `input_gap.txt` still finds a 2.112x Actual-Loops runtime split and exact-input model/oracle q50 2.234/1.088. Raw `est_loops` failed in e005 because it was linearly scaled, trained on estimated cards, and had no big-table lookup support. This control instead uses exact true-tier loops and a log ...
+- **change:** Branch `agent/e046-loop-input-control` changes only the featurization to `PostgresTrueCardDetailLogLoops`: total true cardinality plus `log10(num_loops)` and `log10(1 + rows_per_loop)`. Training remains `workload_200k_s1`, so comparison with e044 isolates the interaction with rich lookup labels and comparison with e020/e036 isolates the input design.
+- **score:** -
+- **verdict:** -
+- **what only subplex showed:** -
 
