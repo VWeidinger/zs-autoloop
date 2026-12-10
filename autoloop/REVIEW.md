@@ -367,5 +367,5 @@ tracks), 2 seeds, `seed_compare.txt` and the "model loss" and "origin kind" tabl
    on the e020 recipe. Check with `step7.filter_check --counterfactual --correlation` whether the model now reacts to
    correlation (e036: 0.1-0.8 % on access paths). Run it only next to 1, not instead of it.
 4. **Do not spend runs on** histograms, filter literals, index type or index height as inputs (L), or on more
-   architecture changes of the message passing without one of the above. The last five rounds showed those did not move
-   the model loss.
+   architecture changes of the message passing without one of the above: child attention (e026) and the operator sum
+   (e043) did not hold up on a second seed.

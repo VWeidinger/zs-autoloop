@@ -191,3 +191,11 @@ This two-seed input-normalization experiment has counterfactual/input-gap eviden
 all-seed and card-injection Step-1 proposals together: emit aligned per-seed invariance/response quantities plus
 PostgreSQL/MCV selected-plan flips, decisive nodes and lost seconds. That would show which repaired `n_distinct`
 perturbations changed the hard-join margins instead of leaving the causal link split across incompatible tracks.
+
+## 2026-12-09 ANALYSE e043-operator-sum-true
+
+This two-seed additive-readout experiment again has Step 3 only for seed 9, while its PostgreSQL/MCV-card
+interventions expose only aggregate ratios. Combine the existing all-seed and card-injection proposals with
+the e025 node-contribution export: report per-operator/context contribution ablations, flips and decisive lost
+seconds under each card track. That would test directly which additive term creates the replicated PO
+loop-vs-Hash tail while standalone AP slope and Seq-Scan table-size elasticity improve.
