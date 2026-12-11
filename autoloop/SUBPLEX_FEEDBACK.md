@@ -236,3 +236,12 @@ in seed 10, while seed 10 still has only 4.59 s of loop-vs-Hash loss. Step 3 exi
 to include registered curve rows and schema-aware ablations of `log_num_loops` and `log_card_per_loop`,
 then recompute decisive margins with each field disabled. This would explain how good margins survive a
 global slope inversion and distinguish a stable local effect from seed-specific calibration.
+
+## 2026-12-11 ANALYSE e048-loop-count-only
+
+The single-field ablation retains low loop-vs-Hash loss and positive JOB-complex Index-Scan slopes, but
+exact-input q50 worsens from 2.450 in e044 to 3.770, while `loops_only_x10` still perturbs the unused
+`est_loops` field. Add a schema-aware paired-checkpoint report for e044/e048/e049 that intervenes on
+`log_num_loops` and `log_card_per_loop` separately and jointly, then recomputes exact-input q50, registered
+curve rows, and selected-versus-optimal margins. This would distinguish local feature sufficiency from
+global recalibration and make the three ablations directly comparable.

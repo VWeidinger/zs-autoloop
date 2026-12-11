@@ -590,3 +590,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Exact-input model/oracle q50 improves 2.450/1.087 -> 1.852/1.087, but Actual-Loops separation worsens 2.247x -> 2.353x.
 - The 100-epoch cap early-stops at 39/38 versus parent 38/37, so it does not test a materially later checkpoint.
 - Retain the recipe on outcome evidence; use e048/e049 for field attribution and do not claim a confirmed longer-training mechanism.
+
+## 2026-12-11 Round 9 / e048 loop count only
+- Inconclusive attribution: true-card score 1.126/1.126 and PG/repaired scores 1.289/1.204, 1.331/1.247 retain e044; q50 1.160/1.126 passes.
+- Loop-vs-Hash loss is 16.75/3.32 s vs controls 92.12/238.24 and e044 13.39/7.37; total model loss is 219.9/214.0 s vs e044 217.5/173.2.
+- JOB-cx Index-Scan slope is .277/.219 vs controls .049/.026 and e044 .245/.177: loop count alone retains the local response.
+- Exact-input model/oracle q50 is 3.770/1.087 vs 3.194/1.088 control and 2.450/1.087 e044, crossing the 3.2 refutation line.
+- The score did not move through the registered Step-3 cause; rows/loop helps broader calibration even though selected loop margins survive.
+- Keep e044's two fields; do not claim loop-count-only causal sufficiency without schema-aware feature interventions.
