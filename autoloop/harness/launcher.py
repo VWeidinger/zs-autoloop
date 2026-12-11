@@ -6,6 +6,7 @@ import json
 import os
 import shlex
 import subprocess
+import threading
 import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -28,7 +29,10 @@ def write_state(cfg: Config, run_id: str, **upd) -> Dict:
     rd.mkdir(parents=True, exist_ok=True)
     st = read_state(cfg, run_id)
     st.update(upd, updated=time.strftime("%Y-%m-%dT%H:%M:%S"))
-    (rd / "state.json").write_text(json.dumps(st, indent=1))
+    # atomic: analyses write from worker threads while the driver reads every run's state
+    partial = rd / f".state.{os.getpid()}.{threading.get_ident()}.tmp"
+    partial.write_text(json.dumps(st, indent=1))
+    os.replace(partial, rd / "state.json")
     return st
 
 

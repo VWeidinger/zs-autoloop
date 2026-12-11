@@ -18,9 +18,11 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import agent, evaluate, launcher, ledger, notify, subplex_analysis, watcher
 from .remote import probe_host
@@ -191,22 +193,87 @@ def _refill(cfg: Config, st: Dict, rnd: Dict, run: Runner, dry_run: bool, histor
         log(cfg, f"refill between analyses failed: {type(e).__name__}: {e}")
 
 
-def _run_subplex(cfg: Config, spec: Spec, run: Runner, dry_run: bool, refill=lambda: None) -> None:
+# analyses running or queued in the background, by (agent root, run id); see `subplex.parallel_analyses`
+_pool: Optional[ThreadPoolExecutor] = None
+_jobs: Dict[Tuple[str, str], Future] = {}
+_gpu_lock = threading.Lock()
+_gpus_in_use: set = set()
+
+
+def _needs_subplex(cfg: Config, spec: Spec, seed: int, dry_run: bool) -> bool:
+    rid = f"{spec.id}-s{seed}"
+    st = launcher.read_state(cfg, rid)
+    # killed runs are analysed too when a checkpoint exists: it shows why the run went wrong
+    has_ckpt = any((cfg.agent_root / "models" / rid).rglob(f"*_{seed}.pt"))
+    prev = st.get("subplex") or {}
+    done = (prev.get("returncode") == 0 or prev.get("unsupported") or prev.get("model_code_error")
+            or (dry_run and st.get("subplex")))
+    return not done and st.get("status") in ("finished", "killed") and (has_ckpt or dry_run)
+
+
+def _analyse_run(cfg: Config, spec: Spec, seed: int, run: Runner, dry_run: bool) -> None:
+    rid = f"{spec.id}-s{seed}"
+    with _gpu_lock:                          # two analyses must not pick the same idle GPU
+        gpu = _local_gpu(cfg, run)
+        gpu = "" if gpu in _gpus_in_use else gpu
+        _gpus_in_use.add(gpu)
+    log(cfg, f"subplex analysis {rid} started")
+    try:
+        res = subplex_analysis.run_analysis(cfg, spec, seed, gpu, dry_run=dry_run)
+    except subprocess.TimeoutExpired:        # a failed analysis like any other, not a crash of the loop
+        res = {"returncode": 124, "log": str(subplex_analysis.out_root(cfg, rid) / "analysis.log")}
+    finally:
+        with _gpu_lock:
+            _gpus_in_use.discard(gpu)
+    log(cfg, f"subplex analysis {rid} done: {res.get('returncode')}")
+    launcher.write_state(cfg, rid, subplex=res)
+
+
+def _start_analyses(cfg: Config, spec: Spec, run: Runner) -> List[Tuple[str, str]]:
+    """Queues the missing analyses of an experiment; one already queued or running is not started twice."""
+    global _pool
+    if _pool is None:
+        _pool = ThreadPoolExecutor(cfg["subplex"]["parallel_analyses"], thread_name_prefix="subplex")
+    keys = []
     for seed in spec.seeds:
-        rid = f"{spec.id}-s{seed}"
-        st = launcher.read_state(cfg, rid)
-        # killed runs are analysed too when a checkpoint exists: it shows why the run went wrong
-        has_ckpt = any((cfg.agent_root / "models" / rid).rglob(f"*_{seed}.pt"))
-        prev = st.get("subplex") or {}
-        done = (prev.get("returncode") == 0 or prev.get("unsupported") or prev.get("model_code_error")
-                or (dry_run and st.get("subplex")))
-        if done or st.get("status") not in ("finished", "killed") or not (has_ckpt or dry_run):
-            continue
+        key = (str(cfg.agent_root), f"{spec.id}-s{seed}")
+        if key not in _jobs and _needs_subplex(cfg, spec, seed, False):
+            _jobs[key] = _pool.submit(_analyse_run, cfg, spec, seed, run, False)
+        if key in _jobs:
+            keys.append(key)
+    return keys
+
+
+def _stop_analyses(cfg: Config) -> None:
+    """The driver ends: queued analyses are dropped (the next start queues them again), running ones finish."""
+    global _pool
+    if _pool is not None:
+        running = [k[1] for k, f in _jobs.items() if f.running()]
+        if running:
+            log(cfg, f"waiting for running analyses: {running}")
+        _pool.shutdown(wait=True, cancel_futures=True)
+        _pool = None
+        _jobs.clear()
+
+
+def _run_subplex(cfg: Config, spec: Spec, run: Runner, dry_run: bool, refill=lambda: None, ahead: Sequence[Spec] = ()) -> None:
+    """Analyses every ended run of the experiment. With `parallel_analyses` > 1 its seeds run side by side and free
+    workers already start on ``ahead``, the experiments that are analysed next."""
+    if dry_run or cfg["subplex"].get("parallel_analyses", 1) <= 1:
+        for seed in spec.seeds:
+            if _needs_subplex(cfg, spec, seed, dry_run):
+                refill()
+                _analyse_run(cfg, spec, seed, run, dry_run)
+        return
+    mine = _start_analyses(cfg, spec, run)
+    for other in ahead:
+        _start_analyses(cfg, other, run)
+    waiting = [_jobs[k] for k in mine]
+    while waiting:
         refill()
-        log(cfg, f"subplex analysis {rid} started")
-        res = subplex_analysis.run_analysis(cfg, spec, seed, _local_gpu(cfg, run), dry_run=dry_run)
-        log(cfg, f"subplex analysis {rid} done: {res.get('returncode')}")
-        launcher.write_state(cfg, rid, subplex=res)
+        waiting = list(wait(waiting, timeout=cfg["loop"]["poll_interval_s"]).not_done)
+    for key in mine:
+        _jobs.pop(key).result()
 
 
 def _write_result(cfg: Config, exp: str) -> None:
@@ -265,11 +332,13 @@ def step(cfg: Config, run: Runner, dry_run: bool = False, history=watcher.wandb_
     # 2. analyse experiments whose runs all ended: this round's, and those carried over from earlier rounds
     todo = [(exp, st["round"], rnd) for exp in rnd["experiments"]]
     todo += [(c["exp"], c["round"], st["rounds"][str(c["round"])]) for c in st.get("carried", [])]
-    for exp, exp_round, owner in todo:
-        if exp in owner["analysed"] or not _experiment_runs_ended(cfg, exp):
+    ready = lambda exp, owner: exp not in owner["analysed"] and _experiment_runs_ended(cfg, exp)
+    for n, (exp, exp_round, owner) in enumerate(todo):
+        if not ready(exp, owner):
             continue
         spec = load_spec(cfg.experiments_dir / exp / "spec.yaml")
-        _run_subplex(cfg, spec, run, dry_run, refill=lambda: _refill(cfg, st, rnd, run, dry_run, history))
+        ahead = [load_spec(cfg.experiments_dir / e / "spec.yaml") for e, _, o in todo[n + 1:] if ready(e, o)]
+        _run_subplex(cfg, spec, run, dry_run, refill=lambda: _refill(cfg, st, rnd, run, dry_run, history), ahead=ahead)
         _refill(cfg, st, rnd, run, dry_run, history)
         sub = [launcher.read_state(cfg, rid).get("subplex") for rid in spec.run_ids()]
         attempted = [x for x in sub if x and "returncode" in x]
@@ -467,6 +536,13 @@ def _budget_left(cfg: Config) -> str:
 
 
 def run_loop(cfg: Config, run: Runner, dry_run: bool = False, max_steps: Optional[int] = None) -> str:
+    try:
+        return _loop(cfg, run, dry_run, max_steps)
+    finally:
+        _stop_analyses(cfg)
+
+
+def _loop(cfg: Config, run: Runner, dry_run: bool = False, max_steps: Optional[int] = None) -> str:
     n = 0
     while True:
         try:

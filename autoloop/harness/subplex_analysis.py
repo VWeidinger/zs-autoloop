@@ -73,8 +73,10 @@ def run_analysis(cfg: Config, spec: Spec, seed: int, gpu: str, dry_run: bool = F
         return {"command": cmd}
     root.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, "SUBPLEX_TMP_DIR": str(root / "tmp"), "CUDA_VISIBLE_DEVICES": gpu}
+    if cfg["subplex"].get("threads"):      # several analyses share the host (parallel_analyses), and so do other people
+        env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(cfg["subplex"]["threads"])
     with open(root / "analysis.log", "w") as log:
-        code = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, env=env, cwd=cfg["subplex"]["repo"],
+        code = subprocess.run(["nice", "-n", "10", *cmd], stdout=log, stderr=subprocess.STDOUT, env=env, cwd=cfg["subplex"]["repo"],
                               timeout=cfg["subplex"]["timeout_min"] * 60).returncode
     summary = root / "report" / "summary.json"
     res = {"returncode": code, "summary": str(summary) if summary.exists() else None,

@@ -585,3 +585,80 @@ def test_seed_baseline_never_compares_an_experiment_with_itself(cfg):
     assert subplex_analysis.seed_baseline(cfg, s) == ["e038-baseline-seeds-s10"]
     s.model_type = "pm-zeroshot-PostgresTrueCardDetail-include_pg_opt_workloads"
     assert subplex_analysis.seed_baseline(cfg, s) == ["e020-true-card-upper-s9"]
+
+
+# --- analyses side by side ---------------------------------------------------------------------
+
+def _two_finished(cfg, monkeypatch):
+    """Round 1 with e000 and e001, every run finished."""
+    _finished_round(cfg, monkeypatch)
+    full = _spec(cfg, "e001-baseline-pgopt-full")
+    st = driver.load_state(cfg)
+    st["rounds"]["1"]["experiments"].append(full.id)
+    driver.save_state(cfg, st)
+    for rid in full.run_ids():
+        launcher.write_state(cfg, rid, status="finished", experiment=full.id)
+        (cfg.agent_root / "models" / rid).mkdir(parents=True, exist_ok=True)
+        (cfg.agent_root / "models" / rid / f"m_{rid.rsplit('s', 1)[1]}.pt").write_text("x")
+    monkeypatch.setattr(driver, "_refill", lambda *a, **k: None)
+    monkeypatch.setattr(launcher, "submit", lambda *a, **k: [])
+    cfg.raw["subplex"]["parallel_analyses"] = 3
+    return full
+
+
+def test_next_experiment_is_analysed_ahead_and_only_once(cfg, monkeypatch):
+    import threading
+    from autoloop.harness import agent, subplex_analysis
+    full = _two_finished(cfg, monkeypatch)
+    started, other_runs = [], threading.Event()
+
+    def analysis(cfg_, spec, seed, gpu, **k):
+        started.append(f"{spec.id}-s{seed}")
+        if spec.id == full.id:
+            other_runs.set()
+        else:
+            assert other_runs.wait(20), "e001 has to start while e000 is still being analysed"
+        return {"returncode": 0}
+    monkeypatch.setattr(subplex_analysis, "run_analysis", analysis)
+    calls = []
+    monkeypatch.setattr(agent, "run_phase", lambda cfg_, phase, *a, **k: calls.append(phase) or {"returncode": 0})
+    driver.step(cfg, dry_runner())
+    assert sorted(started) == sorted(["e000-baseline-pgopt-proxy-s9", *full.run_ids()])     # none twice
+    assert calls[:2] == ["analyse-e000-baseline-pgopt-proxy", f"analyse-{full.id}"]         # the agent: in order
+    assert all(launcher.read_state(cfg, r)["subplex"]["returncode"] == 0 for r in full.run_ids())
+    driver._stop_analyses(cfg)
+
+
+def test_timeout_of_an_analysis_does_not_crash_the_driver(cfg, monkeypatch):
+    import subprocess as sp
+    from autoloop.harness import agent, subplex_analysis
+    _finished_round(cfg, monkeypatch)
+    cfg.raw["subplex"]["parallel_analyses"] = 3
+
+    def analysis(*a, **k):
+        raise sp.TimeoutExpired("subplex", 1)
+    monkeypatch.setattr(subplex_analysis, "run_analysis", analysis)
+    monkeypatch.setattr(agent, "run_phase", lambda *a, **k: {"returncode": 0})
+    assert driver.step(cfg, dry_runner()) == "awaiting_review"                    # halts with a message for the human
+    assert driver.load_state(cfg)["stop_reason"] == "subplex analysis failed"
+    driver._stop_analyses(cfg)
+
+
+def test_ending_the_driver_drops_queued_analyses(cfg, monkeypatch):
+    import threading
+    from autoloop.harness import subplex_analysis
+    full = _two_finished(cfg, monkeypatch)
+    cfg.raw["subplex"]["parallel_analyses"] = 2
+    gate, ran = threading.Event(), []
+    monkeypatch.setattr(subplex_analysis, "run_analysis",
+                        lambda c, spec, seed, gpu, **k: ran.append(seed) or gate.wait(20) and {"returncode": 0})
+    spec = _spec(cfg, "e000-baseline-pgopt-proxy")
+    monkeypatch.setattr(driver, "_needs_subplex", lambda *a: True)
+    for seeds in ([1, 2], [3, 4]):
+        spec.seeds = seeds
+        driver._start_analyses(cfg, spec, dry_runner())
+    while len(ran) < 2:
+        pass
+    threading.Timer(0.2, gate.set).start()
+    driver._stop_analyses(cfg)
+    assert sorted(ran) == [1, 2] and driver._jobs == {} and driver._pool is None
