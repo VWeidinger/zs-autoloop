@@ -605,3 +605,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - True-card score is 1.110/1.100 (7/0 both); q50 1.153/1.131 passes 1.751. Rows/loop retains the local loop response and broader calibration.
 - PG/repaired scores are 1.575/1.323 and 1.597/1.344, materially worse than e044; injected-card loss is 536.8/526.8 s.
 - E048/e049 each retain loop margins, but only loop-count-bearing e048/e044 preserve deployable robustness; keep e044's two-field recipe pending direct interventions.
+
+## 2026-12-11 Round 9 / e050 loop-aware scan hints
+- Refuted: Index-vs-Seq loss rises 43.56/52.43 -> 67.29/73.18 s, crossing the >60 s line in both seeds.
+- AP/AP-agg moves 1.111/1.111 -> 1.091/1.155 and 1.068/1.168 -> 1.327/1.262; seed 10 refutes both ratio bounds.
+- AP-agg wrong/error moves 76/-.042, 63/.021 -> 46/.028, 69/-.131: error passes, pick count only s9.
+- Correlation-0 response rises from 0.1--0.8% to 3.75/5.81%, but AP-agg Index/Seq both move 5.88/5.87%, so the margin cause misses.
+- Loop loss stays low at 5.15/10.68 s; PG/repaired scores 1.296/1.223 and 1.496/1.416 pass; q50 1.128/1.128 passes 1.751.
+- Score is 1.084/1.168 (mean 1.126 vs e044 1.125), 7/0 both; keep e044 without the scan-only workload.

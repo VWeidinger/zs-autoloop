@@ -245,3 +245,11 @@ exact-input q50 worsens from 2.450 in e044 to 3.770, while `loops_only_x10` stil
 `log_num_loops` and `log_card_per_loop` separately and jointly, then recomputes exact-input q50, registered
 curve rows, and selected-versus-optimal margins. This would distinguish local feature sufficiency from
 global recalibration and make the three ablations directly comparable.
+
+## 2026-12-11 ANALYSE e050-loop-aware-scan-hints
+
+`filter_check --counterfactual --correlation` reports only the absolute median prediction change for
+correlation 0 and 1. This experiment needed the signed response separately for forced Index and Seq plans
+and, most importantly, the paired Index-minus-Seq margin change; the aggregate alternatives moved by the
+same 5.9%, which the current summary hides. Report signed per-access-path responses, their differential,
+paired-margin flips and lost seconds so correlation sensitivity cannot be mistaken for useful ranking signal.
