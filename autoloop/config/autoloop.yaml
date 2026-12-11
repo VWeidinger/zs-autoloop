@@ -65,7 +65,7 @@ subplex:
   repo: /home/vweidinger/subplex
   uv: uv
   local_host: c02            # the driver runs the (minutes-long) annotation on a free GPU here, else CPU
-  timeout_min: 120
+  timeout_min: 300
   step3: true               # counterfactual elasticities (GPU, ~10-30 min)
   step3_gap: true           # missing-feature scan on the raw EXPLAIN ANALYZE keys + shape + watchlist (CPU, ~2 min)
   step3_input_gap: true     # gap against the model's decoded real input (step5; GPU replay, CPU fallback)

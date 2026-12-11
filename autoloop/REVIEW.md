@@ -373,3 +373,17 @@ tracks), 2 seeds, `seed_compare.txt` and the "model loss" and "origin kind" tabl
 ### N. Round 7 closed (supervisor, 2026-12-10)
 e040 and e041 are analysed again on correct inputs. None of e039-e043 beat the true-card base in both seeds (e037 1.268
 stays best on the true track). Rounds 8 and 9 follow M; review after round 9.
+
+### O. Corrections to L and M (supervisor, 2026-12-11)
+- **Why lookups into `cast_info` and `movie_info` are dear:** not the table size, as L says. The raw plans' "Rows Removed by
+  Filter" show that they *fetch* 39 and 56 rows per lookup (median) and the filter drops nearly all of them. By rows
+  fetched per lookup: <= 1.5 3 us, 5-20 6-16 us, 20-100 10-36 us, > 100 29-85 us, in small tables too. At equal rows fetched
+  these two tables are still 2-4x dearer, so size is the smaller part. The parser drops the field; `act_card` is after the filter.
+  What the model still lacks next to the loop count is therefore the rows *fetched* per lookup. Plan-time stand-in: rows of
+  the inner table / distinct values of the index column (no execution-time field may become an input).
+- **Data alone:** L and M said the extra data is useless without the loop count. e045 shows otherwise on the true track (model
+  loss 188-234 s), but it makes the PostgreSQL-card track worse (1.70-1.71).
+- **Filters:** the 5-7 % of the card loss at single tables is a comparison of two columns (`name_pcode_nf = name_pcode_sf`),
+  not `country_code`. `card_attribution.txt` now lists it as "column comparison".
+- **e044's PostgreSQL-card score is verified:** on all 949k nodes of the three JOB benchmarks the test input holds only
+  PostgreSQL's cardinalities and loop counts.
