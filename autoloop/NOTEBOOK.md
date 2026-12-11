@@ -582,3 +582,11 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - E048 keeps only log loop count; E049 keeps only log rows/loop. Their aligned loop loss, JOB-cx slope, and deployable scores assign e044's gain to a field instead of score alone.
 - E050 adds 22,093 paired stratified access-path alternatives to e044; target Index-vs-Seq loss <35 s and correlation response >2% without losing the loop gain.
 - All proxies use seeds 9/10. Default behavior is unchanged; focused tests and bounded CPU train/validation smokes passed, and all four specs validate.
+
+## 2026-12-11 Round 9 / e047 loop-aware full
+- Refuted promotion: loop-vs-Hash loss 11.01/4.59 s and model loss 183/203 s pass, but JOB-cx Index-Scan slope is .230/-.650; s10 crosses the <=.05 refutation line.
+- PG-card scores improve 1.301/1.347 -> 1.261/1.339 and repaired 1.220/1.315 -> 1.167/1.287; q50 1.123/1.114 passes 1.751.
+- True-card score changes only 1.125 -> 1.120; all 7 benchmarks beat the fixed reference in both seeds.
+- Exact-input model/oracle q50 improves 2.450/1.087 -> 1.852/1.087, but Actual-Loops separation worsens 2.247x -> 2.353x.
+- The 100-epoch cap early-stops at 39/38 versus parent 38/37, so it does not test a materially later checkpoint.
+- Retain the recipe on outcome evidence; use e048/e049 for field attribution and do not claim a confirmed longer-training mechanism.

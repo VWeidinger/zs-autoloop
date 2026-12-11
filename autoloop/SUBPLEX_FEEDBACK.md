@@ -227,3 +227,12 @@ Apply the e046 schema-aware ablations for `log_num_loops` and `log_card_per_loop
 per-workload support/influence report, then recompute decisive margins with each field and workload removed
 alone and jointly. This would distinguish true loop multiplicity x lookup-support synergy from duplicate
 log-card recalibration and quantify why the combination repairs each control's access-path tail.
+
+## 2026-12-11 ANALYSE e047-loop-aware-full
+
+The registered JOB-complex Index-Scan slope is retained in seed 9 but reverses from +0.177 to -0.650
+in seed 10, while seed 10 still has only 4.59 s of loop-vs-Hash loss. Step 3 exists only for seed 9 and
+`seed_compare.txt` does not align registered curves or custom-feature responses. Extend the all-seed report
+to include registered curve rows and schema-aware ablations of `log_num_loops` and `log_card_per_loop`,
+then recompute decisive margins with each field disabled. This would explain how good margins survive a
+global slope inversion and distinguish a stable local effect from seed-specific calibration.
