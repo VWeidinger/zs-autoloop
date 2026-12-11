@@ -62,6 +62,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e045-lookup-data-control | 2 | 2 | 4 | 2 | 8 |
 | analyse-e044-loop-aware-rich | 2 | 3 | 4 | 4 | 8 |
 | plan-r9 | 0 | 1 | 3 | 3 | 7 |
+| analyse-e047-loop-aware-full | 1 | 3 | 3 | 3 | 8 |
 
 ## Experiments
 
@@ -541,9 +542,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) The e020/e036 JOB-complex Index-Scan slopes 0.049/0.026 rise to 0.245/0.177 in e044, removing the flat repeated-lookup response. The remaining PO-index curve is flat near 170 ms only through 83 ms, while the costly JOB-complex lookup slice now separates long scans (`curve.csv`, `curve.txt`).
 - **cause (step 3):** why: which input or training cause (subplex step 3) The round-8 factorial identifies an interaction. Lookup data alone lowers model loss but makes the PostgreSQL-card score 1.714/1.700; loop inputs alone repair JOB but create 261/394 s of Index-vs-Seq loss. Together they give the e044 results above. Exact-input model/oracle q50 improves 3.194/1.088 to 2.450/1.087. A longer run tests whether valida ...
 - **change:** Promote the exact e044 code and data recipe from 40 to 100 epochs on both seeds. No architecture, input, data, optimizer, or checkpoint-selection rule changes; branch `agent/e047-loop-aware-full` contains the same default-off `PostgresTrueCardDetailLogLoops` implementation.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.1195113487390191
+- **verdict:** **Refuted as a longer-training confirmation, despite retaining strong selection in both seeds.** All registered Step-1, Step-3 and deployable-score thresholds pass, but the registered JOB-complex Index-Scan slope changes from 0.177 in parent seed 10 to **-0.650**, crossing the explicit `<=0.05` refutation line. The score therefore cannot confirm preservation of the named curve mechanism in every s ...
+- **what only subplex showed:** The 1.120 score and 7/0 benchmark row alone make e047 look like an unqualified promotion. Subplex shows the more useful result: decisive loop loss, total model loss and both deployable-card tracks remain strong, but the exact registered curve mechanism fails dramatically in seed 10. It also shows that this failure does not currently decide the loop-vs-Hash picks, separating selection-margin robust ...
 
 ### e048-loop-count-only
 
