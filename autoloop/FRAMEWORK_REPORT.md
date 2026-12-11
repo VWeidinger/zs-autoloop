@@ -64,6 +64,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | plan-r9 | 0 | 1 | 3 | 3 | 7 |
 | analyse-e047-loop-aware-full | 1 | 3 | 3 | 3 | 8 |
 | analyse-e048-loop-count-only | 1 | 2 | 2 | 3 | 6 |
+| analyse-e049-rows-per-loop-only | 1 | 0 | 1 | 5 | 3 |
 
 ## Experiments
 
@@ -563,9 +564,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E044 changes JOB-complex Index Scans from slopes 0.049/0.026 to 0.245/0.177. The rows-per-loop coordinate directly separates one lookup returning many rows from many point lookups, so it may retain the improved curve even without receiving loop count explicitly.
 - **cause (step 3):** why: which input or training cause (subplex step 3) The model already receives total true card. Adding `log10(1 + total_card / loops)` makes per-lookup work visible and makes loop count algebraically recoverable, but only through a harder nonlinear relation. If this run loses e044's gain while e048 retains it, direct multiplicity—not duplicated decomposition—is the cause. `input_gap.txt` currently ...
 - **change:** Branch `agent/e049-rows-per-loop-only` adds default-off `PostgresTrueCardDetailLogRowsPerLoop`, retaining only log rows per loop beside the original total-card features. The rich e044 training mix and all other settings are unchanged.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.104552014693939
+- **verdict:** **Confirmed on the registered true-card mechanism:** rows per loop alone preserves the loop-tail correction in both seeds, the JOB-complex Index-Scan response and exact-input q50 move as predicted, and both seeds beat the fixed reference on all 7 benchmarks. The predicted ordering behind e048 is refuted, however: e049 is not consistently worse than loop-count-only, and its much worse PostgreSQL-ca ...
+- **what only subplex showed:** The 1.105 mean score alone makes e049 look strictly better than e044. Subplex shows instead that its gain is specifically a lower true-card model loss, while injected PostgreSQL estimates add more than 526 s and erase e044's deployable advantage. The decisive-pair and curve evidence also shows that rows per loop really fixes the registered loop failure rather than winning through unrelated benchma ...
 
 ### e050-loop-aware-scan-hints
 
