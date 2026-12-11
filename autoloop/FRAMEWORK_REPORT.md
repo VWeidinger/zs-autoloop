@@ -63,6 +63,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e044-loop-aware-rich | 2 | 3 | 4 | 4 | 8 |
 | plan-r9 | 0 | 1 | 3 | 3 | 7 |
 | analyse-e047-loop-aware-full | 1 | 3 | 3 | 3 | 8 |
+| analyse-e048-loop-count-only | 1 | 2 | 2 | 3 | 6 |
 
 ## Experiments
 
@@ -552,9 +553,9 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) JOB-complex Index-Scan slope rises from 0.049/0.026 in e020/e036 to 0.245/0.177 in e044. This is the registered behavioral change to retain: repeated lookups no longer collapse into a flat band.
 - **cause (step 3):** why: which input or training cause (subplex step 3) Default input folds `act_loops * rows_per_loop` into total card. E044 adds both log loop count and log rows per loop, but subplex cannot map either field and still reports Actual Loops as a 2.247x separator. Because the node already receives total true card, explicit loop count is sufficient to recover rows per loop and is the direct representati ...
 - **change:** Branch `agent/e048-loop-count-only` adds default-off `PostgresTrueCardDetailLogLoopCount`, retaining only `log10(act_loops)` beside the original total-card features. Data and all other settings exactly match e044, including the 435 labelled large-table lookup examples.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.1258203380178702
+- **verdict:** **Inconclusive for attributing e044's gain to loop count alone.** Loop count alone preserves the registered decisive loop losses, JOB-complex Index-Scan slope, deployable-card scores and strong selection in both seeds, but exact-input model q50 worsens to **3.770**, crossing the explicit `>=3.2` Step-3 refutation line. The score therefore did not move through the complete preregistered cause. Agai ...
+- **what only subplex showed:** The 1.126 score alone makes e048 look like a complete one-feature reproduction of e044. Subplex shows the sharper result: loop-count-only retains the intended decisive pair and curve response, while global exact-input use regresses past the no-loop control, total model loss worsens, and AP-aggregate remains a cross-seed side effect. This separates robust selected-margin behavior from broad subplan ...
 
 ### e049-rows-per-loop-only
 
