@@ -598,3 +598,10 @@ Format per entry: `## <date> <round/experiment>` then ≤ 8 lines: what, numbers
 - Exact-input model/oracle q50 is 3.770/1.087 vs 3.194/1.088 control and 2.450/1.087 e044, crossing the 3.2 refutation line.
 - The score did not move through the registered Step-3 cause; rows/loop helps broader calibration even though selected loop margins survive.
 - Keep e044's two fields; do not claim loop-count-only causal sufficiency without schema-aware feature interventions.
+
+## 2026-12-11 Round 9 / e049 rows per loop only
+- Confirmed true-card mechanism: loop-vs-Hash loss is 4.76/10.51 s and model loss 139.3/171.9 s vs controls 92.12/238.24 and 312.1/442.0 s.
+- JOB-cx Index-Scan slope is .096/.110 vs controls .049/.026; exact-input model/oracle q50 improves 3.194/1.088 -> 2.291/1.087.
+- True-card score is 1.110/1.100 (7/0 both); q50 1.153/1.131 passes 1.751. Rows/loop retains the local loop response and broader calibration.
+- PG/repaired scores are 1.575/1.323 and 1.597/1.344, materially worse than e044; injected-card loss is 536.8/526.8 s.
+- E048/e049 each retain loop margins, but only loop-count-bearing e048/e044 preserve deployable robustness; keep e044's two-field recipe pending direct interventions.
