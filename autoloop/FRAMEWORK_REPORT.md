@@ -65,6 +65,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 | analyse-e047-loop-aware-full | 1 | 3 | 3 | 3 | 8 |
 | analyse-e048-loop-count-only | 1 | 2 | 2 | 3 | 6 |
 | analyse-e049-rows-per-loop-only | 1 | 0 | 1 | 5 | 3 |
+| analyse-e050-loop-aware-scan-hints | 4 | 4 | 3 | 11 | 7 |
 
 ## Experiments
 
@@ -574,7 +575,7 @@ Built by `python -m autoloop.harness framework-report` from the hypotheses, anal
 - **behaviour (step 2):** what the model does there (subplex step 2 = step4 code) E044's AP-aggregate global slope is already 0.99, but it still makes 63--76 wrong picks and leaves Index-vs-Seq decisive losses of 19--32 s per benchmark/seed. This is a local access-path margin failure, not the old flat global curve. PO-index separately remains flat near 170 ms below 83 ms.
 - **cause (step 3):** why: which input or training cause (subplex step 3) PostgreSQL-root training has 18,847 expensive uncorrelated index scans, but never beside the Seq Scan alternative for the same query. The stratified scan workload adds 22,093 such paired alternatives across non-IMDB databases. E036's correlation intervention moves access-path predictions only 0.1--0.8%, although low-correlation high-selectivity s ...
 - **change:** Branch `agent/e050-loop-aware-scan-hints` keeps e044's loop-aware code and rich lookup data and adds only `scan_only_s1_access_path_hints_stratified` from all 19 non-IMDB databases. This isolates paired access-path support; true-card input, architecture, loss, and optimizer are unchanged.
-- **score:** -
-- **verdict:** -
-- **what only subplex showed:** -
+- **score:** 1.125992312617381
+- **verdict:** **Refuted:** paired scan alternatives made the registered correlation response larger but increased total Index-vs-Seq loss from 43.56/52.43 s to 67.29/73.18 s, crossing the `>60 s` refutation line in both seeds; both seeds remain 7 better / 0 worse than the fixed Zero-Shot reference, but the mean score is unchanged from e044.
+- **what only subplex showed:** The unchanged 1.126 mean score hides opposite seed outcomes (1.084 versus 1.168). Step 1 identifies the failed target as larger Index-vs-Seq loss, Step 2 exposes the seed-10 slope inversion and Seq-Scan overprediction, and Step 3 shows why a larger correlation response is insufficient: it is nearly common-mode across AP-aggregate alternatives rather than a reliable margin signal. Subplex's correla ...
 
